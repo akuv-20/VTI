@@ -801,13 +801,14 @@
             {{-- ── Inventario TI ── --}}
             {{-- Un solo módulo para los dos dominios: el dominio se elige
                  dentro de cada sección, no en el menú. --}}
-            @can('acceso_inventario')
+            @if(auth()->user()->can('acceso_inventario') || auth()->user()->can('acceso_licencias'))
             <div class="vti-nav-group" data-group="inventario">
                 <button type="button" class="vti-nav-group-toggle">
                     <i class="bi bi-pc-display"></i><span class="sb-text">Inventario TI</span>
                     <i class="bi bi-chevron-down"></i>
                 </button>
                 <div class="vti-nav-group-items">
+                    @can('acceso_inventario')
                     <a href="{{ route('inventario.elegir.dashboard') }}" class="vti-nav-link {{ request()->routeIs('inventario.*.dashboard') ? 'active' : '' }}">
                         <i class="bi bi-speedometer2"></i>Dashboard
                     </a>
@@ -820,9 +821,15 @@
                     <a href="{{ route('inventario.elegir.actas') }}" class="vti-nav-link {{ request()->routeIs('inventario.*.actas*') ? 'active' : '' }}">
                         <i class="bi bi-file-earmark-text-fill"></i>Actas de Entrega
                     </a>
+                    @endcan
+                    @can('acceso_licencias')
+                    <a href="{{ route('licencias.index') }}" class="vti-nav-link {{ request()->routeIs('licencias.*') ? 'active' : '' }}">
+                        <i class="bi bi-key-fill"></i>Licencias
+                    </a>
+                    @endcan
                 </div>
             </div>
-            @endcan
+            @endif
 
             {{-- ── Redes / DHCP ── --}}
             @if($ta('dhcp.dashboard'))
@@ -1073,6 +1080,7 @@
             'inventario.verfrut.actas'       => ['Inventario TI', 'Actas de Entrega'],
             'inventario.unifrutti.actas'     => ['Inventario TI', 'Actas de Entrega'],
             'inventario.elegir.actas'        => ['Inventario TI', 'Actas de Entrega'],
+            'licencias'                      => ['Inventario TI', 'Licencias'],
             'admin.active_directory3'     => ['AD | EntraID', 'AD Unifrutti'],
             'admin.active_directory4'     => ['AD | EntraID', 'AD Unistgont'],
             'admin.ad_consolidado'        => ['AD | EntraID', 'Consolidado AD'],

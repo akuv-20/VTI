@@ -112,20 +112,97 @@ class GlpiApi
         $this->sesion = null;
     }
 
-    /** Ejecuta las llamadas dentro de una sesión que siempre se cierra al final. */
+    /** Profundidad de enSesion(): solo la llamada más externa abre y cierra. */
+    private int $anidado = 0;
+
+    /**
+     * Ejecuta las llamadas dentro de una sesión que siempre se cierra al
+     * final. Admite anidarse: una operación compuesta (lote) reúne varias
+     * operaciones simples en una sola sesión.
+     */
     private function enSesion(\Closure $trabajo): mixed
     {
+        $this->anidado++;
         try {
             $this->abrir();
             return $trabajo();
         } finally {
-            $this->cerrar();
+            if (--$this->anidado === 0) $this->cerrar();
         }
+    }
+
+    /** Varias operaciones en una sola sesión de GLPI: `$api->lote(fn($api) => …)`. */
+    public function lote(\Closure $trabajo): mixed
+    {
+        return $this->enSesion(fn() => $trabajo($this));
     }
 
     private function conSesion()
     {
         return $this->http(['Session-Token' => $this->abrir()]);
+    }
+
+    /* ── Operaciones genéricas ────────────────────────────────────────────── */
+
+    /** Crea un objeto de GLPI (`Software`, `SoftwareLicense`, `Infocom`…) y devuelve su id. */
+    public function crear(string $tipo, array $input): int
+    {
+        return $this->enSesion(function () use ($tipo, $input) {
+            $resp = $this->verificar($this->conSesion()->post($this->url($tipo), ['input' => $input]), "crear {$tipo}");
+
+            $id = (int) ($resp->json('id') ?? 0);
+            if ($id <= 0) {
+                throw new GlpiApiException("GLPI no devolvió el id al crear {$tipo}: " . $resp->body());
+            }
+
+            return $id;
+        });
+    }
+
+    public function actualizar(string $tipo, int $id, array $input): void
+    {
+        $this->enSesion(function () use ($tipo, $id, $input) {
+            $this->verificar($this->conSesion()->put($this->url("{$tipo}/{$id}"), [
+                'input' => ['id' => $id] + $input,
+            ]), "modificar {$tipo}");
+        });
+    }
+
+    /** Sin `$purgar`, los objetos con papelera (licencias, software…) solo van a la papelera de GLPI. */
+    public function eliminar(string $tipo, int $id, bool $purgar = false): void
+    {
+        $this->enSesion(function () use ($tipo, $id, $purgar) {
+            $this->verificar(
+                $this->conSesion()->delete($this->url("{$tipo}/{$id}") . ($purgar ? '?force_purge=1' : '')),
+                "eliminar {$tipo}"
+            );
+        });
+    }
+
+    /**
+     * Sube un archivo como Documento de GLPI y lo vincula al objeto indicado
+     * (GLPI crea el Document_Item al recibir itemtype/items_id).
+     */
+    public function subirDocumento(string $ruta, string $nombreArchivo, string $itemtype, int $itemsId, ?string $nombre = null): int
+    {
+        return $this->enSesion(function () use ($ruta, $nombreArchivo, $itemtype, $itemsId, $nombre) {
+            $manifiesto = json_encode(['input' => [
+                'name'      => $nombre ?: $nombreArchivo,
+                '_filename' => [$nombreArchivo],
+                'itemtype'  => $itemtype,
+                'items_id'  => $itemsId,
+            ]], JSON_UNESCAPED_UNICODE);
+
+            $resp = $this->verificar(
+                $this->conSesion()
+                    ->attach('uploadManifest', $manifiesto)
+                    ->attach('filename[0]', file_get_contents($ruta), $nombreArchivo)
+                    ->post($this->url('Document')),
+                'subir el documento'
+            );
+
+            return (int) ($resp->json('id') ?? 0);
+        });
     }
 
     /* ── Operaciones ──────────────────────────────────────────────────────── */

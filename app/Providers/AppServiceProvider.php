@@ -273,6 +273,11 @@ class AppServiceProvider extends ServiceProvider
             return false;
         });
 
+        Gate::define('acceso_licencias', function ($user) {
+            if (!$user->activo) return false;
+            return $user->tieneAcceso('licencias.index');
+        });
+
         Gate::define('acceso_entra', function ($user) {
             if (!$user->activo) return false;
             return $user->tieneAcceso('admin.entra_id.index');

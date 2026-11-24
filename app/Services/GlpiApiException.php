@@ -17,7 +17,17 @@ class GlpiApiException extends \RuntimeException
     /** El token personal no sirve (inválido, regenerado o de un usuario inactivo). */
     public function esTokenInvalido(): bool
     {
+        // GLPI responde 401 también cuando el perfil no tiene el derecho: eso
+        // no es un token malo.
+        if ($this->esFaltaDePermiso()) return false;
+
         return in_array($this->codigoGlpi, ['ERROR_LOGIN_PARAMETERS_MISSING', 'ERROR_GLPI_LOGIN_USER_TOKEN', 'ERROR_GLPI_LOGIN'], true)
             || ($this->estadoHttp === 401 && $this->codigoGlpi !== 'ERROR_WRONG_APP_TOKEN_PARAMETER');
+    }
+
+    /** El perfil de GLPI del usuario no tiene el derecho para esa operación. */
+    public function esFaltaDePermiso(): bool
+    {
+        return $this->codigoGlpi === 'ERROR_RIGHT_MISSING' || $this->estadoHttp === 403;
     }
 }

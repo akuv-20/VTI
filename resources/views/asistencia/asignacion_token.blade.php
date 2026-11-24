@@ -12,7 +12,7 @@
 
 <div class="container-fluid vti-page">
     <div class="vti-page-header mb-3">
-        <h4 class="mb-0"><i class="bi bi-person-plus me-2 text-primary"></i>Asignación de tickets</h4>
+        <h4 class="mb-0"><i class="bi {{ $icono ?? 'bi-person-plus' }} me-2 text-primary"></i>{{ $titulo ?? 'Asignación de tickets' }}</h4>
         <small class="text-muted">Hola, {{ $glpi['nombre'] }}. Antes de empezar necesitamos tu token personal de GLPI.</small>
     </div>
 
@@ -48,7 +48,7 @@
                     <i class="bi bi-key-fill me-1 text-warning"></i> Tu token personal
                 </div>
                 <div class="card-body">
-                    <form method="POST" action="{{ route('asistencia.asignacion.token') }}">
+                    <form method="POST" action="{{ $accionToken ?? route('asistencia.asignacion.token') }}">
                         @csrf
                         <label class="form-label small text-muted" for="as-token">Token de API de GLPI</label>
                         <div class="input-group">
@@ -67,7 +67,7 @@
                     <ul class="small text-muted mt-3 mb-0 ps-3">
                         <li>Antes de guardarlo lo probamos contra GLPI y comprobamos que sea <strong>tuyo</strong>.</li>
                         <li>Se guarda en VTI y solo se usa para lo que hagas desde esta pantalla. Puedes eliminarlo cuando quieras.</li>
-                        <li>En el historial del ticket en GLPI, la asignación queda a tu nombre.</li>
+                        <li>{{ $usoToken ?? 'En el historial del ticket en GLPI, la asignación queda a tu nombre.' }}</li>
                     </ul>
                 </div>
             </div>

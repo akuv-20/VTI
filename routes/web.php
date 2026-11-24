@@ -53,6 +53,7 @@ use App\Http\Controllers\DhcpController;
 use App\Http\Controllers\DhcpIngestController;
 use App\Http\Controllers\AsistenciaController;
 use App\Http\Controllers\AsignacionController;
+use App\Http\Controllers\LicenciaController;
 
 // Route::get('/', function () {
 //     return view('home');
@@ -166,6 +167,22 @@ Route::middleware(['auth', 'can:acceso_asistencia'])->prefix('asistencia')->name
         Route::post('ticket/{ticket}/asignar',  [AsignacionController::class, 'asignar'])->whereNumber('ticket')->name('.asignar');
         Route::post('tecnico/{tecnico}/pais',   [AsignacionController::class, 'paisTecnico'])->whereNumber('tecnico')->name('.pais');
     });
+});
+
+// ── Licencias (Inventario TI) ────────────────────────────────────────────────
+// Se guardan en el GLPI de Unifrutti: se leen de su base y se escriben por su
+// API con el token personal de quien opera (ver LicenciaController).
+Route::middleware(['auth', 'can:acceso_licencias'])->prefix('licencias')->name('licencias.')->group(function () {
+    Route::get('/',                     [LicenciaController::class, 'index'])->name('index');
+    Route::get('nueva',                 [LicenciaController::class, 'create'])->name('create');
+    Route::post('/',                    [LicenciaController::class, 'store'])->name('store');
+    Route::get('productos',             [LicenciaController::class, 'productos'])->name('productos');
+    Route::post('token',                [LicenciaController::class, 'guardarToken'])->name('token');
+    Route::get('{licencia}',            [LicenciaController::class, 'show'])->whereNumber('licencia')->name('show');
+    Route::get('{licencia}/editar',     [LicenciaController::class, 'edit'])->whereNumber('licencia')->name('edit');
+    Route::put('{licencia}',            [LicenciaController::class, 'update'])->whereNumber('licencia')->name('update');
+    Route::post('{licencia}/documento', [LicenciaController::class, 'documento'])->whereNumber('licencia')->name('documento');
+    Route::delete('{licencia}',         [LicenciaController::class, 'destroy'])->whereNumber('licencia')->name('destroy');
 });
 
 // ── Inventario (multidominio) ────────────────────────────────────────────────
