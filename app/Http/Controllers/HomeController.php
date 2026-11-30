@@ -10,6 +10,7 @@ use App\Models\Sitio;
 use App\Models\User;
 use App\Services\KpiDisponibilidad;
 use App\Services\ReferenciasCheckMk;
+use App\Services\ResumenInicio;
 use App\Services\SitiosCheckMk;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -54,18 +55,37 @@ class HomeController extends Controller
             'kpi'         => $this->kpi($user),
             'telefonia'   => $this->telefonia($user),
             'facturacion' => $this->facturacion($user, $hoy),
-            'inventario'  => $this->inventario($user),
             'admin'       => $this->admin($user),
         ];
 
+        $bloques = (new ResumenInicio($user))->disponibles();
+
         return view('home', [
             'p'            => $panel,
+            'bloques'      => $bloques,
             'alertas'      => $this->alertas($panel),
-            'vacio'        => collect($panel)->filter()->isEmpty(),
+            'vacio'        => collect($panel)->filter()->isEmpty() && !$bloques,
             'periodoLabel' => ucfirst($hoy->locale('es')->isoFormat('MMMM [de] YYYY')),
             'fechaLarga'   => ucfirst($hoy->locale('es')->isoFormat('dddd D [de] MMMM')),
             'saludo'       => $this->saludo($hoy),
             'nombre'       => explode(' ', trim($user->name ?? ''))[0] ?? '',
+        ]);
+    }
+
+    /**
+     * Un bloque de resumen externo (AD, GLPI, CheckMK…), pedido por AJAX desde
+     * el inicio. Devuelve el HTML ya armado y las alertas que aporta.
+     */
+    public function resumen(string $bloque)
+    {
+        $svc = new ResumenInicio(auth()->user());
+        abort_unless(in_array($bloque, ResumenInicio::BLOQUES, true) && $svc->permitido($bloque), 404);
+
+        $d = $svc->bloque($bloque);
+
+        return response()->json([
+            'html'    => view('home._resumen', ['bloque' => $bloque, 'd' => $d])->render(),
+            'alertas' => $d['alertas'] ?? [],
         ]);
     }
 
@@ -262,43 +282,6 @@ class HomeController extends Controller
         ];
     }
 
-    /* ── Inventario TI (GLPI) ────────────────────────────────────────────── */
-
-    /**
-     * Tarjeta del inventario de Verfrut.
-     *
-     * Sigue mirando solo ese dominio a propósito: mezclar los conteos de dos
-     * GLPI en un número daría un total que no se corresponde con ninguna
-     * pantalla. El enlace lleva al listado de Verfrut.
-     */
-    private function inventario(User $user): ?array
-    {
-        $dom = \App\Services\DominioInventario::de('verfrut');
-
-        if (!$dom || !$user->tieneAcceso('inventario.verfrut.equipos')) return null;
-
-        $d = Cache::remember('home_inventario_glpi', self::CACHE_GLPI, function () use ($dom) {
-            try {
-                $base = function () use ($dom) {
-                    $q = DB::connection($dom->glpi())->table('glpi_computers as c')
-                        ->where('c.is_deleted', 0)->where('c.is_template', 0);
-
-                    return $dom->sinUsuarioExcluido($q);
-                };
-
-                return [
-                    'ok'        => true,
-                    'total'     => $base()->count(),
-                    'sin_dueno' => $base()->where('c.users_id', 0)->count(),
-                ];
-            } catch (\Throwable) {
-                return ['ok' => false];
-            }
-        });
-
-        return $d + ['url' => route('inventario.verfrut.equipos')];
-    }
-
     /* ── Admin ───────────────────────────────────────────────────────────── */
 
     private function admin(User $user): ?array
@@ -342,10 +325,6 @@ class HomeController extends Controller
                 $p['telefonia']['url_sin_usuario'], self::C_AMBAR, 'bi-person-x-fill');
             $add($p['telefonia']['incompletas'], 'líneas con datos incompletos',
                 $p['telefonia']['url_incompletas'], self::C_AMBAR, 'bi-clipboard-x');
-        }
-        if ($p['inventario']['ok'] ?? false) {
-            $add($p['inventario']['sin_dueno'], 'equipos de GLPI sin responsable',
-                $p['inventario']['url'], self::C_AMBAR, 'bi-pc-display');
         }
         if ($p['kpi']['ok'] ?? false) {
             if ($p['kpi']['nivel'] < 3) {

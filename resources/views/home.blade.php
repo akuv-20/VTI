@@ -71,6 +71,78 @@
     .lst .br span { display:block; height:100%; border-radius:4px; }
     .lst .vl { font-size:.74rem; font-weight:700; color:#1e293b; width:62px; text-align:right; flex:0 0 auto; }
     .pn .vacio { color:#94a3b8; font-size:.78rem; text-align:center; padding:1.2rem 0; }
+
+    /* ── Resúmenes por área (cargados por AJAX) ────────────────────────── */
+    .dsh-sec { display:flex; align-items:center; gap:.6rem; margin:1.4rem 0 .7rem;
+               font-size:.7rem; font-weight:700; color:#94a3b8; text-transform:uppercase; letter-spacing:.08em; }
+    .dsh-sec::after { content:''; flex:1; height:1px; background:#e2e8f0; }
+    .rs { animation:rsIn .35s ease both; }
+    @keyframes rsIn { from { opacity:0; transform:translateY(6px) } to { opacity:1; transform:none } }
+    .rs-cargando .bd { display:flex; flex-direction:column; gap:.55rem; padding-top:.6rem; }
+    .rs-sk { height:12px; border-radius:6px; background:linear-gradient(90deg,#f1f5f9 25%,#e2e8f0 37%,#f1f5f9 63%);
+             background-size:400% 100%; animation:rsSk 1.3s ease infinite; }
+    @keyframes rsSk { 0% { background-position:100% 50% } 100% { background-position:0 50% } }
+    .rs-err { font-size:.68rem; margin-top:.3rem; color:#cbd5e1; }
+    .rs-rojo { color:#dc2626 !important; } .rs-ambar { color:#d97706 !important; }
+    .rs-dim { font-size:.68rem; color:#94a3b8; }
+    .rs-top { display:flex; align-items:center; gap:.9rem; margin-bottom:.55rem; }
+    .rs-big { font-size:2.2rem; font-weight:800; line-height:1; color:#1e293b; letter-spacing:-.02em; }
+    .rs-big small { font-size:1.1rem; font-weight:700; }
+    .rs-sub { font-size:.74rem; color:#475569; line-height:1.3; }
+    .rs-barra { display:flex; height:9px; border-radius:6px; overflow:hidden; gap:2px; background:#f1f5f9; }
+    .rs-barra span { display:block; min-width:4px; transform-origin:left; animation:rsBar .7s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes rsBar { from { transform:scaleX(0) } to { transform:none } }
+    .rs-leyenda { display:flex; flex-wrap:wrap; gap:.3rem .8rem; margin-top:.4rem; font-size:.68rem; color:#64748b; }
+    .rs-leyenda i { display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:4px; }
+    .rs-leyenda b { color:#1e293b; }
+    .rs-lista a { display:flex; align-items:center; gap:.5rem; padding:.3rem .1rem; text-decoration:none;
+                  border-top:1px dashed #eef2f7; font-size:.74rem; }
+    .rs-lista a:first-child { border-top:0; }
+    .rs-lista a:hover { background:#f8fafc; }
+    .rs-lista .nm { color:#334155; min-width:0; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .rs-lista .vl { font-size:.7rem; color:#64748b; white-space:nowrap; }
+    .rs-ok { font-size:.74rem; color:#166534; background:#f0fdf4; border-radius:8px; padding:.45rem .6rem; }
+    .rs-pie { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem 1rem; margin-top:.65rem; font-size:.72rem; }
+    .rs-pie a { text-decoration:none; color:#2563eb; } .rs-pie a:hover { text-decoration:underline; }
+    .rs-pie .rs-dim { margin-right:auto; }
+    /* mesa de ayuda */
+    .rs-dos { display:grid; grid-template-columns:repeat(4,1fr); gap:.5rem; }
+    .rs-mini-l { font-size:.64rem; color:#94a3b8; text-transform:uppercase; letter-spacing:.04em; }
+    .rs-mini-n { font-size:1.55rem; font-weight:800; line-height:1.05; color:#1e293b; }
+    .rs-mini-c { font-size:.66rem; color:#64748b; white-space:nowrap; }
+    .rs-horas { width:100%; height:64px; margin-top:.6rem; display:block; }
+    .rs-horas rect { transform-box:fill-box; transform-origin:bottom; animation:rsCol .6s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes rsCol { from { transform:scaleY(0) } to { transform:none } }
+    .rs-horas-eje { display:flex; justify-content:space-between; font-size:.62rem; color:#94a3b8; }
+    /* inventario */
+    .rs-doms { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:.8rem; }
+    .rs-dom { border:1px solid #e2e8f0; border-top:3px solid var(--c); border-radius:10px; padding:.55rem .7rem .6rem; }
+    .rs-dom-h { display:flex; align-items:center; gap:.4rem; font-weight:700; font-size:.82rem; color:#1e293b; text-decoration:none; margin-bottom:.45rem; }
+    .rs-dom-h i { color:var(--c); }
+    .rs-dom-h span { margin-left:auto; font-weight:600; font-size:.72rem; color:#64748b; }
+    .rs-medidor { display:flex; align-items:center; gap:.5rem; text-decoration:none; margin-bottom:.35rem; }
+    .rs-medidor-l { font-size:.7rem; color:#475569; white-space:nowrap; }
+    .rs-medidor-b { flex:1; height:7px; background:#f1f5f9; border-radius:4px; overflow:hidden; }
+    .rs-medidor-b span { display:block; height:100%; border-radius:4px; transform-origin:left; animation:rsBar .8s cubic-bezier(.2,.8,.2,1) both; }
+    .rs-medidor-v { font-size:.74rem; font-weight:700; color:#1e293b; }
+    .rs-filas a { display:flex; justify-content:space-between; padding:.18rem 0; font-size:.73rem; color:#475569; text-decoration:none; }
+    .rs-filas a:hover span { color:#2563eb; }
+    .rs-filas b { color:#1e293b; }
+    .rs-so { display:flex; flex-wrap:wrap; gap:.25rem; margin-top:.4rem; }
+    .rs-so span { font-size:.64rem; background:#f1f5f9; color:#475569; border-radius:20px; padding:.1rem .5rem; white-space:nowrap; }
+    /* active directory */
+    .rs-tabla-wrap { overflow-x:auto; }
+    .rs-tabla { width:100%; font-size:.74rem; border-collapse:collapse; }
+    .rs-tabla th { font-size:.62rem; font-weight:700; color:#94a3b8; text-transform:uppercase; letter-spacing:.03em;
+                   padding:.25rem .4rem; text-align:right; white-space:nowrap; border-bottom:1px solid #e2e8f0; }
+    .rs-tabla td { padding:.4rem .4rem; text-align:right; border-bottom:1px solid #f1f5f9; color:#334155; }
+    .rs-tabla th:first-child, .rs-tabla td:first-child { text-align:left; }
+    .rs-tabla td a { color:#1e293b; text-decoration:none; } .rs-tabla td a:hover { color:#2563eb; }
+    .rs-tabla tr:last-child td { border-bottom:0; }
+    .rs-anillo { animation:rsAnillo 1s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes rsAnillo { from { stroke-dasharray:0 999 } }
+    @media (max-width:600px) { .rs-dos { grid-template-columns:repeat(2,1fr); } }
+    @media (prefers-reduced-motion:reduce) { .rs, .rs * { animation:none !important; } }
 </style>
 
 <div class="container-fluid vti-page">
@@ -97,11 +169,6 @@
                 <div class="n">{{ $p['telefonia']['total'] }}</div><div class="l">Líneas activas</div>
             </a>
             @endif
-            @if($p['inventario'] && ($p['inventario']['ok'] ?? false))
-            <a href="{{ $p['inventario']['url'] }}">
-                <div class="n">{{ $p['inventario']['total'] }}</div><div class="l">Equipos</div>
-            </a>
-            @endif
             @if($p['kpi'] && ($p['kpi']['ok'] ?? false))
             <a href="{{ $p['kpi']['url'] }}">
                 <div class="n">{{ number_format($p['kpi']['pct'], 2) }}%</div><div class="l">Disponibilidad</div>
@@ -124,23 +191,26 @@
         <div class="pn c5">
             <header>
                 <h6><i class="bi bi-exclamation-diamond-fill" style="color:#dc2626"></i>Requiere atención</h6>
-                @if(count($alertas))<span class="go">{{ count($alertas) }} punto(s)</span>@endif
+                <span class="go" id="al-cuenta">@if(count($alertas)){{ count($alertas) }} punto(s)@endif</span>
             </header>
-            <div class="bd">
-                @forelse($alertas as $a)
-                <a href="{{ $a['url'] }}" class="al">
+            {{-- Los bloques externos suman sus alertas aquí al llegar (rojas primero). --}}
+            <div class="bd" id="al-lista" style="max-height:440px;overflow-y:auto">
+                @foreach($alertas as $a)
+                <a href="{{ $a['url'] }}" class="al" data-rojo="{{ $a['color'] === '#dc2626' ? 1 : 0 }}">
                     <span class="ic" style="background:{{ $a['color'] }}1a"><i class="bi {{ $a['icono'] }}" style="color:{{ $a['color'] }}"></i></span>
                     <span class="n" style="color:{{ $a['color'] }}">{{ $a['n'] }}</span>
                     <span class="tx">{{ $a['texto'] }}</span>
                     <i class="bi bi-chevron-right ch"></i>
                 </a>
-                @empty
-                <div class="al-ok">
+                @endforeach
+                <div class="al-ok" id="al-ok" @if(count($alertas)) style="display:none" @endif>
                     <i class="bi bi-check-circle-fill"></i>
                     <div style="font-weight:600;font-size:.88rem">Todo en orden</div>
                     <div style="font-size:.76rem;color:#64748b">No hay nada pendiente de revisar.</div>
                 </div>
-                @endforelse
+                @if(count($bloques))
+                <div class="rs-dim text-center mt-1" id="al-espera"><span class="spinner-border spinner-border-sm" style="width:.7rem;height:.7rem;border-width:.1rem"></span> revisando AD, GLPI y CheckMK…</div>
+                @endif
             </div>
         </div>
 
@@ -204,6 +274,32 @@
                 @endif
             </div>
         </div>
+        @endif
+
+        {{-- ── Resúmenes por área: llegan por AJAX, uno por bloque ─────── --}}
+        @if(count($bloques))
+    </div>
+    <div class="dsh-sec">Resumen por área</div>
+    <div class="dsh">
+        @php
+            $anchoBloque = ['servidores' => 'c6', 'asistencia' => 'c6', 'ad' => 'c7', 'entra' => 'c5', 'inventario' => 'c7', 'licencias' => 'c5'];
+            // Con un número impar de bloques, el último ocupa la fila entera.
+            if (count($bloques) % 2) $anchoBloque[end($bloques)] = 'c12';
+        @endphp
+        @foreach($bloques as $b)
+        <div class="pn rs-cargando {{ $anchoBloque[$b] }}" data-bloque="{{ $b }}" data-url="{{ route('home.resumen', $b) }}">
+            <header><h6><span class="rs-sk" style="width:130px;height:10px"></span></h6></header>
+            <div class="bd">
+                <span class="rs-sk" style="width:45%;height:26px"></span>
+                <span class="rs-sk" style="width:100%"></span>
+                <span class="rs-sk" style="width:85%"></span>
+                <span class="rs-sk" style="width:60%"></span>
+            </div>
+        </div>
+        @endforeach
+    </div>
+    <div class="dsh-sec">Plataforma</div>
+    <div class="dsh">
         @endif
 
         {{-- ── Evolución de la disponibilidad ─────────────────────────── --}}
@@ -347,27 +443,14 @@
         @endif
 
         {{-- ── Inventario y administración ────────────────────────────── --}}
-        @if($p['inventario'] || $p['admin'])
+        @if($p['admin'])
         <div class="pn c6">
             <header>
-                <h6><i class="bi bi-pc-display" style="color:#0891b2"></i>Equipos y usuarios</h6>
+                <h6><i class="bi bi-people-fill" style="color:#64748b"></i>Usuarios de la plataforma</h6>
+                <a href="{{ $p['admin']['url'] }}" class="go">administrar <i class="bi bi-arrow-right"></i></a>
             </header>
             <div class="bd">
                 <div class="kpis">
-                    @if($p['inventario'])
-                        @if($p['inventario']['ok'])
-                        <a href="{{ $p['inventario']['url'] }}" style="border-left-color:#0891b2">
-                            <div class="n">{{ $p['inventario']['total'] }}</div><div class="l">Equipos GLPI</div>
-                        </a>
-                        <a href="{{ $p['inventario']['url'] }}" style="border-left-color:{{ $p['inventario']['sin_dueno'] ? '#f59e0b' : '#22c55e' }}">
-                            <div class="n">{{ $p['inventario']['sin_dueno'] }}</div><div class="l">Sin responsable</div>
-                        </a>
-                        @else
-                        <a href="{{ $p['inventario']['url'] }}" style="border-left-color:#94a3b8;grid-column:1/-1">
-                            <div class="n">—</div><div class="l">GLPI sin conexión</div>
-                        </a>
-                        @endif
-                    @endif
                     @if($p['admin'])
                     <a href="{{ $p['admin']['url'] }}" style="border-left-color:#64748b">
                         <div class="n">{{ $p['admin']['activos'] }}</div><div class="l">Usuarios activos</div>
@@ -561,6 +644,59 @@
         });
     })();
     @endif
+})();
+</script>
+<script>
+// Resúmenes por área: cada bloque se pide por separado y se dibuja apenas
+// llega, así el más lento (AD, Graph) no retiene a los demás.
+(function () {
+    const paneles = document.querySelectorAll('[data-bloque]');
+    if (!paneles.length) return;
+
+    const lista  = document.getElementById('al-lista');
+    const ok     = document.getElementById('al-ok');
+    const espera = document.getElementById('al-espera');
+    const cuenta = document.getElementById('al-cuenta');
+    let pendientes = paneles.length;
+
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+    const sumarAlertas = (alertas) => {
+        alertas.forEach(a => {
+            const el = document.createElement('a');
+            el.href = a.url;
+            el.className = 'al rs';
+            el.dataset.rojo = a.color === '#dc2626' ? 1 : 0;
+            el.innerHTML = `<span class="ic" style="background:${esc(a.color)}1a"><i class="bi ${esc(a.icono)}" style="color:${esc(a.color)}"></i></span>`
+                + `<span class="n" style="color:${esc(a.color)}">${esc(a.n)}</span><span class="tx">${esc(a.texto)}</span>`
+                + `<i class="bi bi-chevron-right ch"></i>`;
+            // Las rojas van antes que las ámbar.
+            const primeraAmbar = el.dataset.rojo === '1' ? lista.querySelector('.al[data-rojo="0"]') : null;
+            lista.insertBefore(el, primeraAmbar || ok);
+        });
+        const n = lista.querySelectorAll('.al').length;
+        ok.style.display = n ? 'none' : '';
+        cuenta.textContent = n ? n + ' punto(s)' : '';
+    };
+
+    const terminar = () => { if (--pendientes === 0 && espera) espera.remove(); };
+
+    paneles.forEach(p => {
+        fetch(p.dataset.url, { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } })
+            .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+            .then(d => {
+                p.innerHTML = d.html;
+                p.classList.remove('rs-cargando');
+                p.classList.add('rs');
+                sumarAlertas(d.alertas || []);
+            })
+            .catch(() => {
+                p.classList.remove('rs-cargando');
+                p.querySelector('.bd').innerHTML = '<div class="vacio"><i class="bi bi-wifi-off d-block mb-2" style="font-size:1.6rem"></i>No se pudo cargar este resumen</div>';
+                p.querySelector('header h6').textContent = p.dataset.bloque;
+            })
+            .finally(terminar);
+    });
 })();
 </script>
 @endpush

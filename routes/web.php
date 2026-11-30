@@ -68,6 +68,8 @@ Route::get('auth/azure/callback',  [AzureController::class, 'callback'])->name('
 Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
 
 Route::get('/', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
+Route::get('/inicio/resumen/{bloque}', [App\Http\Controllers\HomeController::class, 'resumen'])->middleware('auth')
+    ->where('bloque', '[a-z]+')->name('home.resumen');
 
 Route::get('facturas/pendientes',        [FacturaController::class, 'pendientes'])->name('facturas.pendientes');
 Route::get('facturas/resumen',           [FacturaController::class, 'resumen'])->name('facturas.resumen');

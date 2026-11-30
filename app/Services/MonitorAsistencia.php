@@ -45,7 +45,7 @@ class MonitorAsistencia
     ];
 
     /** Días sin ninguna modificación para considerar un ticket «estancado». */
-    private const ESTANCADO_DIAS = 7;
+    public const ESTANCADO_DIAS = 7;
 
     public function vivo(): array
     {
