@@ -95,17 +95,14 @@
             </div>
         </div>
 
-        {{-- Barras versión agente --}}
-        <div class="col-lg-4">
-            <div class="card border-0 shadow-sm rounded-3 h-100">
+        {{-- Versiones del agente GLPI y de FortiClient: solo listados --}}
+        <div class="col-lg-4 d-flex flex-column gap-3">
+            <div class="card border-0 shadow-sm rounded-3">
                 <div class="card-header bg-white fw-semibold border-bottom py-2">
-                    <i class="bi bi-bar-chart-fill me-1 text-success"></i> Versiones del Agente GLPI
+                    <i class="bi bi-hdd-network me-1 text-success"></i> Versiones del Agente GLPI
                 </div>
                 <div class="card-body d-flex flex-column">
-                    <div style="height:220px;position:relative">
-                        <canvas id="chartAgente"></canvas>
-                    </div>
-                    <div class="mt-3" style="font-size:.78rem">
+                    <div style="font-size:.78rem">
                         @foreach($porVersionAgente->sortByDesc('version') as $va)
                         @php $esLatest = in_array($va->version, $versionesUltimas, true); @endphp
                         <div class="d-flex justify-content-between align-items-center py-1 border-bottom">
@@ -136,6 +133,52 @@
                                 <a href="{{ route("inventario.{$dom->clave}.equipos", ['sin_agente' => 1]) }}"
                                    class="btn btn-outline-secondary btn-sm py-0 px-1"
                                    title="Ver equipos sin agente" style="font-size:.7rem;line-height:1.4">
+                                    <i class="bi bi-box-arrow-up-right"></i>
+                                </a>
+                            </span>
+                        </div>
+                        @endif
+                        <div class="d-flex justify-content-between py-1 fw-bold" style="border-top:2px solid #e2e8f0">
+                            <span>Total</span>
+                            <span>{{ number_format($totalEquipos) }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-3">
+                <div class="card-header bg-white fw-semibold border-bottom py-2">
+                    <i class="bi bi-shield-lock me-1" style="color:#dc2626"></i> Versiones FortiClient
+                </div>
+                <div class="card-body d-flex flex-column">
+                    <div style="font-size:.78rem">
+                        @foreach($porVersionForti as $fv)
+                        @php [$fEtiqueta, $fEstilo] = \App\Services\InventarioGlpi::ESTADOS_FORTI[\App\Services\InventarioGlpi::estadoForti($fv->producto, $fv->version, $fortiMaximas)]; @endphp
+                        <div class="d-flex justify-content-between align-items-center py-1 border-bottom">
+                            <span>
+                                {{ $fv->version }}
+                                @if($fv->producto === 'FortiClient VPN')<span class="text-muted" style="font-size:.7rem">VPN</span>@endif
+                                <span class="badge ms-1 border" style="font-size:.65rem;{{ $fEstilo }}">{{ $fEtiqueta }}</span>
+                            </span>
+                            <span class="d-inline-flex align-items-center gap-2">
+                                <span class="fw-semibold">{{ $fv->total }}</span>
+                                <a href="{{ route("inventario.{$dom->clave}.equipos", ['forticlient' => $fv->producto . '|' . $fv->version]) }}"
+                                   class="btn btn-outline-secondary btn-sm py-0 px-1"
+                                   title="Ver equipos con {{ $fv->producto }} {{ $fv->version }}"
+                                   style="font-size:.7rem;line-height:1.4">
+                                    <i class="bi bi-box-arrow-up-right"></i>
+                                </a>
+                            </span>
+                        </div>
+                        @endforeach
+                        @if($sinForti > 0)
+                        <div class="d-flex justify-content-between align-items-center py-1 border-bottom text-muted">
+                            <span><i class="bi bi-shield-slash me-1"></i>Sin FortiClient</span>
+                            <span class="d-inline-flex align-items-center gap-2">
+                                <span class="fw-semibold">{{ $sinForti }}</span>
+                                <a href="{{ route("inventario.{$dom->clave}.equipos", ['forticlient' => 'sin']) }}"
+                                   class="btn btn-outline-secondary btn-sm py-0 px-1"
+                                   title="Ver equipos sin FortiClient" style="font-size:.7rem;line-height:1.4">
                                     <i class="bi bi-box-arrow-up-right"></i>
                                 </a>
                             </span>
@@ -426,28 +469,6 @@ new Chart(document.getElementById('chartSO'), {
     options: {
         responsive: true, maintainAspectRatio: false,
         plugins: { legend: { display: false } },
-    }
-});
-
-// ── Barras versión agente ─────────────────────────────────────────────────
-@php
-    $agOrden   = $porVersionAgente->sortByDesc('version');
-    $agVersion = $agOrden->pluck('version')->values()->all();
-    $agLabels  = array_map(fn($v) => 'v'.$v, $agVersion);
-    $agData    = $agOrden->pluck('total')->values()->all();
-@endphp
-const agLabels   = @json($agLabels);
-const agData     = @json($agData);
-const agVersion  = @json($agVersion);
-const agUltimas  = @json($versionesUltimas);
-const agColors   = agVersion.map(v => agUltimas.includes(v) ? '#16a34a' : '#f59e0b');
-new Chart(document.getElementById('chartAgente'), {
-    type: 'bar',
-    data: { labels: agLabels, datasets: [{ data: agData, backgroundColor: agColors, borderRadius: 4 }] },
-    options: {
-        responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
     }
 });
 

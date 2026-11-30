@@ -225,6 +225,93 @@ class InventarioGlpi
 
     /* ── Listado de equipos ──────────────────────────────────────────────── */
 
+    /**
+     * Versión más alta de FortiClient instalada en el parque, por producto
+     * («FortiClient» y «FortiClient VPN» van por carriles distintos: el VPN
+     * gratuito suele ir atrás). Sirve de referencia para el semáforo.
+     *
+     * @return array<string,string> producto => versión
+     */
+    public function versionesFortiMaximas(?Collection $porVersion = null): array
+    {
+        return ($porVersion ?? $this->porVersionForti())
+            ->groupBy('producto')
+            ->map(fn($vs) => $vs->first()->version)   // ya vienen de mayor a menor
+            ->all();
+    }
+
+    /** Productos que cuentan como FortiClient (el desinstalador no). */
+    public const FORTI_PRODUCTOS = ['FortiClient', 'FortiClient VPN'];
+
+    /**
+     * Equipos por versión de FortiClient: producto, versión y total, por
+     * producto y de la versión más alta a la más baja (con version_compare:
+     * en SQL 7.0.10 quedaría antes que 7.0.9). GLPI a veces registra la misma
+     * versión dos veces; se agrupa por el texto para que cuente una.
+     */
+    public function porVersionForti(): Collection
+    {
+        return $this->baseEquipos()
+            ->join('glpi_items_softwareversions as isv', function ($j) {
+                $j->on('isv.items_id', '=', 'c.id')->where('isv.itemtype', 'Computer')->where('isv.is_deleted', 0);
+            })
+            ->join('glpi_softwareversions as sv', 'sv.id', '=', 'isv.softwareversions_id')
+            ->join('glpi_softwares as s', 's.id', '=', 'sv.softwares_id')
+            ->whereIn('s.name', self::FORTI_PRODUCTOS)
+            ->groupBy('s.name', 'sv.name')
+            ->selectRaw('s.name as producto, sv.name as version, COUNT(DISTINCT c.id) as total')
+            ->get()
+            ->sort(fn($a, $b) => (array_search($a->producto, self::FORTI_PRODUCTOS) <=> array_search($b->producto, self::FORTI_PRODUCTOS))
+                                 ?: version_compare($b->version, $a->version))
+            ->values();
+    }
+
+    /** Equipos activos que tienen algún FortiClient instalado. */
+    public function conForti(): int
+    {
+        return $this->baseEquipos()
+            ->whereExists(fn($q) => $this->fortiDe($q))
+            ->distinct()->count('c.id');
+    }
+
+    /** Subconsulta: software FortiClient del equipo «c» (opcionalmente, una versión). */
+    private function fortiDe($q, ?string $producto = null, ?string $version = null)
+    {
+        $q->selectRaw(1)->from('glpi_items_softwareversions as fisv')
+            ->join('glpi_softwareversions as fsv', 'fsv.id', '=', 'fisv.softwareversions_id')
+            ->join('glpi_softwares as fs', 'fs.id', '=', 'fsv.softwares_id')
+            ->whereColumn('fisv.items_id', 'c.id')->where('fisv.itemtype', 'Computer')->where('fisv.is_deleted', 0)
+            ->whereIn('fs.name', self::FORTI_PRODUCTOS);
+        if ($producto !== null) $q->where('fs.name', $producto);
+        if ($version !== null)  $q->where('fsv.name', $version);
+
+        return $q;
+    }
+
+    /**
+     * Semáforo de una versión: «ultima» (la más alta del parque para ese
+     * producto), «desactualizada» (7 o superior, pero atrasada) u «obsoleta»
+     * (6 o inferior).
+     */
+    /** Builds que se dan por buenas aunque no sean la más alta del parque. */
+    public const FORTI_ACEPTADAS = ['7.4.3.6002'];
+
+    public static function estadoForti(string $producto, string $version, array $maximas): string
+    {
+        return match (true) {
+            isset($maximas[$producto]) && version_compare($version, $maximas[$producto], '>=') => 'ultima',
+            in_array($version, self::FORTI_ACEPTADAS, true) => 'ultima',
+            (int) $version >= 7 => 'desactualizada',
+            default             => 'obsoleta',
+        };
+    }
+
+    public const ESTADOS_FORTI = [
+        'ultima'         => ['última',         'background:#dcfce7;color:#15803d;border-color:#86efac'],
+        'desactualizada' => ['desactualizada', 'background:#fef3c7;color:#b45309;border-color:#fde68a'],
+        'obsoleta'       => ['obsoleta',       'background:#fee2e2;color:#b91c1c;border-color:#fca5a5'],
+    ];
+
     public function equipos(
         string $search = '',
         string $filtro = 'todos',
@@ -306,6 +393,18 @@ class InventarioGlpi
             );
         }
 
+        // FortiClient instalado (completo o solo VPN), como «Producto|versión»
+        // separados por «;». Algunos equipos tienen dos; la vista muestra la
+        // más alta, comparada con version_compare (en SQL 7.0.10 < 7.0.9).
+        $query->selectRaw(
+            "(SELECT GROUP_CONCAT(DISTINCT CONCAT(s.name, '|', sv.name) SEPARATOR ';')
+                FROM glpi_items_softwareversions isv
+                JOIN glpi_softwareversions sv ON sv.id = isv.softwareversions_id
+                JOIN glpi_softwares s ON s.id = sv.softwares_id
+                WHERE isv.items_id = c.id AND isv.itemtype = 'Computer' AND isv.is_deleted = 0
+                  AND s.name IN ('FortiClient', 'FortiClient VPN')) as forticlient"
+        );
+
         $this->dominio->sinUsuarioExcluido($query);
         $this->aplicarFiltro($query, $filtro);
         $this->aplicarBusqueda($query, $search);
@@ -322,6 +421,16 @@ class InventarioGlpi
         }
         if ($ubicacion !== null && $ubicacion !== '') {
             $query->where('loc.completename', $ubicacion);
+        }
+
+        // Drill-down del panel de FortiClient: «Producto|versión» o «sin».
+        if (!empty($drills['forticlient'])) {
+            if ($drills['forticlient'] === 'sin') {
+                $query->whereNotExists(fn($q) => $this->fortiDe($q));
+            } else {
+                [$fProd, $fVer] = array_pad(explode('|', $drills['forticlient'], 2), 2, null);
+                $query->whereExists(fn($q) => $this->fortiDe($q, $fProd, $fVer));
+            }
         }
 
         // Drill-downs booleanos desde los KPI del dashboard.

@@ -154,6 +154,12 @@ class DashboardController extends BaseController
 
         $versionLatest = $baseLatest;
 
+        // ── Versiones de FortiClient ─────────────────────────────────────────
+        // Un equipo con FortiClient completo y VPN cuenta en ambas filas.
+        $porVersionForti = $inv->porVersionForti();
+        $fortiMaximas    = $inv->versionesFortiMaximas($porVersionForti);
+        $sinForti        = $totalEquipos - $inv->conForti();
+
         // ── Equipos sin comunicación > 90 días ──────────────────────────────
         $inactivos = $glpi->table('glpi_agents as a')
             ->join('glpi_computers as c', 'c.id', '=', 'a.items_id')
@@ -308,6 +314,7 @@ class DashboardController extends BaseController
             'agenteInactivo', 'cantDuplicados', 'sinAntivirus',
             'porSO', 'totalConSO', 'sinSO',
             'porVersionAgente', 'versionLatest', 'versionesUltimas',
+            'porVersionForti', 'fortiMaximas', 'sinForti',
             'inactivos', 'sinUsuarioLista', 'sinUbicacionLista',
             'duplicadosDetalle', 'sinAgenteLista',
             'masAntiguos', 'recientes', 'porUbicacion',

@@ -9,6 +9,7 @@
             'version_agente' => $versionAgente ?? null,
             'so'             => $so ?? null,
             'ubicacion'      => $ubicacion ?? null,
+            'forticlient'    => $forticlient ?? null,
         ]),
         $boolDrills ?? []
     );
@@ -25,10 +26,16 @@
         'version_agente'  => ['Agente GLPI v',                          'bi-hdd-network'],
         'so'              => ['SO: ',                                   'bi-windows'],
         'ubicacion'       => ['Ubicación: ',                            'bi-geo-alt-fill'],
+        'forticlient'     => ['',                                       'bi-shield-lock'],
         'sin_agente'      => ['Sin agente',                             'bi-plugin'],
         'agente_inactivo' => ['Agente inactivo +' . ($diasAgente ?? 90) . 'd', 'bi-wifi-off'],
         'duplicados'      => ['Duplicados por serial',                  'bi-copy'],
     ];
+    // Texto del chip cuando el valor crudo no se lee bien («FortiClient VPN|7.4.3»).
+    $drillTextos = [];
+    if (!empty($forticlient)) {
+        $drillTextos['forticlient'] = $forticlient === 'sin' ? 'Sin FortiClient' : str_replace('|', ' ', $forticlient);
+    }
 @endphp
 <style>
     .iue-tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:.6rem; margin-bottom:1rem; }
@@ -131,7 +138,7 @@
             <span class="badge rounded-pill d-inline-flex align-items-center gap-2"
                   style="background:#dcfce7;color:#166534;font-size:.78rem;padding:.4rem .7rem">
                 <i class="bi {{ $icono }}"></i>
-                {{ $prefijo }}@if(!in_array($k, $boolDrillKeys, true)){{ $v }}@endif
+                {{ $prefijo }}@if(!in_array($k, $boolDrillKeys, true)){{ $drillTextos[$k] ?? $v }}@endif
                 <a href="{{ route("inventario.{$dom->clave}.equipos", array_merge(array_filter(['filtro' => $filtro === 'todos' ? null : $filtro, 'q' => $search ?: null]), collect($drills)->except($k)->all())) }}"
                    class="text-decoration-none" style="color:#166534" title="Quitar filtro">
                     <i class="bi bi-x-circle-fill"></i>
@@ -162,6 +169,7 @@
                     <th>Sistema Operativo</th>
                     <th>Ubicación</th>
                     <th>{{ $dom->antivirus() ?: "Antivirus" }}</th>
+                    <th title="Versión de FortiClient instalada, según el software que reporta el agente de GLPI">FortiClient</th>
                     <th title="Último inicio de sesión del equipo en el dominio (lastLogonTimestamp, puede atrasarse hasta ~14 días)">Logon AD</th>
                     <th title="Último reporte del agente de GLPI">Logon GLPI</th>
                     <th></th>
@@ -191,6 +199,15 @@
                     $ad       = ($logonAd ?? [])[$eq->id] ?? null;
                     $adLogon  = $ad['ultimo_login'] ?? null;
                     $adDias   = $adLogon ? (int) floor($adLogon->diffInDays(now())) : null;
+                    // FortiClient: la versión más alta de las instaladas.
+                    $forti = collect(explode(';', (string) ($eq->forticlient ?? '')))->filter()
+                        ->map(fn($p) => array_pad(explode('|', $p, 2), 2, ''))
+                        ->sort(fn($a, $b) => version_compare($b[1], $a[1]))->values();
+                    // Semáforo: verde la última del parque (por producto), amarillo
+                    // una 7 o superior atrasada, rojo de la 6 hacia abajo.
+                    $fortiColor = $forti->isNotEmpty()
+                        ? \App\Services\InventarioGlpi::ESTADOS_FORTI[\App\Services\InventarioGlpi::estadoForti($forti[0][0], $forti[0][1], $fortiMaximas ?? [])][1]
+                        : null;
                 @endphp
                 <tr>
                     <td class="fw-semibold">{{ $eq->nombre_equipo }}</td>
@@ -236,6 +253,16 @@
                         @endif
                     </td>
                     <td style="font-size:.8rem">
+                        @if($forti->isNotEmpty())
+                            <span class="iue-badge font-monospace" style="{{ $fortiColor }}"
+                                  title="{{ $forti->map(fn($f) => $f[0] . ' ' . $f[1])->implode(' · ') }}@isset($fortiMaximas[$forti[0][0]]) — última en el parque: {{ $fortiMaximas[$forti[0][0]] }}@endisset">{{ $forti[0][1] }}</span>
+                            @if($forti[0][0] === 'FortiClient VPN')<span class="text-muted" style="font-size:.7rem"> VPN</span>@endif
+                            @if($forti->count() > 1)<span class="text-muted" style="font-size:.7rem" title="Tiene más de una versión instalada">+{{ $forti->count() - 1 }}</span>@endif
+                        @else
+                            <span class="text-muted">—</span>
+                        @endif
+                    </td>
+                    <td style="font-size:.8rem">
                         @if($errorAd ?? null)
                             <span class="text-muted" title="No se pudo consultar el AD">—</span>
                         @elseif(!$ad)
@@ -271,7 +298,7 @@
                 </tr>
                 @empty
                 <tr class="vti-empty">
-                    <td colspan="11">
+                    <td colspan="12">
                         <i class="bi bi-inbox" style="font-size:1.4rem"></i>
                         <div class="mt-1">No se encontraron equipos con este filtro.</div>
                     </td>

@@ -26,6 +26,8 @@ class EquipoController extends BaseController
         $versionAgente = trim((string) $request->input('version_agente', '')) ?: null;
         $so            = trim((string) $request->input('so', '')) ?: null;
         $ubicacion     = trim((string) $request->input('ubicacion', '')) ?: null;
+        // Desde el panel de FortiClient del dashboard: «Producto|versión» o «sin».
+        $forticlient   = trim((string) $request->input('forticlient', '')) ?: null;
 
         // Drill-downs booleanos que llegan de los KPI del dashboard.
         $boolDrills = [];
@@ -44,13 +46,15 @@ class EquipoController extends BaseController
         }
 
         try {
-            $computadores = $glpi->equipos($search, $filtro, 25, $versionAgente, $so, $ubicacion, $boolDrills, $diasAgente);
+            $computadores = $glpi->equipos($search, $filtro, 25, $versionAgente, $so, $ubicacion,
+                $boolDrills + array_filter(['forticlient' => $forticlient]), $diasAgente);
             [$logonAd, $errorAd] = $this->logonAd($dom, $computadores->getCollection());
 
             return view('inventario.equipos', [
                 'dom'           => $dom,
                 'computadores'  => $computadores,
                 'logonAd'       => $logonAd,
+                'fortiMaximas'  => rescue(fn() => $glpi->versionesFortiMaximas(), [], false),
                 'errorAd'       => $errorAd,
                 'filtros'       => $filtros,
                 'conteos'       => $glpi->conteosFiltros($search),
@@ -60,6 +64,7 @@ class EquipoController extends BaseController
                 'versionAgente' => $versionAgente,
                 'so'            => $so,
                 'ubicacion'     => $ubicacion,
+                'forticlient'   => $forticlient,
                 'boolDrills'    => $boolDrills,
                 'diasAgente'    => $diasAgente,
             ]);
@@ -76,6 +81,7 @@ class EquipoController extends BaseController
                 'versionAgente' => $versionAgente,
                 'so'            => $so,
                 'ubicacion'     => $ubicacion,
+                'forticlient'   => $forticlient,
                 'boolDrills'    => $boolDrills,
                 'diasAgente'    => $diasAgente,
                 'error'         => $this->mensajeError($e, $dom),
