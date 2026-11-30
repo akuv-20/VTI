@@ -123,6 +123,16 @@
         .perf.interfaz > b.in  { background:var(--perf-in); }
         .perf.interfaz > b.out { background:var(--perf-out); left:50%; }
         .perf.vacia { background:transparent; }
+        /* Host con varios discos: una mini barra vertical por disco, del color
+           de su estado en CheckMK, con la letra encima. */
+        .perf.disco.multi { display:flex; gap:2px; background:transparent; }
+        .perf.disco.multi > i { flex:1; position:relative; background:var(--perf-fondo); overflow:hidden; border-radius:1px; }
+        .perf.disco.multi > i > u { position:absolute; inset:auto 0 0 0; background:var(--perf-disco); transition:height .8s ease; }
+        .perf.disco.multi > i[data-e="warn"] > u { background:var(--warn); }
+        .perf.disco.multi > i[data-e="crit"] > u { background:var(--crit); }
+        .perf.disco.multi > i[data-e="unknown"] > u { background:var(--pending); }
+        .perf.disco.multi > i > em { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-style:normal; font-weight:700; font-size:.64rem; }
+        .perf.disco.multi > i[data-e="crit"] > em { color:#fff; }
 
         /* ── Listas de hosts ──────────────────────────────────────────────── */
         .l-cab, .l-fila { display:grid; grid-template-columns:3.6rem 1fr; gap:.5rem; align-items:center; padding:0 .35rem; }
@@ -634,6 +644,20 @@
         .srv-n b em { font-style:normal; font-size:.62rem; color:var(--muted); font-weight:400; }
         .srv-n .sub { color:#3fd6d0; } .srv-n .baj { color:#5a9be6; }
         .srv-kpis { grid-template-columns:repeat(5, minmax(0, 1fr)); }
+        /* Franja de discos: todos los Filesystem del host, del color de su estado. */
+        .srv-dk { flex:none; padding:.3rem .7rem .4rem; border-bottom:1px solid rgba(255,255,255,.04); }
+        .srv-dk:empty { display:none; }
+        .srv-dkf { display:grid; grid-template-columns:2.2rem minmax(0, 1fr) 2.6rem 5.4rem; gap:.5rem; align-items:center; height:1.05rem; font-family:var(--f-mono); font-size:.68rem; }
+        .srv-dkf .n { color:#e8f1f2; }
+        .srv-dkf .bb { height:.45rem; background:#16282d; border-radius:1rem; overflow:hidden; }
+        .srv-dkf .bb > i { display:block; height:100%; border-radius:1rem; background:var(--perf-disco); transition:width .8s ease; }
+        .srv-dkf[data-e="warn"] .bb > i { background:var(--warn); } .srv-dkf[data-e="crit"] .bb > i { background:var(--crit); }
+        .srv-dkf[data-e="unknown"] .bb > i { background:var(--pending); }
+        .srv-dkf .p { text-align:right; font-variant-numeric:tabular-nums; }
+        .srv-dkf[data-e="warn"] .p { color:var(--warn); } .srv-dkf[data-e="crit"] .p { color:#ff5a5a; }
+        .srv-dkf .l { text-align:right; color:var(--muted); white-space:nowrap; }
+        /* Disco que acaba de pasar a crítico: su fila late en rojo mientras dura el aviso. */
+        .srv-dkf.alarma { background:#5c121d; box-shadow:0 0 0 1px var(--alarm); border-radius:2px; animation:latido-ico 1.15s ease-in-out infinite; }
         .srv-graficos { display:grid; grid-template-columns:1fr 1fr; gap:1em; padding:1em 1.1em; }
         .srv-graficos figure { margin:0; border:1px solid var(--line); border-radius:4px; padding:.6em .8em; }
         .srv-graficos figcaption { font-size:.75em; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:.4em; }
@@ -794,7 +818,7 @@
 </div>
 
 <div class="aviso" id="aviso" role="alert" aria-live="assertive">
-    <div class="ico">▼</div>
+    <div class="ico" id="aviso-ico">▼</div>
     <div><b id="aviso-t"></b><span id="aviso-s"></span></div>
 </div>
 
@@ -886,7 +910,7 @@
         cpu:      ['CPU', '1.1fr'],
         ram:      ['RAM', '1.1fr'],
         ram_gib:  ['RAM', '1.3fr'],
-        disco:    ['DISK C:/', '1.1fr'],
+        disco:    ['DISK', '1.1fr'],
         interfaz: ['Interface 1', '1.6fr'],
         uptime:   ['Uptime', '1fr'],
     };
@@ -944,11 +968,21 @@
     }
 
     function pintarPerf(celda, c, m) {
+        if (c === 'disco' && (m.discos || []).length > 1) { pintarDiscos(celda, m.discos); return; }
+        if (c === 'disco' && celda.classList.contains('multi')) {
+            // Volvió a tener un solo disco: la celda recupera su barra.
+            celda.classList.remove('multi'); celda.innerHTML = '<b></b><span></span>'; delete celda.dataset.discos; celda.title = '';
+        }
         const barra = celda.querySelector('b'), txt = celda.querySelector('span');
         let ancho = null, texto = '';
         if (c === 'cpu')    { ancho = m.cpu;   texto = pct(m.cpu); }
         if (c === 'ram')    { ancho = m.ram;   texto = pct(m.ram); }
-        if (c === 'disco')  { ancho = m.disco; texto = pct(m.disco); }
+        if (c === 'disco')  {
+            // Un solo disco: si no es el C, se antepone su nombre.
+            const d = (m.discos || [])[0];
+            ancho = d ? d.pct : m.disco;
+            texto = d && d.nombre !== 'C:' ? `${d.nombre} ${pct(ancho)}` : pct(ancho);
+        }
         if (c === 'uptime') { ancho = m.uptime ? log(m.uptime / 86400, 730) : null; texto = uptime(m.uptime); }
         if (c === 'ram_gib') {
             ancho = m.ram_bytes && m.ram_total ? m.ram_bytes / m.ram_total * 100 : (m.ram ?? null);
@@ -966,6 +1000,23 @@
         celda.classList.toggle('vacia', ancho == null);
         barra.style.width = `${Math.max(0, Math.min(100, ancho ?? 0))}%`;
         txt.textContent = texto;
+    }
+
+    /* Celda de disco de un host con varios: una mini barra por disco. Solo se
+       rearma si cambian los discos; si no, se actualiza el alto y el estado. */
+    function pintarDiscos(celda, discos) {
+        const clave = discos.map(d => d.nombre).join('|');
+        if (celda.dataset.discos !== clave) {
+            celda.classList.add('multi'); celda.classList.remove('vacia');
+            celda.innerHTML = discos.map(d => `<i><u></u><em>${esc(d.nombre.replace(/:$/, ''))}</em></i>`).join('');
+            celda.dataset.discos = clave;
+        }
+        [...celda.children].forEach((i, k) => {
+            const d = discos[k];
+            i.dataset.e = d.estado;
+            i.firstChild.style.height = `${Math.max(0, Math.min(100, d.pct ?? 0))}%`;
+        });
+        celda.title = discos.map(d => `${d.nombre} ${pct(d.pct)}${d.libre_gib != null ? ` · ${d.libre_gib} GiB libres` : ''}`).join('\n');
     }
 
     /* Listas: State · Host. */
@@ -1938,6 +1989,7 @@
             <div class="srv-s"><div class="srv-tt"><span>${m.toUpperCase()} · 8 h</span><span class="st"></span></div><div class="srv-cv"><canvas></canvas></div></div></div>`;
         panel.insertAdjacentHTML('beforeend', `<div class="srv-meta"><span class="up">uptime —</span><span class="wc"></span></div>
             ${vital('cpu')}${vital('ram')}
+            <div class="srv-dk"></div>
             <div class="srv-red"><div class="srv-n"><small>↑ SUBIDA</small><b class="sub">—</b></div><div class="srv-n"><small>↓ BAJADA</small><b class="baj">—</b></div><div class="srv-cv"><canvas></canvas></div></div>`);
         const t = { p, panel };
         srv.tarjetas.push(t);   // la caída del host ya la avisa su fila en la tabla de servidores
@@ -1962,6 +2014,20 @@
             val.style.stroke = val.style.color = umbralColor(v);
             box.querySelector('.pista').style.strokeDasharray = `${arco} ${L}`;
             box.querySelector('.srv-gv b').textContent = v == null ? '—' : `${Math.round(v)}%`;
+        });
+        // Discos: una fila por cada Filesystem que el host tenga en CheckMK.
+        const dk = t.panel.querySelector('.srv-dk'), discos = m.discos || [];
+        const clave = discos.map(d => d.nombre).join('|');
+        if (dk.dataset.discos !== clave) {
+            dk.innerHTML = discos.map(d => `<div class="srv-dkf"><span class="n">${esc(d.nombre)}</span><span class="bb"><i></i></span><span class="p"></span><span class="l"></span></div>`).join('');
+            dk.dataset.discos = clave;
+        }
+        [...dk.children].forEach((f, k) => {
+            const d = discos[k];
+            f.dataset.e = d.estado;
+            f.querySelector('i').style.width = `${Math.max(0, Math.min(100, d.pct ?? 0))}%`;
+            f.querySelector('.p').textContent = d.pct == null ? '—' : `${Math.round(d.pct)}%`;
+            f.querySelector('.l').textContent = d.libre_gib == null ? '' : `${d.libre_gib >= 10 ? Math.round(d.libre_gib) : d.libre_gib} GiB libre`;
         });
         t.panel.querySelector('.sub').innerHTML = m.out_bps == null ? '—' : bits(m.out_bps).replace(/ (\S+)$/, '<em> $1</em>');
         t.panel.querySelector('.baj').innerHTML = m.in_bps == null ? '—' : bits(m.in_bps).replace(/ (\S+)$/, '<em> $1</em>');
@@ -2124,6 +2190,7 @@
     let anterior = null;     // estados del sondeo anterior, por host
     function detectar(d) {
         const ahora = Math.floor(Date.now() / 1000);
+        const primeraVez = anterior === null;
         const caidas = [];
         Object.entries(d.hosts).forEach(([nombre, h]) => {
             // Los enlaces también avisan: sus hosts no están en ninguna tabla ni lista.
@@ -2144,6 +2211,49 @@
         });
         anterior = Object.fromEntries(Object.entries(d.hosts).map(([n, h]) => [n, h.estado]));
         if (caidas.length) avisar(caidas);
+
+        // Discos que pasan a crítico (firme): mismo criterio que las caídas,
+        // una vez por disco + cambio de estado. Al abrir la pantalla no se
+        // anuncia lo que ya estaba crítico de antes: eso lo muestra en rojo.
+        const discos = [];
+        Object.entries(d.metricas || {}).forEach(([nombre, m]) => {
+            const h = d.hosts[nombre];
+            if (!h || h.estado !== 'up' || h.mant) return;   // host caído: ya avisa su caída
+            if (!elementosHost.has(nombre) && !srv.tarjetas.some(t => t.p.host === nombre)) return;
+            (m.discos || []).forEach(dk => {
+                if (dk.estado !== 'crit' || !dk.firme || dk.mant) return;
+                const clave = `disco|${nombre}|${dk.nombre}|${dk.cambio}`;
+                if (anunciados.has(clave)) return;
+                anunciar(clave);
+                if (!(primeraVez && ahora - dk.cambio > RECIENTE_S)) discos.push([nombre, dk]);
+            });
+        });
+        if (discos.length) avisarDiscos(discos, caidas.length > 0);
+    }
+
+    function avisarDiscos(discos, hayCaidas) {
+        const resaltar = el => { el.classList.add('alarma'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('alarma'), RESALTADO); };
+        discos.forEach(([nombre, dk]) => {
+            (elementosHost.get(nombre) || []).forEach(resaltar);
+            srv.tarjetas.filter(t => t.p.host === nombre).forEach(t =>
+                [...t.panel.querySelectorAll('.srv-dkf')].filter(f => f.querySelector('.n').textContent === dk.nombre).forEach(resaltar));
+        });
+        if (hayCaidas) return;   // el aviso grande y el sonido ya son de la caída
+
+        const hora = new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
+        const [nombre, dk] = discos[0];
+        $('aviso-ico').textContent = '⚠';
+        if (discos.length === 1) {
+            $('aviso-t').textContent = `${nombre} · disco ${dk.nombre} crítico`;
+            $('aviso-s').textContent = `${dk.pct == null ? '' : Math.round(dk.pct) + ' % usado · '}${dk.libre_gib == null ? '' : dk.libre_gib + ' GiB libres · '}${hora}`;
+        } else {
+            $('aviso-t').textContent = `${discos.length} discos críticos`;
+            $('aviso-s').textContent = `${discos.map(([n, k]) => `${n} ${k.nombre}`).join(', ')} · ${hora}`;
+        }
+        $('aviso').classList.add('ver');
+        clearTimeout(tAviso);
+        tAviso = setTimeout(() => $('aviso').classList.remove('ver'), RESALTADO);
+        sonidoDisco();
     }
 
     let tAviso;
@@ -2170,6 +2280,7 @@
             return e ? e.p.titulo : h.carpeta;
         };
         const hora = new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
+        $('aviso-ico').textContent = '▼';
         if (caidas.length === 1) {
             $('aviso-t').textContent = `${caidas[0][0]} cayó`;
             $('aviso-s').textContent = `${donde(caidas[0])} · ${hora}`;
@@ -2197,6 +2308,12 @@
         if (!audio || audio.state !== 'running') return;
         const t = audio.currentTime;
         [[880, 0], [587, .18], [880, .5], [587, .68]].forEach(([f, d]) => { tono(f, t + d, .32, 'triangle', .35); tono(f / 2, t + d, .32, 'sine', .2); });
+    }
+    // Distinto al de caída para reconocerlo de oído: tres pulsos graves.
+    function sonidoDisco() {
+        if (!audio || audio.state !== 'running') return;
+        const t = audio.currentTime;
+        [0, .28, .56].forEach(d => { tono(440, t + d, .22, 'square', .18); tono(220, t + d, .22, 'sine', .25); });
     }
     function activarSonido() {
         try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (e) { return; }

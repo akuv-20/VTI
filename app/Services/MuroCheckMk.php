@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Cache;
  *   1. Hosts: estado, si es firme (hard), desde cuándo, contadores de
  *      servicios en warning/crítico y su carpeta de WATO.
  *   2. Servicios con métricas para las tablas y medidores: CPU, memoria,
- *      disco C:, interfaz 1 y uptime.
+ *      todos los discos (Filesystem …), interfaz 1 y uptime.
  *   3. Servicios de las carpetas que muestran un hexágono de servicios (SSL).
  *
  * Qué carpetas y métricas pinta cada panel lo dice config/muro.php; acá solo
@@ -134,16 +134,39 @@ class MuroCheckMk
     {
         $filtro = [
             'op'   => 'or',
-            'expr' => array_map(fn($d) => ['op' => '=', 'left' => 'description', 'right' => $d], self::SERVICIOS_METRICAS),
+            'expr' => array_merge(
+                array_map(fn($d) => ['op' => '=', 'left' => 'description', 'right' => $d], self::SERVICIOS_METRICAS),
+                // Todos los discos que el host tenga como servicio, no solo el C.
+                [['op' => '~', 'left' => 'description', 'right' => '^Filesystem ']]
+            ),
         ];
 
         $res = [];
-        foreach ($this->cmk->consultarServicios(['host_name', 'description', 'perf_data'], $filtro) as $s) {
+        $columnas = ['host_name', 'description', 'state', 'state_type', 'last_hard_state_change', 'scheduled_downtime_depth', 'perf_data'];
+        foreach ($this->cmk->consultarServicios($columnas, $filtro) as $s) {
             $p    = self::perfData($s['perf_data'] ?? '');
             $host = $s['host_name'] ?? '';
             if ($host === '' || !$p) continue;
 
             $m = &$res[$host];
+
+            // Cada disco con su estado en CheckMK (que ya trae los umbrales
+            // propios de ese disco) y el espacio libre. fs_size y fs_used
+            // vienen en MiB. `cambio` (último cambio de estado firme) es la
+            // identidad del incidente: la pantalla avisa una vez por disco+cambio.
+            if (str_starts_with($s['description'], 'Filesystem ')) {
+                $punto = trim(substr($s['description'], 11));
+                $m['discos'][] = [
+                    'nombre'    => preg_match('#^[A-Z]:/$#i', $punto) ? rtrim($punto, '/') : $punto,   // «C:/» → «C:»
+                    'pct'       => self::redondear($p['fs_used_percent']['valor'] ?? null),
+                    'libre_gib' => isset($p['fs_size'], $p['fs_used']) ? round(($p['fs_size']['valor'] - $p['fs_used']['valor']) / 1024, 1) : null,
+                    'estado'    => self::ESTADO_SERVICIO[(int) ($s['state'] ?? 3)] ?? 'unknown',
+                    'firme'     => (int) ($s['state_type'] ?? 1) === 1,
+                    'cambio'    => (int) ($s['last_hard_state_change'] ?? 0),
+                    'mant'      => (int) ($s['scheduled_downtime_depth'] ?? 0) > 0,
+                ];
+            }
+
             switch ($s['description']) {
                 case 'CPU utilization':
                     $m['cpu'] = self::redondear($p['util']['valor'] ?? null);
@@ -182,6 +205,11 @@ class MuroCheckMk
             }
             unset($m);
         }
+
+        foreach ($res as &$m) {
+            if (isset($m['discos'])) usort($m['discos'], fn($a, $b) => strnatcasecmp($a['nombre'], $b['nombre']));
+        }
+        unset($m);
 
         return $res;
     }
