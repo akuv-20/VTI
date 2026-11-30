@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Configuracion;
+use App\Services\MonitorAsistencia;
 use App\Services\RankingTickets;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -69,6 +71,52 @@ class AsistenciaController extends Controller
             'pais'         => $pais,
             'etiquetaPeriodo' => $this->etiqueta($periodo, $desde, $hasta),
         ]);
+    }
+
+    /* ── Monitor en vivo (TV de asistencia) ───────────────────────────────── */
+
+    public function monitor()
+    {
+        $token = (string) Configuracion::get('monitoreo_tv_token', '');
+
+        return view('asistencia.monitor', [
+            'urlEstado' => route('asistencia.monitor.estado'),
+            'urlTv'     => $token !== '' ? route('asistencia.tv', $token) : null,
+            'modoTv'    => false,
+        ]);
+    }
+
+    public function monitorEstado(MonitorAsistencia $monitor)
+    {
+        return response()->json(['vivo' => $monitor->vivo(), 'historico' => $monitor->historico()]);
+    }
+
+    /**
+     * Modo TV: sin login, con el mismo token global que el muro y los mapas
+     * de red (Configuración `monitoreo_tv_token`), y 404 si no calza.
+     */
+    public function tv(string $token)
+    {
+        $this->validarTokenTv($token);
+
+        return view('asistencia.monitor', [
+            'urlEstado' => route('asistencia.tv.estado', $token),
+            'urlTv'     => null,
+            'modoTv'    => true,
+        ]);
+    }
+
+    public function tvEstado(string $token, MonitorAsistencia $monitor)
+    {
+        $this->validarTokenTv($token);
+
+        return $this->monitorEstado($monitor);
+    }
+
+    private function validarTokenTv(string $token): void
+    {
+        $real = (string) Configuracion::get('monitoreo_tv_token', '');
+        abort_if($real === '' || !hash_equals($real, $token), 404);
     }
 
     public function actualizar(Request $request)

@@ -153,6 +153,8 @@ Route::middleware('auth')->prefix('dhcp')->name('dhcp.')->group(function () {
 Route::middleware(['auth', 'can:acceso_asistencia'])->prefix('asistencia')->name('asistencia.')->group(function () {
     Route::get('/',                [AsistenciaController::class, 'ranking'])->name('ranking');
     Route::post('actualizar',      [AsistenciaController::class, 'actualizar'])->name('ranking.actualizar');
+    Route::get('monitor',          [AsistenciaController::class, 'monitor'])->name('monitor');
+    Route::get('monitor/estado',   [AsistenciaController::class, 'monitorEstado'])->name('monitor.estado');
 
     // Mesa de asignación. Además del módulo, exige perfil de GLPI que permita
     // asignar; eso lo revisa el controlador, porque vive en GLPI y no en VTI.
@@ -469,6 +471,9 @@ Route::get('monitoreo/tv/{token}/muro/carpeta',   [AdminMonitoreoMuroController:
 Route::get('monitoreo/tv/{token}/muro/enlaces',   [AdminMonitoreoMuroController::class, 'tvEnlaces'])->name('monitoreo.tv.muro.enlaces');
 Route::get('monitoreo/tv/{token}/muro/mesa',      [AdminMonitoreoMuroController::class, 'tvMesa'])->name('monitoreo.tv.muro.mesa');
 Route::get('monitoreo/tv/{token}/muro/enlace',    [AdminMonitoreoMuroController::class, 'tvEnlace'])->name('monitoreo.tv.muro.enlace');
+// Monitor de asistencia en modo TV: mismo token global que el muro.
+Route::get('asistencia/tv/{token}',        [AsistenciaController::class, 'tv'])->name('asistencia.tv');
+Route::get('asistencia/tv/{token}/estado', [AsistenciaController::class, 'tvEstado'])->name('asistencia.tv.estado');
 Route::get('monitoreo/tv/{token}',               [AdminMonitoreoMapaController::class, 'tv'])->name('monitoreo.tv');
 Route::get('monitoreo/tv/{token}/estado/{mapa}', [AdminMonitoreoMapaController::class, 'tvEstado'])->name('monitoreo.tv.estado');
 

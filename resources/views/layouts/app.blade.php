@@ -866,6 +866,9 @@
                     <a href="{{ route('asistencia.asignacion') }}" class="vti-nav-link {{ request()->routeIs('asistencia.asignacion*') ? 'active' : '' }}">
                         <i class="bi bi-person-plus"></i>Asignación
                     </a>
+                    <a href="{{ route('asistencia.monitor') }}" class="vti-nav-link {{ request()->routeIs('asistencia.monitor') ? 'active' : '' }}">
+                        <i class="bi bi-display"></i>Monitor en vivo
+                    </a>
                 </div>
             </div>
             @endcan
