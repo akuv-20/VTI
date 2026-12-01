@@ -56,7 +56,7 @@
                 <button class="btn btn-primary btn-sm" type="submit">
                     <i class="bi bi-search"></i><span class="d-none d-sm-inline ms-1">Buscar</span>
                 </button>
-                @if(request('buscar') || $estado !== 'Activo' || $emisorFiltro !== 'Todos' || $vigenciaFiltro !== 'Todos' || $soloIncompletas || $soloSinUsuario)
+                @if(request('buscar') || $estado !== 'Activo' || $emisorFiltro !== 'Todos' || $empresaFiltro !== 'Todos' || $vigenciaFiltro !== 'Todos' || $soloIncompletas || $soloSinUsuario)
                     <a href="{{ route('lineas_telefonicas.index') }}" class="btn btn-outline-secondary btn-sm">
                         <i class="bi bi-x-lg"></i>
                     </a>
@@ -136,6 +136,31 @@
                     WOM <span class="badge ms-1" style="background:#6f42c1">{{ $countWOM }}</span>
                 </label>
             </div>
+
+            {{-- Empresa --}}
+            @if($empresasFiltro->count() > 1 || $countSinEmpresa)
+            <div class="btn-group btn-group-sm" role="group">
+                <input type="radio" class="btn-check" name="empresa" id="empresa_todos" value="Todos" autocomplete="off"
+                    {{ $empresaFiltro === 'Todos' ? 'checked' : '' }} onchange="this.form.submit()">
+                <label class="btn btn-outline-secondary fw-semibold" for="empresa_todos">
+                    <i class="bi bi-building me-1"></i>Todas
+                </label>
+                @foreach($empresasFiltro as $e)
+                <input type="radio" class="btn-check" name="empresa" id="empresa_{{ $e['id'] }}" value="{{ $e['id'] }}" autocomplete="off"
+                    {{ $empresaFiltro === $e['id'] ? 'checked' : '' }} onchange="this.form.submit()">
+                <label class="btn btn-outline-dark fw-semibold" for="empresa_{{ $e['id'] }}">
+                    {{ $e['nombre'] }} <span class="badge bg-dark ms-1">{{ $e['total'] }}</span>
+                </label>
+                @endforeach
+                @if($countSinEmpresa)
+                <input type="radio" class="btn-check" name="empresa" id="empresa_sin" value="sin" autocomplete="off"
+                    {{ $empresaFiltro === 'sin' ? 'checked' : '' }} onchange="this.form.submit()">
+                <label class="btn btn-outline-warning fw-semibold" for="empresa_sin">
+                    Sin empresa <span class="badge bg-warning text-dark ms-1">{{ $countSinEmpresa }}</span>
+                </label>
+                @endif
+            </div>
+            @endif
 
             {{-- Incompletas --}}
             <input type="checkbox" class="btn-check" name="incompletas" id="chk_incompletas"

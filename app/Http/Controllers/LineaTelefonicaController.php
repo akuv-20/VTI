@@ -64,6 +64,15 @@ class LineaTelefonicaController extends Controller
         $countMovistar = LineaTelefonica::whereHas('emisor', fn($q) => $q->where('nombre', 'like', '%Movistar%'))->count();
         $countWOM      = LineaTelefonica::whereHas('emisor', fn($q) => $q->where('nombre', 'like', '%WOM%'))->count();
 
+        // Empresas que tienen líneas, con su conteo (solo esas se ofrecen como filtro).
+        $empresaFiltro  = (string) $request->input('empresa', 'Todos');
+        $conteoEmpresas = LineaTelefonica::selectRaw('id_empresa, COUNT(*) as total')
+            ->groupBy('id_empresa')->pluck('total', 'id_empresa');
+        $empresasFiltro = Empresa::whereIn('id', $conteoEmpresas->keys()->filter())
+            ->orderBy('nombre')->get(['id', 'nombre'])
+            ->map(fn($e) => ['id' => (string) $e->id, 'nombre' => $e->nombre, 'total' => (int) $conteoEmpresas[$e->id]]);
+        $countSinEmpresa = (int) ($conteoEmpresas[''] ?? 0);
+
         $totalIncompletas = LineaTelefonica::where(function ($q) {
             $q->whereNull('id_usuario')
               ->orWhereNull('id_empresa')
@@ -80,6 +89,7 @@ class LineaTelefonicaController extends Controller
             'totalLineas', 'countActivo', 'countInactivo',
             'countVigente', 'countNoVigente',
             'countEntel', 'countMovistar', 'countWOM',
+            'empresaFiltro', 'empresasFiltro', 'countSinEmpresa',
             'totalIncompletas'
         ));
     }
@@ -375,6 +385,14 @@ class LineaTelefonicaController extends Controller
         $emisorFiltro = $request->input('emisor', 'Todos');
         if ($emisorFiltro !== 'Todos') {
             $query->whereHas('emisor', fn($q) => $q->where('nombre', 'like', "%$emisorFiltro%"));
+        }
+
+        // Empresa por id; «sin» = líneas sin empresa asignada.
+        $empresaFiltro = (string) $request->input('empresa', 'Todos');
+        if ($empresaFiltro === 'sin') {
+            $query->whereNull('id_empresa');
+        } elseif ($empresaFiltro !== 'Todos' && ctype_digit($empresaFiltro)) {
+            $query->where('id_empresa', (int) $empresaFiltro);
         }
 
         $vigenciaFiltro = $request->input('vigencia', 'Todos');
