@@ -34,7 +34,8 @@ class MuroCheckMk
     private const CACHE_METRICAS = 30;
 
     /** Servicios cuyas métricas se muestran en tablas, medidores y números. */
-    private const SERVICIOS_METRICAS = ['CPU utilization', 'Memory', 'Filesystem C:/', 'Interface 1', 'Uptime'];
+    /** «Interface 2» es el respaldo de los hosts sin «Interface 1» (algunos Linux y Windows). */
+    private const SERVICIOS_METRICAS = ['CPU utilization', 'Memory', 'Filesystem C:/', 'Interface 1', 'Interface 2', 'Uptime'];
 
     public function __construct(private CheckMkClient $cmk = new CheckMkClient()) {}
 
@@ -142,6 +143,7 @@ class MuroCheckMk
         ];
 
         $res = [];
+        $interfaces = [];
         $columnas = ['host_name', 'description', 'state', 'state_type', 'last_hard_state_change', 'scheduled_downtime_depth', 'perf_data'];
         foreach ($this->cmk->consultarServicios($columnas, $filtro) as $s) {
             $p    = self::perfData($s['perf_data'] ?? '');
@@ -193,10 +195,14 @@ class MuroCheckMk
                     break;
 
                 case 'Interface 1':
-                    // CheckMK guarda bytes/s; la pantalla muestra bits/s.
-                    $m['in_bps']  = isset($p['in']) ? $p['in']['valor'] * 8 : null;
-                    $m['out_bps'] = isset($p['out']) ? $p['out']['valor'] * 8 : null;
-                    $m['vel_bps'] = isset($p['in']['max']) ? $p['in']['max'] * 8 : null;
+                case 'Interface 2':
+                    // CheckMK guarda bytes/s; la pantalla muestra bits/s. Se guardan
+                    // las dos y al final manda la 1; la 2 solo si el host no tiene 1.
+                    $interfaces[$host][$s['description']] = [
+                        'in_bps'  => isset($p['in']) ? $p['in']['valor'] * 8 : null,
+                        'out_bps' => isset($p['out']) ? $p['out']['valor'] * 8 : null,
+                        'vel_bps' => isset($p['in']['max']) ? $p['in']['max'] * 8 : null,
+                    ];
                     break;
 
                 case 'Uptime':
@@ -204,6 +210,10 @@ class MuroCheckMk
                     break;
             }
             unset($m);
+        }
+
+        foreach ($interfaces as $host => $ifs) {
+            $res[$host] = ($ifs['Interface 1'] ?? $ifs['Interface 2']) + $res[$host];
         }
 
         foreach ($res as &$m) {

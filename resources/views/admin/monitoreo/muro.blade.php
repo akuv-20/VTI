@@ -919,7 +919,7 @@
         ram:      ['RAM', '1.1fr'],
         ram_gib:  ['RAM', '1.3fr'],
         disco:    ['DISK', '1.1fr'],
-        interfaz: ['Interface 1', '1.6fr'],
+        interfaz: ['Interface', '1.6fr'],   // la 1, o la 2 si el host no tiene 1
         uptime:   ['Uptime', '1fr'],
     };
     function crearTabla(panel, p) {
