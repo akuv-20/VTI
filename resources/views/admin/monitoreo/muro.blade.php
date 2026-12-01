@@ -540,9 +540,17 @@
         .muro .t-fila.down .c-host { color:#ffb4b4; }
         .muro .c-n { height:1.1rem; border-radius:2px; font-family:var(--f-mono); font-size:.7rem; color:#4f6168; }
         .muro .c-n.hay { color:#000; }
-        .muro .perf { height:1.05rem; background:#13252a; color:#e8f1f2; border-radius:2px; font-family:var(--f-mono); font-size:.64rem; }
-        .muro .perf > span { text-shadow:0 0 .2rem #000, 0 0 .2rem #000; font-weight:400; }
-        .muro .perf > b { opacity:.85; border-radius:2px; }
+        .muro .perf { height:1.05rem; background:#13252a; color:#fff; border-radius:2px; font-family:var(--f-mono); font-size:.7rem; }
+        /* Texto legible en la TV: negrita y un contorno oscuro nítido (sombras
+           de 1px en cuatro direcciones) que lo separa de cualquier color de barra. */
+        .muro .perf > span { font-weight:700; letter-spacing:.01em;
+                             text-shadow:1px 0 0 #050b0d, -1px 0 0 #050b0d, 0 1px 0 #050b0d, 0 -1px 0 #050b0d,
+                                         1px 1px 0 #050b0d, -1px -1px 0 #050b0d, 1px -1px 0 #050b0d, -1px 1px 0 #050b0d, 0 0 .3rem rgba(0,0,0,.9); }
+        .muro .perf > b { opacity:.72; border-radius:2px; }
+        /* La interfaz lleva dos cifras con unidad: más apretada para que no se corte. */
+        .muro .perf.interfaz > span { font-size:.62rem; letter-spacing:-.02em; }
+        .muro .perf.disco.multi > i > em { font-size:.66rem; color:#fff;
+                             text-shadow:1px 0 0 #050b0d, -1px 0 0 #050b0d, 0 1px 0 #050b0d, 0 -1px 0 #050b0d; }
         .muro .perf.vacia { background:transparent; }
 
         /* Listas: el bloque «UP» pasa a ser un orbe. */
