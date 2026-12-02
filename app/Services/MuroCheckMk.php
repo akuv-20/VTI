@@ -497,6 +497,119 @@ class MuroCheckMk
         return round((float) $m[1] * (($m[2] ?? 'ms') === 's' ? 1000 : 1), 1);
     }
 
+    /* ── Detalle de un host de tabla, lista o anillos (modal) ─────────────── */
+
+    private const CACHE_HOST = 55;
+    private const GRAFICOS_HOST = ['cpu30' => ['cpu', 30], 'cpu480' => ['cpu', 480], 'ram30' => ['ram', 30],
+                                   'ram480' => ['ram', 480], 'bw60' => ['ancho_banda', 60]];
+
+    /**
+     * Lo que muestra el modal al pulsar un host: las mismas series que las
+     * tarjetas de las BD (CPU y RAM de 30 min y 8 h, ancho de banda de 1 h),
+     * sus datos en CheckMK y los servicios con problemas.
+     *
+     * @return array|null  null si el host no está en ningún panel del muro
+     *                     (el modo TV es público: no se consulta cualquier host)
+     */
+    public function detalleHost(string $host): ?array
+    {
+        $hosts = $this->recordar('muro_hosts', self::CACHE_HOSTS, fn() => $this->hosts());
+        if (!$hosts['ok']) return $hosts;
+
+        $h = $hosts['datos'][$host] ?? null;
+        $visible = $h && $this->carpetasConHosts()->contains(fn($c) => $h['carpeta'] === $c || str_starts_with($h['carpeta'], "{$c}/"));
+        if (!$visible) return null;
+
+        $r = $this->recordar('muro_host_' . md5($host), self::CACHE_HOST, fn() => $this->leerDetalleHost($host));
+
+        return $r['ok'] ? ['ok' => true] + $r['datos'] + ['generado' => $r['generado']] : $r;
+    }
+
+    /** Carpetas de los paneles que muestran hosts uno a uno (incluidos los grupos de una tabla). */
+    private function carpetasConHosts(): Collection
+    {
+        return collect(['tabla', 'lista', 'anillos'])
+            ->flatMap(fn($t) => $this->panelesDeTipo($t))
+            ->flatMap(fn($p) => isset($p['grupos']) ? array_column($p['grupos'], 'carpeta') : [$p['carpeta'] ?? null])
+            ->filter()->unique()->values();
+    }
+
+    private function leerDetalleHost(string $host): array
+    {
+        $hasta = now()->timestamp;
+        // Variantes por clase, en orden de preferencia: [servicio, series].
+        // El ancho de banda va por la Interface 1 o, si el host no la tiene, la
+        // 2 (como en las tablas); los ESXi entregan la CPU como `util` y no
+        // como user + privileged.
+        $variantes = function (string $clase) {
+            $c = self::CLASES_GRAFICO[$clase];
+            return match ($clase) {
+                'ancho_banda' => [['Interface 1', $c['series']], ['Interface 2', $c['series']]],
+                'cpu'         => [[$c['servicio'], $c['series']], [$c['servicio'], ['CPU utilization' => ['util']]]],
+                default       => [[$c['servicio'], $c['series']]],
+            };
+        };
+
+        $pedidos = [];
+        foreach (self::GRAFICOS_HOST as $k => [$clase, $minutos]) {
+            foreach ($variantes($clase) as [$svc, $def]) {
+                foreach (array_merge(...array_values($def)) as $m) {
+                    $pedidos["{$k}|{$svc}|{$m}"] = ['host' => $host, 'servicio' => $svc, 'metrica' => $m,
+                                                    'desde' => $hasta - $minutos * 60, 'hasta' => $hasta];
+                }
+            }
+        }
+        $series = $this->cmk->seriesHistoricas($pedidos);
+
+        $graficos = [];
+        foreach (self::GRAFICOS_HOST as $k => [$clase, $minutos]) {
+            foreach ($variantes($clase) as [$svc, $def]) {
+                $salida = ['clase' => $clase, 'servicio' => $svc, 'inicio' => null, 'paso' => null, 'series' => []];
+                foreach ($def as $nombre => $metricas) {
+                    $partes = array_map(fn($m) => $series["{$k}|{$svc}|{$m}"] ?? null, $metricas);
+                    if (in_array(null, $partes, true)) continue;
+                    // Servicio inexistente: CheckMK responde, pero sin un solo punto.
+                    if (!array_filter($partes[0]['datos'], fn($v) => $v !== null)) continue;
+
+                    $salida['inicio'] ??= $partes[0]['inicio'];
+                    $salida['paso']   ??= $partes[0]['paso'];
+                    $salida['series'][] = ['nombre' => $nombre, 'datos' => self::sumar(array_column($partes, 'datos'))];
+                }
+                if ($salida['series']) { $graficos[$k] = $salida; break; }
+            }
+        }
+
+        $filtro = ['op' => '=', 'left' => 'name', 'right' => $host];
+        $h = $this->cmk->consultarHosts([
+            'alias', 'address', 'plugin_output', 'last_check',
+            'num_services', 'num_services_ok', 'num_services_warn', 'num_services_crit', 'num_services_unknown',
+        ], $filtro)->first() ?? [];
+
+        $problemas = $this->cmk->consultarServicios(
+            ['description', 'state', 'plugin_output', 'last_state_change'],
+            ['op' => 'and', 'expr' => [['op' => '=', 'left' => 'host_name', 'right' => $host], ['op' => '!=', 'left' => 'state', 'right' => '0']]]
+        )->map(fn($s) => [
+            'servicio' => $s['description'],
+            'estado'   => self::ESTADO_SERVICIO[(int) $s['state']] ?? 'unknown',
+            'salida'   => $s['plugin_output'] ?? '',
+            'desde'    => (int) ($s['last_state_change'] ?? 0) ?: null,
+        ])->sortByDesc(fn($s) => ['crit' => 3, 'unknown' => 2, 'warn' => 1][$s['estado']] ?? 0)->values()->all();
+
+        return [
+            'host'      => $host,
+            'alias'     => ($h['alias'] ?? $host) !== $host ? $h['alias'] : null,
+            'ip'        => $h['address'] ?? null,
+            'salida'    => $h['plugin_output'] ?? '',
+            'servicios' => [
+                'total' => (int) ($h['num_services'] ?? 0), 'ok' => (int) ($h['num_services_ok'] ?? 0),
+                'warn'  => (int) ($h['num_services_warn'] ?? 0), 'crit' => (int) ($h['num_services_crit'] ?? 0),
+                'unknown' => (int) ($h['num_services_unknown'] ?? 0),
+            ],
+            'problemas' => $problemas,
+            'graficos'  => $graficos,
+        ];
+    }
+
     /** Carpetas de todos los paneles de un tipo. */
     private function carpetasDeTipo(string $tipo): Collection
     {

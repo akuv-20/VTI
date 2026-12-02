@@ -613,6 +613,44 @@
                  background:repeating-linear-gradient(135deg, rgba(var(--hud-rgb),.025) 0 .7rem, transparent .7rem 1.4rem); }
         .libre small { display:block; font-family:var(--f-body); letter-spacing:0; text-transform:none; color:var(--muted); font-size:.66rem; margin-top:.2rem; font-weight:400; }
 
+        /* Separador de grupo dentro de una tabla (tabla con 'grupos'). */
+        .t-grupo { display:flex; align-items:center; gap:.45rem; height:1.25rem; padding:0 .35rem; margin-top:.15rem;
+                   font-family:var(--f-display); font-weight:700; font-size:.6rem; letter-spacing:.16em; text-transform:uppercase; color:var(--hud); }
+        .t-grupo i { flex:1; height:1px; background:linear-gradient(90deg, rgba(var(--hud-rgb),.45), transparent); }
+        .t-grupo small { font-family:var(--f-mono); font-size:.62rem; letter-spacing:0; color:var(--muted); font-weight:400; }
+
+        /* Anillos (tipo «anillos»): una tarjeta compacta por host. */
+        .anl-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(5.4rem, 1fr)); gap:.3rem; padding:.35rem .35rem .2rem; }
+        .anl { --hc:var(--ok); position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; padding:.25rem .15rem .2rem;
+               border:1px solid rgba(255,255,255,.06); border-top:2px solid var(--hc); border-radius:3px; background:rgba(255,255,255,.015);
+               font-family:var(--f-mono); transition:transform .45s cubic-bezier(.2,.8,.2,1.15), background .4s; }
+        .anl.down { --hc:var(--crit); background:linear-gradient(180deg, rgba(200,50,50,.32), transparent 80%); }
+        .anl.unreach { --hc:var(--unknown); } .anl.mant { --hc:var(--dt); } .anl.pend { --hc:var(--pending); }
+        .anl.up[data-e="warn"] { --hc:var(--warn); } .anl.up[data-e="crit"] { --hc:var(--crit); }
+        .anl-cab { max-width:100%; display:flex; align-items:center; gap:.2rem; }
+        .anl-n { min-width:0; font-weight:700; font-size:.68rem; color:#e8f1f2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .anl.down .anl-n { color:#ffb4b4; }
+        .anl-g { position:relative; width:4.3rem; height:4.3rem; margin:.1rem 0 -.35rem; }
+        .anl-g svg { width:100%; height:100%; transform:rotate(135deg); overflow:visible; }
+        .anl-g circle { fill:none; stroke-width:5.5; stroke-linecap:round; }
+        .anl-g .pista { stroke:#16282d; }
+        .anl-g .cpu, .anl-g .ram { transition:stroke-dasharray .8s, stroke .4s; filter:drop-shadow(0 0 .2rem currentColor); }
+        .anl-gv { position:absolute; inset:0; display:grid; place-content:center; text-align:center; line-height:1.05; font-variant-numeric:tabular-nums; }
+        .anl-gv b { font-size:.8rem; color:#c4ef8f; }
+        .anl-gv small { font-size:.62rem; color:#8fbdf0; }
+        .anl-u { font-size:.58rem; color:var(--muted); white-space:nowrap; }
+        .anl-wc { flex:none; min-width:.85rem; height:.85rem; padding:0 .15rem; border-radius:.5rem; display:grid; place-items:center;
+                  font-size:.55rem; font-weight:700; color:#000; background:var(--hc); }
+        .anl-wc:empty { display:none; }
+        .anl.up[data-e="crit"] .anl-wc { color:#fff; }
+        .anl.alarma { background:#5c121d; box-shadow:0 0 0 2px var(--alarm), 0 .6rem 2.6rem .3rem rgba(255,50,50,.55); animation:latido-fila 1.15s ease-in-out infinite; }
+        .anl.alarma::after { content:""; position:absolute; inset:-2px; border:2px solid var(--alarm); border-radius:3px; animation:onda 1.15s ease-out infinite; pointer-events:none; }
+        .anl-ley { display:flex; justify-content:center; gap:1rem; padding:.05rem .4rem .3rem; font-family:var(--f-mono); font-size:.58rem; color:var(--muted); }
+        .anl-ley span { display:inline-flex; align-items:center; gap:.3rem; }
+        .anl-ley i { width:.7rem; height:.22rem; border-radius:1rem; background:var(--c); }
+        body.hud .anl .cpu, body.hud .anl .ram { animation:srv-respira 2.6s ease-in-out infinite; }
+        body.hud .anl .ram { animation-delay:-1.3s; }
+
         /* Conteo de estados a la derecha del título. */
         .h2-res { float:right; display:flex; gap:.45rem; font-family:var(--f-mono); font-weight:400; letter-spacing:0; font-size:.66rem; color:var(--muted); margin-left:.5rem; }
         .h2-res span { display:inline-flex; align-items:center; gap:.25rem; }
@@ -671,6 +709,35 @@
         .srv-graficos figcaption { font-size:.75em; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:.4em; }
         .srv-graficos .ancho { grid-column:1 / -1; }
         .srv-mg { position:relative; height:11em; }
+        /* Modal del host: datos de CheckMK y servicios con problemas, bajo los gráficos. */
+        .srv-info { padding:0 1.1em 1em; }
+        .srv-info .md-vacio { padding:1.2em; }
+        .srv-info-cab { display:flex; flex-wrap:wrap; align-items:center; gap:.6em 1.8em; padding:.6em .8em; border:1px solid var(--line); border-bottom:none; border-radius:4px 4px 0 0; font-size:.9em; }
+        .srv-info-cab > span > small { display:block; font-size:.72em; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+        .srv-info-cab .srv-info-cmk { margin-left:auto; }
+        .srv-info-cab a { color:var(--hud); text-decoration:none; font-size:.9em; }
+        .srv-info-det { background:#0f181b; padding:.7em .9em .9em; border:1px solid var(--line); border-radius:0 0 4px 4px; }
+        .srv-info-det .tenue { color:var(--muted); }
+        /* Avisos del host, arriba del modal. */
+        .srv-alertas { --c:var(--ok); margin:1em 1.1em 0; border:1px solid color-mix(in srgb, var(--c) 45%, transparent); border-left:4px solid var(--c);
+                       border-radius:4px; background:color-mix(in srgb, var(--c) 7%, #0f181b); }
+        .srv-alertas:empty { display:none; }
+        .srv-alertas[data-e="warn"] { --c:var(--warn); } .srv-alertas[data-e="crit"] { --c:var(--crit); }
+        .srv-alertas .tenue { color:var(--muted); }
+        .srv-al-cab { display:flex; align-items:center; gap:.6em; padding:.55em .9em; font-size:.8em; letter-spacing:.1em; text-transform:uppercase; color:var(--c); font-weight:700; }
+        .srv-al-cab b { font-size:1.2em; }
+        .srv-al-cab .md-svc { margin-left:auto; letter-spacing:0; }
+        .srv-alertas ul { list-style:none; margin:0; padding:0 .9em .7em; display:grid; gap:.45em; max-height:16em; overflow:auto; }
+        .srv-alertas li { display:grid; grid-template-columns:5.6em 1fr; gap:.8em; align-items:start; padding:.45em .6em; background:rgba(0,0,0,.25); border-radius:3px; font-size:.9em; }
+        .srv-alertas li .md-est { min-width:0; }
+        .srv-alertas li p { margin:.2em 0 0; font-family:Consolas, monospace; font-size:.88em; color:#c3cbd1; white-space:pre-wrap; word-break:break-word; }
+        .srv-alertas em, .srv-info-det em { font-style:normal; font-weight:700; padding:0 .25em; border-radius:2px; margin:0 .1em; }
+        .srv-alertas em.wa, .srv-info-det em.wa { background:var(--warn); color:#000; }
+        .srv-alertas em.cr, .srv-info-det em.cr { background:var(--crit); color:#fff; }
+        /* Hosts de tablas y anillos: pulsar abre su detalle. */
+        .muro .t-fila, .anl { cursor:pointer; }
+        .muro .t-fila:hover .c-host { box-shadow:inset 0 0 0 2px rgba(255,255,255,.55); }
+        .anl:hover { border-color:rgba(var(--hud-rgb),.6); box-shadow:0 0 .7rem -.2rem var(--hud); }
 
         /* ══ Botones de opciones (navidad) ══════════════════════ */
         .btn-opc { border:1px solid var(--line); background:transparent; border-radius:3px; padding:.3rem .7rem; font-size:.8rem; color:var(--muted); letter-spacing:.04em; }
@@ -768,7 +835,7 @@
             .noel, .chispa, #nieve, .duende, .grunon { display:none !important; }
             body.hud .muro .perf > b, body.hud .muro .perf.disco.multi > i > u, .estado-api .ecg path, .sin-red .caja, .sin-red svg,
             body.hud .muro .panel > h2, body.hud .enl-franja i, body.hud .srv-cv::after, body.hud .srv-g .valor { animation:none !important; }
-            .t-fila.alarma, .l-fila.alarma, .panel.alarma-hex .hex, .aviso .ico, .alarma::after { animation:none; }
+            .t-fila.alarma, .l-fila.alarma, .anl.alarma, body.hud .anl circle, .panel.alarma-hex .hex, .aviso .ico, .alarma::after { animation:none; }
             #lluvia { display:none; }
             body.hud .graf::before, body.hud .graf::after, .pulso::after, body.hud .m-anillo, body.hud .hex-anillo,
             body.hud .hex-in, body.hud .panel::before, body.hud.encendiendo .panel { animation:none; }
@@ -959,6 +1026,7 @@
     const URL_ENLACES  = @json($urlEnlaces);
     const URL_MESA     = @json($urlMesa);
     const URL_ENLACE   = @json($urlEnlace);
+    const URL_HOST     = @json($urlHost);
     const INTERVALO  = @json($intervalo) * 1000;
     const RESALTADO  = @json($resaltado) * 1000;
     // Una caída que ya estaba al abrir la pantalla no suena, salvo que sea así de reciente:
@@ -1018,7 +1086,7 @@
         const fabrica = { tabla: crearTabla, lista: crearLista, hexagono_hosts: crearHexHosts,
                           hexagono_servicios: crearHexServicios, medidor: crearMedidor, numero: crearNumero, grafico: crearGrafico,
                           ranking: crearRanking, servicios: crearServicios, enlaces: crearEnlaces, servidor: crearServidor,
-                          mesa: crearMesa }[p.tipo];
+                          mesa: crearMesa, anillos: crearAnillos }[p.tipo];
         if (!fabrica) return panel;
         const actualizar = fabrica(panel, p);
         if (actualizar) paneles.push({ p, actualizar, panel });
@@ -1046,14 +1114,30 @@
         const cuerpo = el('div');
         panel.append(cab, cuerpo);
         const filas = new Map();
+        // Con 'grupos', un separador antes de los hosts de cada carpeta.
+        const grupos = (p.grupos || [{ carpeta: p.carpeta }]).map(g => ({ ...g, sep: p.grupos ? el('div', 't-grupo') : null }));
 
         return d => {
-            const hosts = Object.entries(d.hosts).filter(([, h]) => enCarpeta(h, p.carpeta)).sort(([a], [b]) => a.localeCompare(b));
-            resumenTitulo(panel, hosts.map(([, h]) => h));
-            const vivos = new Set(hosts.map(([n]) => n));
+            srv.metricas = d.metricas || {}; srv.hosts = d.hosts || {};   // para el modal del host
+            const todos = [];
+            const orden = [];   // separadores y filas, en el orden en que van
+            grupos.forEach(g => {
+                const hs = Object.entries(d.hosts).filter(([n, h]) => enCarpeta(h, g.carpeta) && !todos.some(([x]) => x === n))
+                    .sort(([a], [b]) => a.localeCompare(b));
+                todos.push(...hs);
+                if (g.sep && hs.length) {
+                    g.sep.innerHTML = `<span>${esc(g.titulo)}</span><i></i><small>${hs.length}</small>`;
+                    orden.push(g.sep);
+                } else if (g.sep) g.sep.remove();
+                orden.push(...hs);
+            });
+            resumenTitulo(panel, todos.map(([, h]) => h));
+            const vivos = new Set(todos.map(([n]) => n));
             filas.forEach((f, n) => { if (!vivos.has(n)) { f.remove(); filas.delete(n); } });
 
-            hosts.forEach(([nombre, h], i) => {
+            orden.forEach((x, i) => {
+                if (!Array.isArray(x)) { if (cuerpo.children[i] !== x) cuerpo.insertBefore(x, cuerpo.children[i] || null); return; }
+                const [nombre, h] = x;
                 let f = filas.get(nombre);
                 if (!f) {
                     f = el('div', 't-fila');
@@ -1061,6 +1145,7 @@
                     f.innerHTML = `<div class="c-host"></div><div class="c-n wa"></div><div class="c-n cr"></div>` +
                         p.columnas.map(c => `<div class="perf ${c}" data-c="${c}">${c === 'interfaz' ? '<b class="in"></b><b class="out"></b>' : '<b></b>'}<span></span></div>`).join('');
                     f.querySelector('.c-host').textContent = nombre;
+                    f.addEventListener('click', () => abrirServidor({ titulo: nombre, host: nombre }));
                     filas.set(nombre, f);
                     registrarElemento(nombre, f);
                 }
@@ -1072,6 +1157,63 @@
                 cr.textContent = h.cr; cr.classList.toggle('hay', h.cr > 0);
                 const m = d.metricas[nombre] || {};
                 f.querySelectorAll('.perf').forEach(c => pintarPerf(c, c.dataset.c, m));
+            });
+        };
+    }
+
+    /* Anillos: una tarjeta compacta por host de la carpeta, con la CPU en el
+       anillo exterior y la RAM en el interior (mismo dibujo que las tarjetas
+       de las BD). Para hosts críticos que rara vez fallan, como los ESXi. */
+    function crearAnillos(panel, p) {
+        const COLOR = { cpu: '#9ad85a', ram: '#5a9be6', warn: '#ffd703', crit: '#ff3232' };
+        const R = { cpu: 29, ram: 20 };
+        const grilla = el('div', 'anl-grid');
+        panel.append(grilla, el('div', 'anl-ley',
+            `<span style="--c:${COLOR.cpu}"><i></i>CPU · exterior</span><span style="--c:${COLOR.ram}"><i></i>RAM · interior</span>`));
+        const tarjetas = new Map();
+        // Arco de 270°, igual que los medidores de las tarjetas de servidor.
+        const arco = (c, r, v) => { const L = 2 * Math.PI * r; c.style.strokeDasharray = `${L * .75 * Math.max(0, Math.min(100, v ?? 0)) / 100} ${L}`; };
+
+        return d => {
+            const hosts = Object.entries(d.hosts).filter(([, h]) => enCarpeta(h, p.carpeta))
+                .sort(([a], [b]) => a.localeCompare(b, 'es', { numeric: true }));
+            resumenTitulo(panel, hosts.map(([, h]) => h));
+            const vivos = new Set(hosts.map(([n]) => n));
+            tarjetas.forEach((t, n) => { if (!vivos.has(n)) { t.remove(); tarjetas.delete(n); } });
+
+            hosts.forEach(([nombre, h], i) => {
+                let t = tarjetas.get(nombre);
+                if (!t) {
+                    t = el('div', 'anl', `<div class="anl-cab"><span class="anl-n"></span><span class="anl-wc"></span></div>
+                        <div class="anl-g"><svg viewBox="0 0 68 68">
+                            <circle class="pista" cx="34" cy="34" r="${R.cpu}"/><circle class="cpu" cx="34" cy="34" r="${R.cpu}"/>
+                            <circle class="pista" cx="34" cy="34" r="${R.ram}"/><circle class="ram" cx="34" cy="34" r="${R.ram}"/></svg>
+                            <div class="anl-gv"><b>—</b><small>—</small></div></div>
+                        <div class="anl-u"></div>`);
+                    t.querySelector('.anl-n').textContent = nombre;
+                    t.addEventListener('click', () => abrirServidor({ titulo: nombre, host: nombre }));
+                    t.querySelectorAll('.pista').forEach((c, k) => arco(c, k ? R.ram : R.cpu, 100));
+                    tarjetas.set(nombre, t);
+                    registrarElemento(nombre, t);
+                }
+                if (grilla.children[i] !== t) grilla.insertBefore(t, grilla.children[i] || null);
+
+                claseEstado(t, h);
+                t.dataset.e = h.cr > 0 ? 'crit' : h.wa > 0 ? 'warn' : '';
+                t.querySelector('.anl-wc').textContent = h.cr || h.wa || '';
+                const m = d.metricas[nombre] || {};
+                // Los ESXi informan la RAM en bytes: el porcentaje sale del total.
+                const v = { cpu: m.cpu ?? null, ram: m.ram ?? (m.ram_bytes && m.ram_total ? m.ram_bytes / m.ram_total * 100 : null) };
+                ['cpu', 'ram'].forEach(k => {
+                    const c = t.querySelector(`circle.${k}`);
+                    arco(c, R[k], v[k]);
+                    c.style.stroke = c.style.color = v[k] >= 90 ? COLOR.crit : v[k] >= 80 ? COLOR.warn : COLOR[k];
+                });
+                t.querySelector('.anl-gv b').textContent = v.cpu == null ? '—' : `${Math.round(v.cpu)}%`;
+                t.querySelector('.anl-gv small').textContent = v.ram == null ? '—' : `${Math.round(v.ram)}%`;
+                t.querySelector('.anl-u').textContent = m.uptime ? `up ${uptime(m.uptime)}` : '';
+                t.title = [`CPU ${pct(v.cpu)}`, `RAM ${pct(v.ram)}${m.ram_bytes ? ` (${gib(m.ram_bytes)}${m.ram_total ? ` de ${gib(m.ram_total)}` : ''})` : ''}`,
+                           m.uptime ? `Uptime ${uptime(m.uptime)}` : ''].filter(Boolean).join('\n');
             });
         };
     }
@@ -2125,7 +2267,7 @@
        resaltados) y red (subida y bajada, con la última hora en espejo).
        Los valores actuales llegan con el sondeo (5 s); las series, con
        cargarGraficos() cada minuto. Al pulsar se abren los gráficos grandes. */
-    const srv = { tarjetas: [], series: {}, metricas: {}, hosts: {} };
+    const srv = { tarjetas: [], series: {}, metricas: {}, hosts: {}, extra: {} };   // extra: series de hosts sin tarjeta, pedidas al abrir su modal
     const umbralColor = v => v == null ? 'var(--pending)' : v >= 90 ? 'var(--crit)' : v >= 80 ? 'var(--warn)' : 'var(--ok)';
     const COLOR_CANVAS = { cpu: '#9ad85a', ram: '#5a9be6', sub: '#3fd6d0', baj: '#5a9be6', warn: '#ffd703', crit: '#ff3232' };
 
@@ -2185,7 +2327,7 @@
 
     // Serie de un servidor ya en las unidades de la pantalla (RAM en % si se conoce el total).
     function serieServidor(host, clave) {
-        const g = srv.series[`srv:${host}:${clave}`];
+        const g = srv.series[`srv:${host}:${clave}`] || srv.extra[`srv:${host}:${clave}`];
         if (!g || !g.series.length) return null;
         let datos = g.series[0].datos.slice();
         while (datos.length && datos[datos.length - 1] == null) datos.pop();
@@ -2261,28 +2403,87 @@
     let tSrv;
     window.addEventListener('resize', () => { clearTimeout(tSrv); tSrv = setTimeout(pintarServidores, 300); });
 
-    /* Modal del servidor: los gráficos grandes de antes, en un solo lugar. */
+    /* Modal del servidor: los gráficos grandes de antes, en un solo lugar.
+       Sirve para las tarjetas de las BD y para cualquier host de una tabla o
+       de los anillos ({ titulo, host }): las series que no trae la carga del
+       muro, y los servicios con problemas, se piden aparte (URL_HOST). */
     function abrirServidor(p) {
         clearInterval(md.tRefresco);
-        Object.assign(md, { p: null, enlace: null, servidor: p.host });
+        Object.assign(md, { p: null, enlace: null, servidor: p.host, det: null });
         if (md.chart) { md.chart.destroy(); md.chart = null; }
         md.buscar.hidden = true; md.chips.innerHTML = '';
         md.titulo.innerHTML = `${esc(p.titulo)}<small>SERVIDOR · CHECKMK</small>`;
-        md.cuerpo.innerHTML = `<div class="enl-kpis srv-kpis"></div><div class="srv-graficos">
+        md.cuerpo.innerHTML = `<div class="srv-alertas"></div><div class="enl-kpis srv-kpis"></div><div class="srv-graficos">
             ${[['cpu30', 'CPU · 30 minutos'], ['cpu480', 'CPU · 8 horas'], ['ram30', 'RAM · 30 minutos'], ['ram480', 'RAM · 8 horas']]
                 .map(([k, t]) => `<figure><figcaption>${t}</figcaption><div class="srv-mg"><canvas data-k="${k}"></canvas></div></figure>`).join('')}
-            <figure class="ancho"><figcaption>Ancho de banda · 60 minutos · Interface 1</figcaption><div class="srv-mg"><canvas data-k="bw60"></canvas></div></figure></div>`;
+            <figure class="ancho"><figcaption>Ancho de banda · 60 minutos · <span class="srv-if">Interface 1</span></figcaption><div class="srv-mg"><canvas data-k="bw60"></canvas></div></figure></div>
+            <div class="srv-info"><div class="md-vacio">cargando servicios…</div></div>`;
         md.fondo.hidden = false;
         pintarModalServidor();
         md.pieI.textContent = 'Los gráficos se actualizan cada minuto';
+        cargarHost();
+        md.tRefresco = setInterval(cargarHost, 60000);
         tocarDetalle();
+    }
+    async function cargarHost() {
+        const host = md.servidor;
+        if (!host) return;
+        try {
+            const sep = URL_HOST.includes('?') ? '&' : '?';
+            const r = await fetch(`${URL_HOST}${sep}host=${encodeURIComponent(host)}`, { headers: { Accept: 'application/json' }, cache: 'no-store' });
+            if (md.servidor !== host) return;
+            if (r.status === 404) { md.det = { fuera: true }; pintarModalServidor(); return; }
+            const d = await r.json();
+            if (md.servidor !== host) return;   // se cerró o se abrió otro mientras llegaba
+            if (!d.ok) throw new Error(d.error || 'CheckMK no responde');
+            md.det = d;
+            Object.entries(d.graficos || {}).forEach(([k, g]) => { srv.extra[`srv:${host}:${k}`] = g; });
+            pintarModalServidor();
+        } catch (e) {
+            if (md.servidor !== host) return;
+            const info = md.cuerpo.querySelector('.srv-info');
+            if (info && !md.det) info.innerHTML = `<div class="md-vacio">No se pudo leer CheckMK: ${esc(e.message)}</div>`;
+        }
+    }
+    // Salida de CheckMK con sus marcas de umbral: (!) aviso y (!!) crítico, resaltadas.
+    const salidaCmk = t => esc(t).replace(/\(!!\)/g, '<em class="cr">!!</em>').replace(/\(!\)/g, '<em class="wa">!</em>');
+
+    function pintarInfoHost(host) {
+        const info = md.cuerpo.querySelector('.srv-info'), alertas = md.cuerpo.querySelector('.srv-alertas'), d = md.det;
+        if (!info || !alertas) return;
+        if (!d) { alertas.innerHTML = '<div class="srv-al-cab tenue">revisando servicios…</div>'; return; }
+        if (d.fuera) { info.innerHTML = alertas.innerHTML = ''; return; }
+        const s = d.servicios;
+
+        // Arriba, lo primero que se mira: los servicios en aviso o crítico, con la salida completa.
+        alertas.dataset.e = d.problemas.some(p => p.estado === 'crit') ? 'crit' : d.problemas.length ? 'warn' : 'ok';
+        alertas.innerHTML = d.problemas.length
+            ? `<div class="srv-al-cab">Avisos y críticos <b>${d.problemas.length}</b>
+                   <span class="md-svc">${s.crit ? `<span class="crit">${s.crit} CRIT</span>` : ''}${s.warn ? `<span class="warn">${s.warn} WARN</span>` : ''}${s.unknown ? `<span class="unknown">${s.unknown} UNKN</span>` : ''}</span></div>
+               <ul>${d.problemas.map(p => `<li class="md-${p.estado}"><span class="md-est">${ETQ[p.estado]}</span>
+                   <div><b>${esc(p.servicio)}</b><span class="tenue"> · hace ${hace(p.desde)}</span><p>${salidaCmk(p.salida)}</p></div></li>`).join('')}</ul>`
+            : `<div class="srv-al-cab">Sin avisos · sus ${s.total} servicios están OK</div>`;
+
+        const svc = [['ok', s.ok], ['warn', s.warn], ['crit', s.crit], ['unknown', s.unknown]]
+            .filter(([k, n]) => n || k === 'ok').map(([k, n]) => `<span class="${n ? k : ''}">${n}</span>`).join('');
+        info.innerHTML = `<div class="srv-info-cab">
+                <span><small>IP</small>${esc(d.ip || '—')}</span>
+                ${d.alias ? `<span><small>Alias</small>${esc(d.alias)}</span>` : ''}
+                <span><small>Servicios · ${s.total}</small><span class="md-svc">${svc}</span></span>
+                <span class="srv-info-cmk">${enlaceCmk(host)}</span></div>
+            <div class="md-det srv-info-det"><div class="md-salida">${salidaCmk(d.salida)}</div></div>`;
+        const g = d.graficos?.bw60;
+        if (g) md.cuerpo.querySelector('.srv-if').textContent = g.servicio;
     }
     function pintarModalServidor() {
         const host = md.servidor, m = srv.metricas[host] || {}, h = srv.hosts[host] || {};
         const c8 = serieServidor(host, 'cpu480'), v8 = c8 ? c8.datos.filter(v => v != null) : [];
+        // Los ESXi informan la RAM en bytes: el porcentaje sale del total.
+        const ram = m.ram ?? (m.ram_bytes && m.ram_total ? m.ram_bytes / m.ram_total * 100 : null);
+        pintarInfoHost(host);
         md.cuerpo.querySelector('.srv-kpis').innerHTML = [
             ['CPU ahora', m.cpu == null ? '—' : `${Math.round(m.cpu)}<small>%</small>`],
-            ['RAM ahora', m.ram == null ? '—' : `${Math.round(m.ram)}<small>%</small>`],
+            ['RAM ahora', ram == null ? '—' : `${Math.round(ram)}<small>%</small>`],
             ['Pico CPU 8 h', v8.length ? `${Math.round(Math.max(...v8))}<small>%</small>` : '—'],
             ['↑ Subida', m.out_bps == null ? '—' : esc(bits(m.out_bps))],
             ['↓ Bajada', m.in_bps == null ? '—' : esc(bits(m.in_bps))],
@@ -2292,7 +2493,7 @@
         md.chartsSrv = [];
         if (!window.Chart) return;
         md.cuerpo.querySelectorAll('canvas[data-k]').forEach(cv => {
-            const k = cv.dataset.k, g = srv.series[`srv:${host}:${k}`];
+            const k = cv.dataset.k, g = srv.series[`srv:${host}:${k}`] || srv.extra[`srv:${host}:${k}`];
             if (!g || !g.series.length) return;
             const etq = g.series[0].datos.map((_, i) => hhmm(g.inicio + i * g.paso));
             let datasets;
@@ -2432,7 +2633,8 @@
 
         // Dónde está cada host caído: el título del panel que lo muestra.
         const donde = ([nombre, h]) => {
-            const p = paneles.find(x => ['tabla', 'lista'].includes(x.p.tipo) && enCarpeta(h, x.p.carpeta))
+            const p = paneles.find(x => ['tabla', 'lista', 'anillos'].includes(x.p.tipo)
+                        && (x.p.grupos || [x.p]).some(g => enCarpeta(h, g.carpeta)))
                    || hexagonos.find(x => enCarpeta(h, x.p.carpeta));
             if (p) return p.p.titulo;
             const e = esEnlace(nombre) && paneles.find(x => x.p.tipo === 'enlaces');

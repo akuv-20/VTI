@@ -13,7 +13,9 @@
 |   izquierda · segmentos · centro · derecha · abajo_izq · abajo
 |
 | Tipos de panel:
-|   tabla               hosts de una carpeta con Wa/Cr y métricas
+|   tabla               hosts de una carpeta con Wa/Cr y métricas; con 'grupos'
+|                       (titulo + carpeta) junta varias carpetas en una tabla,
+|                       con un separador por grupo
 |   lista               hosts de una carpeta con su estado
 |   hexagono_hosts      conteo de hosts de una carpeta por estado
 |   hexagono_servicios  conteo de servicios de los hosts de una carpeta
@@ -34,6 +36,9 @@
 |                       los últimos 30 min resaltados) y red; detalle al pulsar
 |   enlaces             estado consolidado de los enlaces de 'enlaces', más
 |                       abajo: franja de 4 h, latencia y detalle al pulsar
+|   anillos             hosts de una carpeta en tarjetas compactas: CPU (anillo
+|                       exterior), RAM (interior), uptime y avisos. Para hosts
+|                       críticos que rara vez fallan (ESXi)
 |   fila                agrupa paneles lado a lado ('crece' => true para que
 |                       ocupe el alto libre de su columna)
 |
@@ -98,12 +103,16 @@ return [
 
         'izquierda' => [
             $tabla('Servers Inventory', '/server'),
-            $tabla('Escritorio Remoto Chile', '/terminalcl_2'),
-            $tabla('Escritorio Remoto Peru', '/terminal_pe_2'),
-            $tabla('Escritorio Remoto Peru', '/terminal_ufpe'),
+            // Una sola tabla con un separador por carpeta: ahorra dos títulos y
+            // dos cabeceras frente a una tabla por país.
+            ['tipo' => 'tabla', 'titulo' => 'Escritorio Remoto', 'columnas' => ['cpu', 'ram', 'disco', 'interfaz', 'uptime'], 'grupos' => [
+                ['titulo' => 'Chile',       'carpeta' => '/terminalcl_2'],
+                ['titulo' => 'Perú',        'carpeta' => '/terminal_pe_2'],
+                ['titulo' => 'Perú · UFPE', 'carpeta' => '/terminal_ufpe'],
+            ]],
             // La columna izquierda baja hasta el fondo de la pantalla (ver la
-            // grilla en la vista): ESXi cierra la columna.
-            $tabla('ESXi Servers', '/esxi', ['cpu', 'ram_gib', 'uptime']),
+            // grilla en la vista). Lo que sobra queda para más servidores.
+            ['tipo' => 'libre', 'titulo' => 'Espacio libre', 'nota' => 'Para más servidores'],
         ],
 
         'segmentos' => [
@@ -122,9 +131,9 @@ return [
                 ['tipo' => 'hexagono_servicios', 'titulo' => 'SSL Sitios Verfrut',    'carpeta' => '/ssl'],
                 ['tipo' => 'hexagono_hosts',     'titulo' => 'Antenas Punto a Punto', 'carpeta' => '/enlaces_ptp'],
             ]),
-            // El alto libre de la columna se reparte por mitades: arriba un
-            // espacio reservado y abajo los podios.
-            ['tipo' => 'libre', 'titulo' => 'Espacio libre'],
+            // ESXi: críticos pero estables, en tarjetas compactas. Los podios
+            // toman el alto que quede.
+            ['tipo' => 'anillos', 'titulo' => 'ESXi Servers', 'carpeta' => '/esxi'],
             // Un podio por país, lado a lado (con un solo país no rota), con un
             // mínimo de 13rem.
             $fila([
