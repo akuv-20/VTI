@@ -351,51 +351,6 @@ class CheckMkClient
         return $this->parsearDisponibilidad($html, $host, $service, $periodo);
     }
 
-    /**
-     * Alertas de estado FIRME de los hosts en las últimas `$horas`, de la más
-     * antigua a la más nueva: [timestamp, host, 'caido'|'arriba'].
-     *
-     * La REST API no expone el historial, así que se lee la vista «events» de
-     * view.py, filtrada a alertas (logclass1) de estado de host (logst_h*), sin
-     * el tope de 1.000 filas (limit=none) y con hora absoluta (po_ts_format=abs).
-     * Las horas vienen en la zona del servidor de CheckMK (Chile).
-     *
-     * @return list<array{0:int,1:string,2:string}>
-     */
-    public function eventosHost(int $horas = 24): array
-    {
-        $this->asegurarConfigurado();
-
-        $resp = Http::withOptions(['verify' => false])->timeout(60)->get($this->viewEndpoint(), $this->authQuery() + [
-            'view_name' => 'events', 'output_format' => 'json', 'filled_in' => 'filter', 'limit' => 'none',
-            'po_ts_format' => 'abs', 'logtime_from' => $horas, 'logtime_from_range' => 3600,
-            'logclass1' => 'on', 'logst_h0' => 'on', 'logst_h1' => 'on', 'logst_h2' => 'on',
-        ]);
-
-        $filas = $resp->successful() ? json_decode($resp->body(), true) : null;
-        if (!is_array($filas)) {
-            throw new \RuntimeException('CheckMK no devolvió el historial de eventos (HTTP ' . $resp->status() . ').');
-        }
-
-        $cab = array_flip($filas[0] ?? []);
-        $out = [];
-        foreach (array_slice($filas, 1) as $f) {
-            if (($f[$cab['log_type']] ?? '') !== 'HOST ALERT') continue;
-            $info = (string) ($f[$cab['log_state_info']] ?? '');
-            if (!str_starts_with($info, 'HARD')) continue;
-            try {
-                $ts = Carbon::createFromFormat('Y-m-d H:i:s', $f[$cab['log_time']], 'America/Santiago')->timestamp;
-            } catch (\Throwable) {
-                continue;
-            }
-            $out[] = [$ts, (string) $f[$cab['host']], str_contains($info, '(UP)') ? 'arriba' : 'caido'];
-        }
-
-        usort($out, fn($a, $b) => $a[0] <=> $b[0]);
-
-        return $out;
-    }
-
     /* ── Helpers de la vista de disponibilidad ───────────────────────────── */
 
     private function viewEndpoint(): string
