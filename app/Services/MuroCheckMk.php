@@ -518,6 +518,100 @@ class MuroCheckMk
         return $res;
     }
 
+    /* ── Línea de tiempo de caídas (tema Flat) ────────────────────────────── */
+
+    private const LINEA_HORAS   = 24;
+    private const LINEA_BLOQUES = 96;    // de 15 minutos
+    private const LINEA_HOSTS   = 6;
+
+    /**
+     * Caídas de hosts en las últimas 24 h: tramos por host y, por bloque de
+     * 15 min, cuántos hosts estaban caídos a la vez.
+     *
+     * Solo cuentan los hosts con algún cambio en la ventana. Los que llevan
+     * caídos más de 24 h serían una franja roja fija que tapa los patrones;
+     * esos ya están en las tablas.
+     */
+    public function lineaTiempo(): array
+    {
+        $guardado = Cache::get('muro_linea');
+        if ($guardado !== null) return $guardado;
+
+        try {
+            $resultado = ['ok' => true] + $this->leerLinea();
+            $ttl = 120;
+        } catch (\Throwable $e) {
+            report($e);
+            $resultado = ['ok' => false, 'error' => $e->getMessage()];
+            $ttl = 60;
+        }
+
+        Cache::put('muro_linea', $resultado, $ttl);
+
+        return $resultado;
+    }
+
+    private function leerLinea(): array
+    {
+        $hasta = now()->timestamp;
+        $desde = $hasta - self::LINEA_HORAS * 3600;
+
+        $porHost = [];
+        foreach ($this->cmk->eventosHost(self::LINEA_HORAS) as [$ts, $host, $estado]) {
+            if ($ts < $desde) continue;
+            $porHost[$host][] = [$ts, $estado];
+        }
+
+        $hosts = [];
+        foreach ($porHost as $host => $eventos) {
+            $tramos = [];
+            $inicio = null;
+            // Si lo primero que se ve es una subida, estaba caído desde antes de la ventana.
+            if ($eventos[0][1] === 'arriba') $inicio = $desde;
+            foreach ($eventos as [$ts, $estado]) {
+                if ($estado === 'caido' && $inicio === null) $inicio = $ts;
+                if ($estado === 'arriba' && $inicio !== null) { $tramos[] = [$inicio, $ts]; $inicio = null; }
+            }
+            $ahora = $inicio !== null;
+            if ($ahora) $tramos[] = [$inicio, $hasta];
+            if (!$tramos) continue;
+
+            $hosts[] = [
+                'host'   => $host,
+                'tramos' => $tramos,
+                'caidas' => count(array_filter($eventos, fn($e) => $e[1] === 'caido')),
+                'total'  => array_sum(array_map(fn($t) => $t[1] - $t[0], $tramos)),
+                'ahora'  => $ahora,
+            ];
+        }
+
+        // Hosts caídos a la vez, por bloque.
+        $paso = (int) (($hasta - $desde) / self::LINEA_BLOQUES);
+        $bloques = array_fill(0, self::LINEA_BLOQUES, 0);
+        foreach ($hosts as $h) {
+            $marcados = [];
+            foreach ($h['tramos'] as [$a, $b]) {
+                for ($i = max(0, intdiv($a - $desde, $paso)); $i <= min(self::LINEA_BLOQUES - 1, intdiv($b - $desde, $paso)); $i++) {
+                    $marcados[$i] = true;
+                }
+            }
+            foreach (array_keys($marcados) as $i) $bloques[$i]++;
+        }
+
+        // Primero los que siguen caídos, después los de más tiempo abajo.
+        usort($hosts, fn($a, $b) => [$b['ahora'], $b['total']] <=> [$a['ahora'], $a['total']]);
+
+        return [
+            'desde'    => $desde,
+            'hasta'    => $hasta,
+            'paso'     => $paso,
+            'bloques'  => $bloques,
+            'n_hosts'  => count($hosts),
+            'n_caidas' => array_sum(array_column($hosts, 'caidas')),
+            'hosts'    => array_slice($hosts, 0, self::LINEA_HOSTS),
+        ];
+    }
+
     /* ── Gráficos históricos ──────────────────────────────────────────────── */
 
     /**

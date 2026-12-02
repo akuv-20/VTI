@@ -672,6 +672,136 @@
         .srv-graficos .ancho { grid-column:1 / -1; }
         .srv-mg { position:relative; height:11em; }
 
+        /* ══ Botones de opciones (tema, calma, navidad) ══════════════════════ */
+        .btn-opc { border:1px solid var(--line); background:transparent; border-radius:3px; padding:.3rem .7rem; font-size:.8rem; color:var(--muted); letter-spacing:.04em; }
+        .btn-opc.on { border-color:var(--hud); color:var(--hud); }
+        .btn-opc.navidad.on { border-color:#d4504f; color:#ff8a80; }
+        #btn-calma { display:none; }
+        body.tema-flat #btn-calma { display:inline-block; }
+        body.tema-flat #btn-hud { display:none; }
+
+        /* ══ Tema Flat (oscuro pastel) ═══════════════════════════════════════
+           Capa encima del tema Matrix: se activa con body.tema-flat y no toca
+           nada del tema original. Paleta tipo Nord, sin brillos ni degradados,
+           tarjetas redondeadas y barras como semáforo (verde/ámbar/rojo según
+           el umbral; el número solo aparece cuando pasa el umbral). */
+        body.tema-flat {
+            --bg:#191c22; --panel:#22262e; --panel-2:#2a2f38; --line:#353b46; --txt:#eceff4; --muted:#8f99ab;
+            --ok:#a3be8c; --warn:#ebcb8b; --crit:#bf616a; --unknown:#d08770; --pending:#7b8394; --dt:#81a1c1; --alarm:#d0606b;
+            --perf-fondo:#2f343e; --perf-cpu:#88c0d0; --perf-ram:#81a1c1; --perf-disco:#8fbcbb;
+            --perf-in:#88c0d0; --perf-out:#81a1c1; --perf-up:#a3be8c; --perf-mem:#b48ead;
+            --hud:#88c0d0; --hud-rgb:136,192,208; --hud-suave:rgba(136,192,208,.2);
+            --f-display:'Segoe UI', Roboto, system-ui, sans-serif; --f-mono:'Segoe UI', Roboto, system-ui, sans-serif;
+            --lt:10.2rem;
+            background:var(--bg); font-variant-numeric:tabular-nums;
+        }
+        body.tema-flat #lluvia { display:none; }
+        body.tema-flat .cab { border-bottom:0; }
+        body.tema-flat .cab h1 { font-weight:600; letter-spacing:0; }
+        body.tema-flat .muro { height:calc(100% - 3.4rem - var(--lt)); }
+        body.tema-flat .muro .panel:not(.vacio) { background:var(--panel); border:0; border-radius:.7rem; box-shadow:none; }
+        body.tema-flat .muro .panel > h2 { background:transparent; border-bottom:0; text-transform:none; letter-spacing:.01em;
+                                           font-family:var(--f-body); font-size:.86rem; font-weight:600; color:#e5e9f0; padding:.5rem .8rem .25rem; }
+        body.tema-flat .muro .t-cab, body.tema-flat .muro .l-cab { font-family:var(--f-body); letter-spacing:.02em; text-transform:none; color:var(--muted); }
+        body.tema-flat .muro .t-fila { border-bottom-color:rgba(255,255,255,.04); }
+        body.tema-flat .muro .t-fila .c-host, body.tema-flat .muro .l-fila { font-family:var(--f-body); font-weight:500; color:#e5e9f0; }
+        body.tema-flat .muro .t-fila .c-host::before, body.tema-flat .muro .l-estado { box-shadow:none; }
+        body.tema-flat .muro .t-fila.down:not(.alarma), body.tema-flat .muro .l-fila.down:not(.alarma) { background:rgba(191,97,106,.16); }
+        body.tema-flat .muro .t-fila.down .c-host { color:#f2b8bd; }
+        body.tema-flat .muro .c-n { border-radius:.35rem; font-family:var(--f-body); }
+        body.tema-flat .muro .c-n.hay { color:#1b1e24; }
+        body.tema-flat .muro .c-n.cr.hay { color:#fff; }
+        /* Barras semáforo. */
+        body.tema-flat .muro .perf { background:var(--perf-fondo); border-radius:.5rem; height:.9rem; font-family:var(--f-body); font-size:.66rem; }
+        body.tema-flat .muro .perf > b { opacity:1; border-radius:.5rem; background:var(--ok); }
+        body.tema-flat .muro .perf[data-nivel="warn"] > b { background:var(--warn); }
+        body.tema-flat .muro .perf[data-nivel="crit"] > b { background:var(--crit); }
+        body.tema-flat .muro .perf > span { text-shadow:none; font-weight:700; color:#1b1e24; opacity:0; transition:opacity .3s; }
+        body.tema-flat .muro .perf[data-nivel="warn"] > span, body.tema-flat .muro .perf[data-nivel="crit"] > span { opacity:1; }
+        body.tema-flat .muro .perf[data-nivel="crit"] > span { color:#fff; }
+        body.tema-flat .muro .perf.interfaz > b.in  { background:#5e81ac; }
+        body.tema-flat .muro .perf.interfaz > b.out { background:#81a1c1; }
+        body.tema-flat .muro .perf.interfaz > span { opacity:1; color:var(--txt); font-weight:500; }
+        body.tema-flat .muro .perf.uptime > span { opacity:1; color:var(--muted); font-weight:400; }
+        body.tema-flat .muro .perf.disco.multi > i { background:var(--perf-fondo); border-radius:.3rem; }
+        body.tema-flat .muro .perf.disco.multi > i > u { background:var(--ok); }
+        body.tema-flat .muro .perf.disco.multi > i[data-e="warn"] > u { background:var(--warn); }
+        body.tema-flat .muro .perf.disco.multi > i[data-e="crit"] > u { background:var(--crit); }
+        body.tema-flat .muro .perf.disco.multi > i > em { text-shadow:none; color:#1b1e24; font-weight:700; }
+        body.tema-flat .muro .perf.disco.multi > i[data-e="crit"] > em { color:#fff; }
+        /* Resto de superficies con color fijo del tema Matrix. */
+        body.tema-flat .mk { background:var(--panel-2); }
+        @keyframes mk-mas-flat { 0%, 20% { background:#4a4536; } 100% { background:var(--panel-2); } }
+        body.tema-flat .mk.mas, body.tema-flat .mk.menos { animation:mk-mas-flat 2.2s ease-out; }
+        body.tema-flat .mesa-k { background:transparent; gap:.35rem; padding:0 .5rem .4rem; border-bottom:0; }
+        body.tema-flat .mk { border-radius:.5rem; }
+        body.tema-flat .srv-dkf .bb { background:var(--perf-fondo); }
+        body.tema-flat .an-svg text { font-family:var(--f-body); }
+        body.tema-flat .md-caja { border-radius:.7rem; border-color:var(--line); box-shadow:none; }
+        body.tema-flat { --bl-vacio:#2f343e; --bl-ok:#6f8a62; }
+        body.tema-flat .enl-cab { border-bottom-color:rgba(255,255,255,.05); }
+        body.tema-flat .enl-f { border-color:rgba(255,255,255,.04); }
+        body.tema-flat .enl-nom { font-family:var(--f-body); font-weight:600; }
+        body.tema-flat .enl-orbe { box-shadow:none; }
+        body.tema-flat .enl-f[data-e="caido"] { background:rgba(191,97,106,.16); }
+        body.tema-flat .enl-f[data-e="intermitente"] { background:rgba(235,203,139,.08); }
+        body.tema-flat .enl-franja i { border-radius:2px; }
+
+        /* ── Línea de tiempo de caídas (solo tema Flat) ────────────────────── */
+        .linea { display:none; }
+        body.tema-flat .linea { display:grid; position:relative; z-index:1; height:calc(var(--lt) - .35rem); margin:0 .35rem; padding:.55rem .9rem .5rem;
+                                background:var(--panel); border-radius:.7rem; grid-template-columns:13rem minmax(0, 1fr); gap:0 1.2rem; font-family:var(--f-body); }
+        .lt-res { display:flex; flex-direction:column; justify-content:center; gap:.15rem; border-right:1px solid rgba(255,255,255,.06); padding-right:1rem; }
+        .lt-res h3 { font-size:.86rem; font-weight:600; color:#e5e9f0; }
+        .lt-res .n { font-size:2rem; font-weight:300; line-height:1; color:var(--txt); }
+        .lt-res .n small { font-size:.8rem; color:var(--muted); font-weight:400; margin-left:.3rem; }
+        .lt-res .s { font-size:.7rem; color:var(--muted); }
+        .lt-cuerpo { display:grid; grid-template-columns:10rem minmax(0, 1fr) 3.6rem; grid-template-rows:2rem .85rem repeat(4, minmax(0, 1fr));
+                     column-gap:.6rem; row-gap:.1rem; min-width:0; align-items:center; }
+        .lt-lab { font-size:.62rem; color:var(--muted); text-align:right; align-self:end; }
+        .lt-cuerpo .lt-agr, .lt-cuerpo .lt-eje { align-self:stretch; }
+        .lt-cuerpo .lt-hosts, .lt-cuerpo .lt-h { display:contents; }
+        .lt-agr { display:flex; align-items:flex-end; gap:1px; height:100%; }
+        .lt-agr i { flex:1; background:#5e81ac; border-radius:1px 1px 0 0; min-height:1px; transition:height .6s; }
+        .lt-agr i.alto { background:var(--warn); }
+        .lt-agr i.ahora { background:var(--hud); }
+        .lt-eje { position:relative; font-size:.62rem; color:var(--muted); }
+        .lt-eje span { position:absolute; transform:translateX(-50%); white-space:nowrap; }
+        .lt-h { font-size:.7rem; }
+        .lt-h .nm { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#e5e9f0; }
+        .lt-h .tr { position:relative; height:.55rem; background:var(--perf-fondo); border-radius:.3rem; overflow:hidden; }
+        .lt-h .tr i { position:absolute; top:0; bottom:0; background:var(--crit); border-radius:.2rem; min-width:2px; }
+        .lt-h .tr i.ahora { animation:lt-latido 1.6s ease-in-out infinite; }
+        @keyframes lt-latido { 50% { opacity:.45; } }
+        .lt-h .ct { text-align:right; color:var(--muted); white-space:nowrap; }
+        .lt-vacio { grid-column:1 / -1; align-self:center; color:var(--ok); font-size:.8rem; }
+
+        /* ── Pantalla calma (solo tema Flat) ───────────────────────────────── */
+        .calma { display:none; }
+        body.tema-flat .calma.ver { position:fixed; left:0; right:0; top:3.4rem; bottom:var(--lt); z-index:40; background:var(--bg);
+                                    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1.4rem; font-family:var(--f-body);
+                                    animation:calma-in .8s ease both; }
+        @keyframes calma-in { from { opacity:0; } }
+        .calma .c-anillo { position:relative; width:34rem; height:34rem; }
+        .calma .c-anillo svg { width:100%; height:100%; transform:rotate(-90deg); }
+        .calma .c-anillo circle { fill:none; stroke-width:7; }
+        .calma .c-anillo .fondo { stroke:var(--perf-fondo); }
+        .calma .c-anillo .arco { stroke:var(--ok); stroke-linecap:round; transition:stroke-dasharray 1s ease; }
+        .calma.mal .c-anillo .arco { stroke:var(--warn); }
+        .calma .c-centro { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+        .calma .c-num { font-size:8.5rem; font-weight:200; line-height:1; color:var(--txt); }
+        .calma .c-num small { font-size:3.4rem; color:var(--muted); }
+        .calma .c-lab { font-size:1.5rem; color:var(--muted); margin-top:.3rem; }
+        .calma .c-tit { font-size:2.6rem; font-weight:300; color:var(--ok); }
+        .calma.mal .c-tit { color:var(--warn); }
+        .calma .c-chips { display:flex; gap:.6rem; }
+        .calma .c-chips span { background:var(--panel); border-radius:2rem; padding:.5rem 1.4rem; font-size:1.35rem; color:var(--txt); }
+        .calma .c-chips b { font-weight:600; margin-right:.3rem; }
+        .calma .c-chips .rojo b { color:var(--crit); } .calma .c-chips .amb b { color:var(--warn); }
+        .calma .c-reloj { font-size:4rem; font-weight:200; color:var(--txt); }
+        .calma .c-fecha { font-size:1.3rem; color:var(--muted); margin-top:-1.2rem; }
+        .calma .c-nota { position:absolute; bottom:.8rem; font-size:.9rem; color:var(--muted); }
+
         @media (prefers-reduced-motion: reduce) {
             .noel, .chispa, #nieve, .duende, .grunon { display:none !important; }
             .t-fila.alarma, .l-fila.alarma, .panel.alarma-hex .hex, .aviso .ico, .alarma::after { animation:none; }
@@ -684,7 +814,7 @@
 <body class="{{ $modoTv ? 'tv' : '' }} hud encendiendo">
 <canvas id="lluvia" aria-hidden="true"></canvas>
 
-{{-- Viejito pascuero, duende y nieve: solo en noviembre y diciembre (ver el script). --}}
+{{-- Viejito pascuero, duende y nieve: los prende el botón «Navidad» (por defecto, noviembre y diciembre). --}}
 <canvas id="nieve" aria-hidden="true"></canvas>
 <div class="grunon" id="grunon" aria-hidden="true">
     <svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg">
@@ -795,6 +925,9 @@
         <div class="ruta">Muro de monitoreo · CheckMK</div>
     </div>
     <div class="der">
+        <button type="button" class="btn-opc" id="btn-tema" title="Cambiar el tema del muro">Tema: Matrix</button>
+        <button type="button" class="btn-opc" id="btn-calma" title="Pantalla calma: un número grande cuando todo está en orden">Calma: auto</button>
+        <button type="button" class="btn-opc navidad" id="btn-navidad" title="Activar o desactivar la decoración navideña">Navidad ○</button>
         <button type="button" class="btn-hud" id="btn-hud" title="Activar o desactivar los efectos visuales">HUD ●</button>
         <button type="button" class="btn-sonido" id="btn-sonido">Activar sonido</button>
         <div class="estado-api" id="estado-api"><i></i><span>conectando…</span></div>
@@ -811,6 +944,38 @@
         <div class="area" id="area-{{ $area }}" style="grid-area:{{ $area }}"></div>
     @endforeach
 </main>
+
+{{-- Línea de tiempo de caídas de las últimas 24 h (solo tema Flat). --}}
+<section class="linea" id="linea" aria-label="Caídas de las últimas 24 horas">
+    <div class="lt-res">
+        <h3>Caídas · últimas 24 h</h3>
+        <div class="n" id="lt-n">—</div>
+        <div class="s" id="lt-s">cargando…</div>
+    </div>
+    {{-- Una sola grilla: el gráfico, el eje y cada host comparten la misma escala de tiempo. --}}
+    <div class="lt-cuerpo">
+        <span class="lt-lab">a la vez</span>
+        <div class="lt-agr" id="lt-agr" title="Hosts caídos a la vez, cada 15 minutos"></div>
+        <span></span>
+        <span></span>
+        <div class="lt-eje" id="lt-eje"></div>
+        <span></span>
+        <div class="lt-hosts" id="lt-hosts"></div>
+    </div>
+</section>
+
+{{-- Pantalla calma (solo tema Flat): el muro se reduce a un número grande. --}}
+<div class="calma" id="calma" aria-live="polite">
+    <div class="c-anillo">
+        <svg viewBox="0 0 100 100"><circle class="fondo" cx="50" cy="50" r="44"/><circle class="arco" id="c-arco" cx="50" cy="50" r="44" stroke-dasharray="0 999"/></svg>
+        <div class="c-centro"><div class="c-num" id="c-num">—</div><div class="c-lab">hosts en línea</div></div>
+    </div>
+    <div class="c-tit" id="c-tit">Todo en orden</div>
+    <div class="c-chips" id="c-chips"></div>
+    <div class="c-reloj" id="c-reloj">--:--</div>
+    <div class="c-fecha" id="c-fecha"></div>
+    <div class="c-nota" id="c-nota"></div>
+</div>
 
 <div class="md-fondo" id="md" hidden>
     <div class="md-caja" role="dialog" aria-modal="true" aria-labelledby="md-t">
@@ -842,6 +1007,7 @@
     const URL_ENLACES  = @json($urlEnlaces);
     const URL_MESA     = @json($urlMesa);
     const URL_ENLACE   = @json($urlEnlace);
+    const URL_LINEA    = @json($urlLinea ?? null);
     const INTERVALO  = @json($intervalo) * 1000;
     const RESALTADO  = @json($resaltado) * 1000;
     // Una caída que ya estaba al abrir la pantalla no suena, salvo que sea así de reciente:
@@ -1008,6 +1174,12 @@
         celda.classList.toggle('vacia', ancho == null);
         barra.style.width = `${Math.max(0, Math.min(100, ancho ?? 0))}%`;
         txt.textContent = texto;
+        // Semáforo del tema Flat. El disco usa el estado de CheckMK, que ya trae
+        // los umbrales propios de cada disco; CPU y RAM, 80 % y 90 %.
+        let nivel = 'ok';
+        if (c === 'disco' && (m.discos || [])[0]) nivel = { warn: 'warn', crit: 'crit' }[m.discos[0].estado] || 'ok';
+        else if (['cpu', 'ram', 'ram_gib', 'disco'].includes(c) && ancho != null) nivel = ancho >= 90 ? 'crit' : ancho >= 80 ? 'warn' : 'ok';
+        celda.dataset.nivel = nivel;
     }
 
     /* Celda de disco de un host con varios: una mini barra por disco. Solo se
@@ -1636,7 +1808,7 @@
         const malos = e.bloques.slice(-12).filter(v => v > 0).length;
         return malos >= 3 ? 'intermitente' : malos >= 1 ? 'perdida' : 'estable';
     }
-    const colorBloque = v => v == null ? '#24313a' : v === 0 ? '#0f5c43' : v < 20 ? 'var(--warn)' : v < 100 ? 'var(--unknown)' : 'var(--crit)';
+    const colorBloque = v => v == null ? 'var(--bl-vacio, #24313a)' : v === 0 ? 'var(--bl-ok, #0f5c43)' : v < 20 ? 'var(--warn)' : v < 100 ? 'var(--unknown)' : 'var(--crit)';
 
     async function cargarEnlaces() {
         if (!enl.cajas.length || !URL_ENLACES) return;
@@ -2392,6 +2564,7 @@
             const filas = document.querySelectorAll('.t-fila, .l-fila').length;
             if (filas !== filasAntes) { filasAntes = filas; encajar(); }
             detectar(d);
+            calma.actualizar(d);
             $('estado-api').classList.remove('error');
             $('estado-api').querySelector('span').textContent = 'actualizado ' + new Date(d.generado * 1000).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
         } catch (e) {
@@ -2412,10 +2585,35 @@
     document.querySelectorAll('.panel').forEach((p, i) => p.style.setProperty('--i', i));
     setTimeout(() => document.body.classList.remove('encendiendo'), 3200);
 
-    /* Botón HUD: los efectos se pueden apagar, y la pantalla lo recuerda. */
-    let hud = (() => { try { return localStorage.getItem('muro-hud') !== '0'; } catch (e) { return true; } })();
+    /* Preferencias de la pantalla (tema, HUD, calma, navidad): cada TV
+       recuerda las suyas en localStorage. */
+    const leerPref = (k, def) => { try { return localStorage.getItem(k) ?? def; } catch (e) { return def; } };
+    const guardarPref = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+
+    /* Tema: «matrix» es el muro de siempre; «flat» es la capa oscura pastel
+       con barras semáforo, línea de tiempo y pantalla calma. */
+    const TEMAS = { matrix: 'Matrix', flat: 'Flat' };
+    let tema = TEMAS[leerPref('muro-tema', 'matrix')] ? leerPref('muro-tema', 'matrix') : 'matrix';
+    function aplicarTema() {
+        document.body.classList.toggle('tema-flat', tema === 'flat');
+        $('btn-tema').textContent = `Tema: ${TEMAS[tema]}`;
+        aplicarHud();
+        if (tema === 'flat') cargarLinea();
+        calma.refrescar();
+        setTimeout(encajar, 50);   // la franja de la línea de tiempo cambia el alto disponible
+    }
+    $('btn-tema').addEventListener('click', () => {
+        const claves = Object.keys(TEMAS);
+        tema = claves[(claves.indexOf(tema) + 1) % claves.length];
+        guardarPref('muro-tema', tema);
+        aplicarTema();
+    });
+
+    /* Botón HUD: los efectos se pueden apagar, y la pantalla lo recuerda.
+       Solo existe en el tema Matrix. */
+    let hud = leerPref('muro-hud', '1') !== '0';
     function aplicarHud() {
-        document.body.classList.toggle('hud', hud);
+        document.body.classList.toggle('hud', hud && tema === 'matrix');
         $('btn-hud').classList.toggle('off', !hud);
         $('btn-hud').textContent = hud ? 'HUD ●' : 'HUD ○';
         graficos.forEach(g => g.chart && g.chart.update('none'));   // degradado y brillo van en el dibujo
@@ -2425,7 +2623,134 @@
         try { localStorage.setItem('muro-hud', hud ? '1' : '0'); } catch (e) {}
         aplicarHud();
     });
-    aplicarHud();
+
+    /* Pantalla calma (tema Flat). «auto»: aparece sola cuando no hay hosts
+       caídos ni discos en crítico, y se va apenas algo falla. «fija»: siempre
+       visible, aunque haya problemas (sirve de vista previa y de muro mínimo).
+       «off»: nunca. */
+    const calma = (() => {
+        const MODOS = { auto: 'auto', fija: 'fija', off: 'off' };
+        let modo = MODOS[leerPref('muro-calma', 'auto')] || 'auto';
+        let ultimo = null;
+        const el = $('calma');
+
+        function resumen(d) {
+            const hosts = Object.values(d.hosts || {});
+            const vivos = hosts.filter(h => !h.mant);
+            const caidos = vivos.filter(h => h.estado === 'down' || h.estado === 'unreach').length;
+            let discos = 0;
+            Object.entries(d.metricas || {}).forEach(([n, m]) => {
+                if ((d.hosts[n] || {}).mant) return;
+                (m.discos || []).forEach(k => { if (k.estado === 'crit' && k.firme && !k.mant) discos++; });
+            });
+            const crit = vivos.reduce((s, h) => s + (h.cr || 0), 0);
+            return { total: vivos.length, arriba: vivos.length - caidos, caidos, discos, crit, mant: hosts.length - vivos.length };
+        }
+
+        function refrescar() {
+            $('btn-calma').textContent = `Calma: ${modo}`;
+            $('btn-calma').classList.toggle('on', modo !== 'off');
+            if (tema !== 'flat' || !ultimo || modo === 'off') { el.classList.remove('ver'); return; }
+            const r = resumen(ultimo);
+            const enOrden = r.caidos === 0 && r.discos === 0;
+            const ver = modo === 'fija' || enOrden;
+            el.classList.toggle('ver', ver);
+            el.classList.toggle('mal', !enOrden);
+            if (!ver) return;
+            $('c-num').innerHTML = `${r.arriba}<small>/${r.total}</small>`;
+            const circ = 2 * Math.PI * 44;
+            $('c-arco').setAttribute('stroke-dasharray', `${(r.total ? r.arriba / r.total : 0) * circ} ${circ}`);
+            $('c-tit').textContent = enOrden ? 'Todo en orden' : 'Hay problemas que revisar';
+            $('c-chips').innerHTML = [
+                [r.caidos, 'hosts caídos', r.caidos ? 'rojo' : ''],
+                [r.discos, 'discos críticos', r.discos ? 'rojo' : ''],
+                [r.crit, 'servicios críticos', r.crit ? 'amb' : ''],
+                r.mant ? [r.mant, 'en mantención', ''] : null,
+            ].filter(Boolean).map(([n, t, c]) => `<span class="${c}"><b>${n}</b>${t}</span>`).join('');
+            $('c-nota').textContent = modo === 'fija' ? 'Calma fija: pulsa «Calma» para volver al muro' : 'Si algo falla, el muro vuelve solo';
+        }
+
+        function reloj() {
+            const ahora = new Date();
+            $('c-reloj').textContent = ahora.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', hour12: false });
+            const fecha = ahora.toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long' });
+            $('c-fecha').textContent = fecha.charAt(0).toUpperCase() + fecha.slice(1);
+        }
+        reloj(); setInterval(reloj, 10000);
+
+        $('btn-calma').addEventListener('click', () => {
+            const claves = Object.keys(MODOS);
+            modo = claves[(claves.indexOf(modo) + 1) % claves.length];
+            guardarPref('muro-calma', modo);
+            refrescar();
+        });
+
+        return { actualizar(d) { ultimo = d; refrescar(); }, refrescar };
+    })();
+
+    /* Línea de tiempo de caídas de las últimas 24 h (tema Flat). Se pide cada
+       2 minutos y solo con el tema Flat activo. */
+    const horaCorta = ts => new Date(ts * 1000).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', hour12: false });
+    const duracion = s => s >= 3600 ? `${Math.floor(s / 3600)} h ${Math.round(s % 3600 / 60)} m` : `${Math.max(1, Math.round(s / 60))} min`;
+    async function cargarLinea() {
+        if (tema !== 'flat' || !URL_LINEA) return;
+        try {
+            const r = await fetch(URL_LINEA, { headers: { Accept: 'application/json' }, cache: 'no-store' });
+            const d = await r.json();
+            if (!d.ok) throw new Error(d.error);
+            pintarLinea(d);
+        } catch (e) {
+            $('lt-s').textContent = 'sin datos de CheckMK';
+        }
+    }
+    function pintarLinea(d) {
+        const rango = d.hasta - d.desde;
+        const pos = ts => ((ts - d.desde) / rango * 100).toFixed(3);
+        const max = Math.max(1, ...d.bloques);
+        const pico = d.bloques.indexOf(Math.max(...d.bloques));
+
+        $('lt-n').innerHTML = `${d.n_caidas}<small>caídas</small>`;
+        $('lt-s').textContent = d.n_hosts
+            ? `${d.n_hosts} hosts · pico de ${max} a la vez a las ${horaCorta(d.desde + pico * d.paso)}`
+            : 'sin caídas en las últimas 24 h';
+
+        $('lt-agr').innerHTML = d.bloques.map((n, i) =>
+            `<i class="${i === d.bloques.length - 1 ? 'ahora' : n >= max * .75 && n > 2 ? 'alto' : ''}" style="height:${n ? Math.max(6, n / max * 100) : 0}%" title="${horaCorta(d.desde + i * d.paso)} · ${n} caídos"></i>`).join('');
+
+        // Eje: una marca cada 3 horas en punto.
+        const marcas = [];
+        const primera = Math.ceil(d.desde / 10800) * 10800;
+        for (let t = primera; t < d.hasta; t += 10800) marcas.push(`<span style="left:${pos(t)}%">${horaCorta(t)}</span>`);
+        $('lt-eje').innerHTML = marcas.join('');
+
+        $('lt-hosts').innerHTML = d.hosts.length ? d.hosts.slice(0, 4).map(h => `
+            <div class="lt-h">
+                <span class="nm">${esc(h.host)}</span>
+                <span class="tr" title="${esc(h.host)} · ${h.caidas} caída(s) · ${duracion(h.total)} abajo">${h.tramos.map(([a, b], k) =>
+                    `<i class="${h.ahora && k === h.tramos.length - 1 ? 'ahora' : ''}" style="left:${pos(a)}%;width:${Math.max(.3, pos(b) - pos(a))}%"></i>`).join('')}</span>
+                <span class="ct">${h.ahora ? 'caído' : h.caidas + '×'}</span>
+            </div>`).join('') : '<div class="lt-vacio">Ningún host se cayó en las últimas 24 horas.</div>';
+    }
+    setInterval(cargarLinea, 120000);
+
+    /* Modo navidad: se prende y se apaga a mano. Si nunca se tocó, vale lo de
+       siempre: encendido en noviembre y diciembre. ?navidad=1 lo fuerza. */
+    let navidadPref = leerPref('muro-navidad', null);
+    const navidadActiva = () => new URLSearchParams(location.search).get('navidad') === '1'
+        || (navidadPref === null ? [10, 11].includes(new Date().getMonth()) : navidadPref === '1');
+    function aplicarNavidad() {
+        const on = navidadActiva();
+        $('btn-navidad').textContent = on ? 'Navidad ●' : 'Navidad ○';
+        $('btn-navidad').classList.toggle('on', on);
+    }
+    $('btn-navidad').addEventListener('click', () => {
+        navidadPref = navidadActiva() ? '0' : '1';
+        guardarPref('muro-navidad', navidadPref);
+        aplicarNavidad();
+    });
+    aplicarNavidad();
+
+    aplicarTema();
 
     /* Lluvia de caracteres de fondo, muy tenue (la opacidad la da el CSS).
        Se dibuja a ~14 cuadros por segundo y se detiene sin HUD o con la
@@ -2458,8 +2783,9 @@
        pantalla en trineo, a una altura y en un sentido al azar, más o menos
        cada 30 segundos. ?navidad=1 lo fuerza fuera de temporada (pruebas). */
     (function navidad() {
-        const forzado = new URLSearchParams(location.search).get('navidad') === '1';
-        const enTemporada = () => forzado || [10, 11].includes(new Date().getMonth());
+        // Lo decide el botón «Navidad» (ver navidadActiva más arriba).
+        const enTemporada = navidadActiva;
+        const forzado = new URLSearchParams(location.search).get('navidad') === '1';   // ?navidad=1: aparecen antes (pruebas)
         if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         const noel = $('noel');
 

@@ -367,6 +367,7 @@ Route::middleware(['auth', 'can:acceso_monitoreo'])->prefix('admin')->name('admi
         Route::get('muro/enlaces',              [AdminMonitoreoMuroController::class, 'enlaces'])->name('muro.enlaces');
         Route::get('muro/mesa',                 [AdminMonitoreoMuroController::class, 'mesa'])->name('muro.mesa');
         Route::get('muro/enlace',               [AdminMonitoreoMuroController::class, 'enlace'])->name('muro.enlace');
+        Route::get('muro/linea',               [AdminMonitoreoMuroController::class, 'linea'])->name('muro.linea');
         Route::get('mapas',                     [AdminMonitoreoMapaController::class, 'index'])->name('mapas.index');
         Route::post('mapas',                    [AdminMonitoreoMapaController::class, 'store'])->name('mapas.store');
         Route::get('mapas/hosts',               [AdminMonitoreoMapaController::class, 'hosts'])->name('mapas.hosts');
@@ -472,6 +473,7 @@ Route::get('monitoreo/tv/{token}/muro/servicios', [AdminMonitoreoMuroController:
 Route::get('monitoreo/tv/{token}/muro/carpeta',   [AdminMonitoreoMuroController::class, 'tvCarpeta'])->name('monitoreo.tv.muro.carpeta');
 Route::get('monitoreo/tv/{token}/muro/enlaces',   [AdminMonitoreoMuroController::class, 'tvEnlaces'])->name('monitoreo.tv.muro.enlaces');
 Route::get('monitoreo/tv/{token}/muro/mesa',      [AdminMonitoreoMuroController::class, 'tvMesa'])->name('monitoreo.tv.muro.mesa');
+Route::get('monitoreo/tv/{token}/muro/linea',     [AdminMonitoreoMuroController::class, 'tvLinea'])->name('monitoreo.tv.muro.linea');
 Route::get('monitoreo/tv/{token}/muro/enlace',    [AdminMonitoreoMuroController::class, 'tvEnlace'])->name('monitoreo.tv.muro.enlace');
 // Monitor de asistencia en modo TV: mismo token global que el muro.
 Route::get('asistencia/tv/{token}',        [AsistenciaController::class, 'tv'])->name('asistencia.tv');

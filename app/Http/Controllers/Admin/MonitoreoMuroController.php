@@ -34,6 +34,7 @@ class MonitoreoMuroController extends Controller
             'urlEnlaces'   => route('admin.monitoreo.muro.enlaces'),
             'urlMesa'      => route('admin.monitoreo.muro.mesa'),
             'urlEnlace'    => route('admin.monitoreo.muro.enlace'),
+            'urlLinea'     => route('admin.monitoreo.muro.linea'),
             // Enlace a CheckMK desde el modal; en modo TV no hay quien lo use.
             'urlCheckmk'   => ($u = rtrim((string) Configuracion::get('checkmk_url', ''), '/')) && ($s = trim((string) Configuracion::get('checkmk_site', '')))
                                 ? "{$u}/{$s}/check_mk/" : null,
@@ -74,6 +75,19 @@ class MonitoreoMuroController extends Controller
         return response()->json($d);
     }
 
+    /** Caídas de las últimas 24 h, para la línea de tiempo del tema Flat. */
+    public function linea(MuroCheckMk $muro)
+    {
+        return response()->json($muro->lineaTiempo());
+    }
+
+    public function tvLinea(string $token, MuroCheckMk $muro)
+    {
+        $this->validarTokenTv($token);
+
+        return response()->json($muro->lineaTiempo());
+    }
+
     public function mesa(MesaAyuda $mesa)
     {
         return response()->json($mesa->estado());
@@ -111,6 +125,7 @@ class MonitoreoMuroController extends Controller
             'urlEnlaces'   => route('monitoreo.tv.muro.enlaces', $token),
             'urlMesa'      => route('monitoreo.tv.muro.mesa', $token),
             'urlEnlace'    => route('monitoreo.tv.muro.enlace', $token),
+            'urlLinea'     => route('monitoreo.tv.muro.linea', $token),
             'urlCheckmk'   => null,
             'urlTv'       => null,
             'modoTv'    => true,
