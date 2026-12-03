@@ -480,15 +480,16 @@
         @keyframes noel-saludo { from { transform:rotate(-12deg); } to { transform:rotate(22deg); } }
         .noel .nariz { animation:noel-nariz 1s ease-in-out infinite; }
         @keyframes noel-nariz { 50% { opacity:.45; } }
-        /* Duende que se asoma por un borde de la pantalla. */
-        .duende { position:fixed; z-index:48; width:clamp(80px, 6.5vw, 140px); aspect-ratio:100/120; overflow:hidden;
-                  pointer-events:none; display:none; }
-        .duende.asoma { display:block; }
-        .duende > div { width:100%; height:100%; transform:translateY(105%); }
-        .duende svg { display:block; width:100%; height:100%; filter:drop-shadow(0 0 .4rem rgba(255,255,255,.2)); }
-        .duende .ojo { transform-box:fill-box; transform-origin:center; animation:duende-parpadeo 3s infinite; }
+        /* Ola de duendes: una fila que da la vuelta por la orilla de la
+           pantalla, con los pies hacia el borde, y salta en ola dando una
+           voltereta. La posición de cada uno la calcula el script. */
+        .ola-duendes { position:fixed; inset:0; z-index:48; pointer-events:none; overflow:hidden; }
+        .od { position:absolute; left:0; top:0; width:clamp(46px, 3.4vw, 76px); aspect-ratio:100/120;
+              will-change:transform, opacity; opacity:0; }
+        .od svg { display:block; width:100%; height:100%; filter:drop-shadow(0 0 .4rem rgba(255,255,255,.25)); }
+        .od .ojo { transform-box:fill-box; transform-origin:center; animation:duende-parpadeo 3s infinite; }
         @keyframes duende-parpadeo { 0%, 92%, 100% { transform:scaleY(1); } 95% { transform:scaleY(.1); } }
-        .duende .cascabel { transform-box:fill-box; transform-origin:top center; animation:duende-cascabel .5s ease-in-out infinite alternate; }
+        .od .cascabel { transform-box:fill-box; transform-origin:top center; animation:duende-cascabel .5s ease-in-out infinite alternate; }
         @keyframes duende-cascabel { from { transform:rotate(-15deg); } to { transform:rotate(15deg); } }
         /* Monstruito verde que aparece bailando en cualquier parte. */
         .grunon { position:fixed; z-index:48; width:clamp(100px, 7.5vw, 160px); pointer-events:none; display:none; }
@@ -869,7 +870,7 @@
         @keyframes vuelve { 0% { opacity:0; transform:translate(-50%, -1rem); } 10%, 80% { opacity:1; transform:translate(-50%, 0); } 100% { opacity:0; } }
 
         @media (prefers-reduced-motion: reduce) {
-            .noel, .chispa, #nieve, .duende, .grunon { display:none !important; }
+            .noel, .chispa, #nieve, .ola-duendes, .grunon { display:none !important; }
             body.hud .muro .perf > b, body.hud .muro .perf.disco.multi > i > u, .estado-api .ecg path, .sin-red .caja, .sin-red svg,
             body.hud .muro .panel > h2, body.hud .enl-franja i, body.hud .srv-cv::after, body.hud .srv-g .valor { animation:none !important; }
             .t-fila.alarma, .l-fila.alarma, .anl.alarma, body.hud .anl circle, .panel.alarma-hex .hex, .aviso .ico, .alarma::after { animation:none; }
@@ -913,7 +914,9 @@
         </g>
     </svg>
 </div>
-<div class="duende" id="duende" aria-hidden="true"><div>
+{{-- Ola de duendes: el script clona este dibujo una vez por duende. --}}
+<div class="ola-duendes" id="ola-duendes" aria-hidden="true"></div>
+<template id="duende-svg">
     <svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
         {{-- cuerpo --}}
         <path d="M14 120 Q16 92 50 90 Q84 92 86 120 Z" fill="#2e7d32"/>
@@ -938,7 +941,7 @@
         <ellipse cx="22" cy="112" rx="9" ry="7" fill="#f6d2ad"/>
         <ellipse cx="78" cy="112" rx="9" ry="7" fill="#f6d2ad"/>
     </svg>
-</div></div>
+</template>
 <div class="noel" id="noel" aria-hidden="true">
     <svg viewBox="0 0 400 120" xmlns="http://www.w3.org/2000/svg">
         <defs>
@@ -3151,39 +3154,82 @@
             }, 33);
         })();
 
-        /* Duende: cada ~15 s se asoma por un borde al azar (abajo, arriba,
-           izquierda o derecha), mira un momento y se esconde. El dibujo
-           siempre "sube desde abajo"; para los otros bordes se gira la caja. */
-        (function duende() {
-            const d = $('duende'), dentro = d.firstElementChild;
-            function asomar() {
-                if (!enTemporada() || document.hidden) return;
-                d.classList.add('asoma');
-                const W = d.offsetWidth, H = d.offsetHeight;
-                const borde = ['abajo', 'arriba', 'izquierda', 'derecha'][Math.floor(Math.random() * 4)];
-                const azar = (max) => max * (.1 + Math.random() * .8);
-                let cx, cy, giro;
-                if (borde === 'abajo')     { cx = azar(innerWidth);  cy = innerHeight - H / 2; giro = 0; }
-                if (borde === 'arriba')    { cx = azar(innerWidth);  cy = H / 2;               giro = 180; }
-                if (borde === 'izquierda') { cx = H / 2;              cy = azar(innerHeight);  giro = 90; }
-                if (borde === 'derecha')   { cx = innerWidth - H / 2; cy = azar(innerHeight);  giro = -90; }
-                d.style.left = (cx - W / 2) + 'px';
-                d.style.top  = (cy - H / 2) + 'px';
-                d.style.transform = `rotate(${giro}deg)`;
-                const ladeo = Math.random() < .5 ? -8 : 8;
-                const anim = dentro.animate([
-                    { transform: 'translateY(105%)' },
-                    { transform: 'translateY(6%) rotate(0deg)',          offset: .18 },
-                    { transform: `translateY(6%) rotate(${ladeo}deg)`,   offset: .35 },
-                    { transform: `translateY(6%) rotate(${-ladeo}deg)`,  offset: .55 },
-                    { transform: 'translateY(6%) rotate(0deg)',          offset: .75 },
-                    { transform: 'translateY(105%)' },
-                ], { duration: 4200, easing: 'ease-in-out' });
-                anim.onfinish = anim.oncancel = () => d.classList.remove('asoma');
+        /* Ola de duendes: cada ~1 min una fila de duendes brota en un punto
+           al azar de la orilla y da una vuelta completa a la pantalla en el
+           sentido del reloj, con los pies hacia el borde (en las esquinas
+           giran). Van saltando en ola, como en el estadio, y cada salto es
+           una voltereta. Al terminar la vuelta se desvanecen uno por uno. */
+        (function olaDuendes() {
+            const caja = $('ola-duendes'), N = 9;
+            const PERIODO = 1.4;      // s por salto
+            const DESFASE = .11;      // retraso del salto entre un duende y el siguiente (fracción del periodo)
+            let duendes = null, corriendo = false;
+
+            // Centro y ángulo en el recorrido, a `s` px desde la esquina de arriba a la izquierda.
+            function punto(s, d, W, H) {
+                const a = W - 2 * d, b = H - 2 * d, L = 2 * (a + b);
+                s = ((s % L) + L) % L;
+                const tramos = [a, b, a, b];
+                let k = 0, u = s;
+                while (u > tramos[k]) { u -= tramos[k]; k++; }
+                const x = [d + u, W - d, W - d - u, d][k];
+                const y = [d, d + u, H - d, H - d - u][k];
+                // Arriba 180° (cabeza abajo), derecha 270°, abajo 360°, izquierda 450°;
+                // cerca de cada esquina el ángulo se reparte para que giren de a poco.
+                const r = d * 1.4, falta = tramos[k] - u;
+                let ang = 180 + 90 * k;
+                if (falta < r) ang += 45 * (1 - falta / r);
+                if (u < r)     ang -= 45 * (1 - u / r);
+                return { x, y, ang };
+            }
+
+            function lanzar() {
+                if (corriendo || !enTemporada() || document.hidden) return;
+                if (!duendes) {
+                    const molde = $('duende-svg').content.firstElementChild;
+                    duendes = Array.from({ length: N }, (_, i) => {
+                        const e = el('div', 'od');
+                        e.appendChild(molde.cloneNode(true));
+                        // Que no parpadeen ni suenen el cascabel todos a la vez.
+                        e.querySelectorAll('.ojo, .cascabel').forEach(n => n.style.animationDelay = `${-i * .37}s`);
+                        caja.appendChild(e);
+                        return e;
+                    });
+                }
+                corriendo = true;
+                const w = duendes[0].offsetWidth, h = duendes[0].offsetHeight, d = h / 2;
+                const W = innerWidth, H = innerHeight, L = 2 * (W - 2 * d) + 2 * (H - 2 * d);
+                const sep = w * 1.35, vel = Math.max(170, L / 28);   // ~28 s por vuelta
+                const inicio0 = Math.random() * L, borde = Math.min(80, w * 1.2);
+                const fin = (L + (N - 1) * sep) / vel;
+                const t0 = performance.now();
+
+                function cuadro(ahora) {
+                    const t = (ahora - t0) / 1000;
+                    if (t > fin || !enTemporada() || document.hidden) {
+                        duendes.forEach(e => e.style.opacity = 0);
+                        corriendo = false;
+                        return;
+                    }
+                    duendes.forEach((e, i) => {
+                        const u = vel * t - i * sep;              // lo que lleva recorrido este duende
+                        const k = Math.max(0, Math.min(1, u / borde, (L - u) / borde));
+                        if (k <= 0) { e.style.opacity = 0; return; }
+                        const { x, y, ang } = punto(inicio0 + u, d, W, H);
+                        const p = ((t / PERIODO - i * DESFASE) % 1 + 1) % 1;
+                        const q = p < .45 ? p / .45 : 0;           // primera parte del ciclo: salto
+                        const salto = Math.sin(q * Math.PI) * h * .9, vuelta = q * 360;
+                        e.style.opacity = k;
+                        e.style.transform = `translate(${x - w / 2}px, ${y - h / 2}px) rotate(${ang}deg) `
+                            + `translateY(${-salto}px) rotate(${vuelta}deg) scale(${k})`;
+                    });
+                    requestAnimationFrame(cuadro);
+                }
+                requestAnimationFrame(cuadro);
             }
             (function programar(espera) {
-                setTimeout(() => { asomar(); programar(12000 + Math.random() * 6000); }, espera);
-            })(forzado ? 1500 : 8000);
+                setTimeout(() => { lanzar(); programar(50000 + Math.random() * 25000); }, espera);
+            })(forzado ? 1500 : 10000);
         })();
 
         /* Monstruito verde: cada ~30 s aparece en un lugar al azar de la

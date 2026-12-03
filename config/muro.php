@@ -74,7 +74,7 @@ $fila = fn(array $paneles) => ['tipo' => 'fila', 'paneles' => $paneles];
 return [
 
     // Segundos entre consultas de la pantalla. El estado de los hosts se
-    // cachea 4 s y las métricas 30 s (ver MuroCheckMk): bajar de 5 no trae
+    // cachea 4 s y las métricas 15 s (ver MuroCheckMk): bajar de 5 no trae
     // datos más frescos.
     'intervalo' => 5,
 
