@@ -124,8 +124,12 @@
         .perf.interfaz > b.in  { background:var(--perf-in); }
         .perf.interfaz > b.out { background:var(--perf-out); left:50%; }
         .perf.vacia { background:transparent; }
+        /* CPU, RAM y disco: amarilla desde el 80 % y roja desde el 90 %. Solo
+           el color de fondo, para no pisar el brillo del modo HUD. */
+        .perf[data-n="warn"] > b { background-color:var(--warn); }
+        .perf[data-n="crit"] > b { background-color:var(--crit); }
         /* Host con varios discos: una mini barra vertical por disco, del color
-           de su estado en CheckMK, con la letra encima. */
+           de su estado en CheckMK (o del umbral de %, el peor), con la letra encima. */
         .perf.disco.multi { display:flex; gap:2px; background:transparent; }
         .perf.disco.multi > i { flex:1; position:relative; background:var(--perf-fondo); overflow:hidden; border-radius:1px; }
         .perf.disco.multi > i > u { position:absolute; inset:auto 0 0 0; background:var(--perf-disco); transition:height .8s ease; }
@@ -1413,9 +1417,16 @@
             return;
         }
         celda.classList.toggle('vacia', ancho == null);
+        celda.dataset.n = c === 'uptime' ? '' : nivelPct(ancho);
         barra.style.width = `${Math.max(0, Math.min(100, ancho ?? 0))}%`;
         destellar(celda, txt, texto);
     }
+
+    // Umbral de uso para CPU, RAM y disco: amarillo desde el 80 %, rojo desde el 90 %.
+    const nivelPct = v => v == null ? '' : v >= 90 ? 'crit' : v >= 80 ? 'warn' : '';
+    // Discos: el peor entre el estado que da CheckMK y el umbral de %.
+    const RANGO_E = { '': 0, ok: 0, unknown: 1, warn: 2, crit: 3 };
+    const peorEstado = (a, b) => (RANGO_E[a] ?? 0) >= (RANGO_E[b] ?? 0) ? a : b;
 
     const velFlujo = bps => `${bps > 0 ? Math.max(.35, Math.min(5, 4.6 - Math.log10(bps) * .5)).toFixed(2) : 6}s`;
 
@@ -1442,7 +1453,7 @@
         }
         [...celda.children].forEach((i, k) => {
             const d = discos[k];
-            i.dataset.e = d.estado;
+            i.dataset.e = peorEstado(d.estado, nivelPct(d.pct));
             i.firstChild.style.height = `${Math.max(0, Math.min(100, d.pct ?? 0))}%`;
         });
         celda.title = discos.map(d => `${d.nombre} ${pct(d.pct)}${d.libre_gib != null ? ` · ${d.libre_gib} GiB libres` : ''}`).join('\n');
@@ -2463,7 +2474,7 @@
         }
         [...dk.children].forEach((f, k) => {
             const d = discos[k];
-            f.dataset.e = d.estado;
+            f.dataset.e = peorEstado(d.estado, nivelPct(d.pct));
             f.querySelector('i').style.width = `${Math.max(0, Math.min(100, d.pct ?? 0))}%`;
             f.querySelector('.p').textContent = d.pct == null ? '—' : `${Math.round(d.pct)}%`;
             f.querySelector('.l').textContent = d.libre_gib == null ? '' : `${d.libre_gib >= 10 ? Math.round(d.libre_gib) : d.libre_gib} GiB libre`;

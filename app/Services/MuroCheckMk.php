@@ -23,15 +23,16 @@ use Illuminate\Support\Facades\Cache;
  * comparten esa caché:
  *   - Hosts, 4 s: es lo que dispara la alarma, y CheckMK (smart ping) detecta
  *     una caída en segundos. Es una consulta liviana.
- *   - Métricas y servicios, 30 s: CheckMK solo los actualiza al chequear el
- *     servicio (normalmente una vez por minuto); pedirlos más seguido no trae
- *     nada nuevo y es la consulta más pesada.
+ *   - Métricas y servicios, 15 s: CheckMK solo los actualiza al chequear el
+ *     servicio (una vez por minuto, o cada 30 s en los hosts con intervalo
+ *     más corto); así el dato llega a lo más 15 s después que a CheckMK. Es
+ *     la consulta más pesada: bajarla más ya casi no gana nada.
  * El fallo se cachea igual que el éxito, para no golpear a CheckMK si está caído.
  */
 class MuroCheckMk
 {
     private const CACHE_HOSTS    = 4;  // segundos
-    private const CACHE_METRICAS = 30;
+    private const CACHE_METRICAS = 15;
 
     /** Servicios cuyas métricas se muestran en tablas, medidores y números. */
     /** «Interface 2» es el respaldo de los hosts sin «Interface 1» (algunos Linux y Windows). */
@@ -39,7 +40,7 @@ class MuroCheckMk
 
     public function __construct(private CheckMkClient $cmk = new CheckMkClient()) {}
 
-    /** Estado completo para la pantalla: hosts al día y métricas de hace a lo más 30 s. */
+    /** Estado completo para la pantalla: hosts al día y métricas de hace a lo más 15 s. */
     public function estado(): array
     {
         $hosts    = $this->recordar('muro_hosts', self::CACHE_HOSTS, fn() => $this->hosts());
