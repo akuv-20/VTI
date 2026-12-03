@@ -631,6 +631,158 @@ class MuroCheckMk
         return $res;
     }
 
+    /* ── Línea de tiempo de incidentes (7 días) ───────────────────────────── */
+
+    private const LINEA_DIAS  = 7;
+    private const LINEA_HOSTS = 8;      // filas en pantalla
+    private const LINEA_CACHE = 300;    // el historial de 7 días es la consulta más pesada a CheckMK
+
+    /**
+     * Caídas de los hosts del muro en los últimos 7 días, para ver patrones
+     * (un sitio que se cae todas las noches): tramos por host, hosts caídos a
+     * la vez por hora y, si lo hay, el horario en que el host suele caer.
+     *
+     * Solo cuentan los hosts que el muro muestra (tablas, listas, anillos,
+     * hexágonos de hosts y enlaces) y que tuvieron algún cambio en la ventana:
+     * uno caído desde antes de los 7 días sería una franja roja fija que no
+     * dice nada nuevo, y ya está en rojo en su panel.
+     */
+    public function lineaTiempo(): array
+    {
+        $guardado = Cache::get('muro_linea');
+        if ($guardado !== null) return $guardado;
+
+        try {
+            $resultado = ['ok' => true] + $this->leerLinea($this->cmk->eventosHost(self::LINEA_DIAS * 24));
+            $ttl = self::LINEA_CACHE;
+        } catch (\Throwable $e) {
+            report($e);
+            $resultado = ['ok' => false, 'error' => $e->getMessage()];
+            $ttl = 60;
+        }
+
+        Cache::put('muro_linea', $resultado, $ttl);
+
+        return $resultado;
+    }
+
+    /** Carpetas de todos los paneles que muestran hosts, y la de los enlaces. */
+    private function carpetasDelMuro(): Collection
+    {
+        return $this->carpetasConHosts()
+            ->concat($this->carpetasDeTipo('hexagono_hosts'))
+            ->push('/' . trim((string) config('muro.enlaces.carpeta', ''), '/'))
+            ->filter(fn($c) => $c !== '/')->unique()->values();
+    }
+
+    /**
+     * @param list<array{0:int,1:string,2:string}> $eventos  de CheckMkClient::eventosHost()
+     */
+    public function leerLinea(array $eventos, ?int $hasta = null): array
+    {
+        $hasta ??= now()->timestamp;
+        $desde = $hasta - self::LINEA_DIAS * 86400;
+
+        // Carpeta de cada host, para quedarse con los que el muro muestra.
+        $hosts = $this->recordar('muro_hosts', self::CACHE_HOSTS, fn() => $this->hosts());
+        $carpetas = $this->carpetasDelMuro();
+        $delMuro = function (string $host) use ($hosts, $carpetas) {
+            $c = $hosts['ok'] ? ($hosts['datos'][$host]['carpeta'] ?? null) : null;
+            return $c !== null && $carpetas->contains(fn($x) => $c === $x || str_starts_with($c, "{$x}/"));
+        };
+
+        $porHost = [];
+        foreach ($eventos as [$ts, $host, $estado]) {
+            if ($ts >= $desde && $ts <= $hasta && $delMuro($host)) $porHost[$host][] = [$ts, $estado];
+        }
+
+        $res = [];
+        foreach ($porHost as $host => $evs) {
+            $tramos = [];
+            $inicio = null;
+            // Si lo primero que se ve es una subida, estaba caído desde antes de la ventana.
+            if ($evs[0][1] === 'arriba') $inicio = $desde;
+            foreach ($evs as [$ts, $estado]) {
+                if ($estado === 'caido' && $inicio === null) $inicio = $ts;
+                if ($estado === 'arriba' && $inicio !== null) { $tramos[] = [$inicio, $ts]; $inicio = null; }
+            }
+            $ahora = $inicio !== null;
+            if ($ahora) $tramos[] = [$inicio, $hasta];
+            if (!$tramos) continue;
+
+            $caidas = array_values(array_map(fn($e) => $e[0], array_filter($evs, fn($e) => $e[1] === 'caido')));
+            $res[] = [
+                'host'   => $host,
+                'carpeta'=> $hosts['datos'][$host]['carpeta'] ?? null,
+                'tramos' => $tramos,
+                'caidas' => count($caidas),
+                'total'  => array_sum(array_map(fn($t) => $t[1] - $t[0], $tramos)),
+                'ahora'  => $ahora,
+                'patron' => self::patronHorario($caidas),
+            ];
+        }
+
+        // Hosts caídos a la vez, por hora.
+        $bloques = array_fill(0, self::LINEA_DIAS * 24, 0);
+        foreach ($res as $h) {
+            $marcados = [];
+            foreach ($h['tramos'] as [$a, $b]) {
+                for ($i = max(0, intdiv($a - $desde, 3600)); $i <= min(count($bloques) - 1, intdiv($b - 1 - $desde, 3600)); $i++) {
+                    $marcados[$i] = true;
+                }
+            }
+            foreach (array_keys($marcados) as $i) $bloques[$i]++;
+        }
+
+        // Primero los que siguen caídos, después los que repiten horario y los que más caen.
+        usort($res, fn($a, $b) => [$b['ahora'], $b['patron']['dias'] ?? 0, $b['caidas'], $b['total']]
+                              <=> [$a['ahora'], $a['patron']['dias'] ?? 0, $a['caidas'], $a['total']]);
+
+        return [
+            'desde'    => $desde,
+            'hasta'    => $hasta,
+            'bloques'  => $bloques,
+            'n_hosts'  => count($res),
+            'n_caidas' => array_sum(array_column($res, 'caidas')),
+            'n_patron' => count(array_filter($res, fn($h) => $h['patron'] !== null)),
+            'hosts'    => array_slice($res, 0, self::LINEA_HOSTS),
+        ];
+    }
+
+    /**
+     * Horario en que un host suele caer: la ventana de 3 horas (hora de Chile,
+     * dando la vuelta a medianoche) en la que cayó más días distintos. Cuenta
+     * como patrón desde 3 días.
+     *
+     * @param list<int> $caidas  timestamps de cada caída
+     * @return array{desde:int,hasta:int,dias:int}|null  horas 0-23; `hasta` exclusiva
+     */
+    private static function patronHorario(array $caidas): ?array
+    {
+        $diasPorHora = array_fill(0, 24, []);
+        foreach ($caidas as $ts) {
+            $t = \Carbon\Carbon::createFromTimestamp($ts, 'America/Santiago');
+            $diasPorHora[$t->hour][$t->toDateString()] = true;
+        }
+
+        $mejor = null;
+        for ($h = 0; $h < 24; $h++) {
+            $dias = [];
+            for ($k = 0; $k < 3; $k++) {
+                // Pasada la medianoche sigue siendo la misma noche: cuenta como el día anterior.
+                $vuelta = $h + $k >= 24;
+                foreach (array_keys($diasPorHora[($h + $k) % 24]) as $fecha) {
+                    $dias[$vuelta ? date('Y-m-d', strtotime("{$fecha} -1 day")) : $fecha] = true;
+                }
+            }
+            if (count($dias) >= 3 && (!$mejor || count($dias) > $mejor['dias'])) {
+                $mejor = ['desde' => $h, 'hasta' => ($h + 3) % 24, 'dias' => count($dias)];
+            }
+        }
+
+        return $mejor;
+    }
+
     /* ── Gráficos históricos ──────────────────────────────────────────────── */
 
     /**

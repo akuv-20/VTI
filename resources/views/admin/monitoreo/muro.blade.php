@@ -87,7 +87,8 @@
         .fila > * { flex:1; min-width:0; }
         .crece { flex:1 1 0; min-height:5rem; }
         .fila.crece > .panel { height:100%; }
-        #area-abajo .fila { height:100%; }
+        /* Los enlaces toman el alto libre; la línea de tiempo, debajo, solo el de sus filas. */
+        #area-abajo > .fila { flex:1 0 auto; }
         /* Mínimo por contenido: si los enlaces no caben, la fila crece, la
            grilla se pasa del fondo y encajar() achica la letra. */
         #area-abajo { min-height:auto; }
@@ -613,6 +614,31 @@
                  background:repeating-linear-gradient(135deg, rgba(var(--hud-rgb),.025) 0 .7rem, transparent .7rem 1.4rem); }
         .libre small { display:block; font-family:var(--f-body); letter-spacing:0; text-transform:none; color:var(--muted); font-size:.66rem; margin-top:.2rem; font-weight:400; }
 
+        /* Línea de tiempo de incidentes (tipo «linea»). */
+        .lt { padding:.25rem .5rem .35rem; display:grid; gap:.18rem; font-family:var(--f-mono); }
+        .lt-fila { display:grid; grid-template-columns:11rem minmax(0, 1fr) 17rem; gap:.6rem; align-items:center; height:1.15rem; }
+        .lt-fila .n { font-size:.7rem; font-weight:700; color:#e8f1f2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .lt-fila.ahora .n { color:#ff7a7a; }
+        .lt-fila.ahora .n::before { content:"● "; color:var(--crit); animation:latido-ico 1.15s ease-in-out infinite; }
+        .lt-fila .r { display:flex; justify-content:flex-end; align-items:center; gap:.45rem; white-space:nowrap; overflow:hidden; }
+        .lt-fila .r small { font-size:.62rem; color:var(--muted); }
+        .lt-pista { position:relative; height:100%; background:rgba(255,255,255,.025); border-radius:2px; overflow:hidden; }
+        .lt-pista > i, .lt-pista > b { position:absolute; top:0; bottom:0; }
+        .lt-noche { background:rgba(70,110,200,.13); }
+        .lt-dia { width:1px; background:rgba(255,255,255,.16); }
+        .lt-pista > b { top:12%; bottom:12%; min-width:3px; background:var(--crit); border-radius:1px; box-shadow:0 0 .35rem rgba(255,50,50,.6); }
+        .lt-fila.ahora .lt-pista > b:last-child { animation:latido-ico 1.15s ease-in-out infinite; }
+        .lt-sim .n { font-weight:400; color:var(--muted); font-size:.62rem; letter-spacing:.06em; text-transform:uppercase; }
+        .lt-sim .lt-pista > i:not(.lt-noche):not(.lt-dia) { background:rgba(255,132,0,var(--a)); }
+        .lt-sim { margin-bottom:.15rem; }
+        .lt-eje { height:.9rem; }
+        .lt-eje .lt-pista { background:none; overflow:visible; }
+        .lt-eje .lt-pista span { position:absolute; top:0; transform:translateX(-50%); font-size:.6rem; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; white-space:nowrap; }
+        .lt-pat { font-style:normal; font-size:.6rem; font-weight:700; color:#000; background:var(--warn); padding:0 .35rem; border-radius:.5rem; line-height:1.4; }
+        .lt-vacio { padding:.6rem; text-align:center; color:var(--muted); font-size:.7rem; }
+        .lt-vacio.ok { color:var(--ok); }
+        .lt-pie { text-align:right; font-size:.6rem; color:var(--muted); padding-right:.2rem; }
+
         /* Separador de grupo dentro de una tabla (tabla con 'grupos'). */
         .t-grupo { display:flex; align-items:center; gap:.45rem; height:1.25rem; padding:0 .35rem; margin-top:.15rem;
                    font-family:var(--f-display); font-weight:700; font-size:.6rem; letter-spacing:.16em; text-transform:uppercase; color:var(--hud); }
@@ -1027,6 +1053,7 @@
     const URL_MESA     = @json($urlMesa);
     const URL_ENLACE   = @json($urlEnlace);
     const URL_HOST     = @json($urlHost);
+    const URL_LINEA    = @json($urlLinea);
     const INTERVALO  = @json($intervalo) * 1000;
     const RESALTADO  = @json($resaltado) * 1000;
     // Una caída que ya estaba al abrir la pantalla no suena, salvo que sea así de reciente:
@@ -1086,7 +1113,7 @@
         const fabrica = { tabla: crearTabla, lista: crearLista, hexagono_hosts: crearHexHosts,
                           hexagono_servicios: crearHexServicios, medidor: crearMedidor, numero: crearNumero, grafico: crearGrafico,
                           ranking: crearRanking, servicios: crearServicios, enlaces: crearEnlaces, servidor: crearServidor,
-                          mesa: crearMesa, anillos: crearAnillos }[p.tipo];
+                          mesa: crearMesa, anillos: crearAnillos, linea: crearLinea }[p.tipo];
         if (!fabrica) return panel;
         const actualizar = fabrica(panel, p);
         if (actualizar) paneles.push({ p, actualizar, panel });
@@ -1216,6 +1243,97 @@
                            m.uptime ? `Uptime ${uptime(m.uptime)}` : ''].filter(Boolean).join('\n');
             });
         };
+    }
+
+    /* Línea de tiempo de incidentes: 7 días hacia atrás, una franja por host
+       con sus caídas en rojo, las noches sombreadas para que salten los
+       patrones, y arriba cuántos hosts estaban caídos a la vez cada hora.
+       El historial es pesado: se pide cada 5 min (el servidor también lo cachea). */
+    function crearLinea(panel, p) {
+        const caja = el('div', 'lt', '<div class="lt-vacio">cargando historial…</div>');
+        panel.appendChild(caja);
+        const DIA = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+        const dur = s => s >= 86400 ? `${Math.floor(s / 86400)} d ${Math.round(s % 86400 / 3600)} h`
+                       : s >= 3600 ? `${Math.floor(s / 3600)} h ${Math.round(s % 3600 / 60)} min` : `${Math.max(1, Math.round(s / 60))} min`;
+        const hm = ts => new Date(ts * 1000).toLocaleString('es-CL', { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+        const hh = h => String(h).padStart(2, '0');
+        let ultimo = null;
+
+        // Fondo común de cada franja: noches (20 a 07 h) sombreadas y una raya a medianoche.
+        function fondo(d) {
+            const L = d.hasta - d.desde, pc = ts => ((ts - d.desde) / L * 100).toFixed(3);
+            let html = '';
+            const t = new Date(d.desde * 1000); t.setHours(0, 0, 0, 0);
+            for (let dia = new Date(t); dia.getTime() / 1000 < d.hasta; dia.setDate(dia.getDate() + 1)) {
+                const cero = dia.getTime() / 1000;
+                const noche = [[cero - 4 * 3600, cero + 7 * 3600]];   // 20:00 del día anterior a 07:00
+                noche.forEach(([a, b]) => {
+                    const ia = Math.max(a, d.desde), ib = Math.min(b, d.hasta);
+                    if (ib > ia) html += `<i class="lt-noche" style="left:${pc(ia)}%;width:${(ib - ia) / L * 100}%"></i>`;
+                });
+                if (cero > d.desde) html += `<i class="lt-dia" style="left:${pc(cero)}%"></i>`;
+            }
+            const noche = new Date(d.hasta * 1000); noche.setHours(20, 0, 0, 0);   // la noche de hoy, si ya empezó
+            if (noche.getTime() / 1000 < d.hasta) html += `<i class="lt-noche" style="left:${pc(noche.getTime() / 1000)}%;right:0"></i>`;
+            return html;
+        }
+
+        function pintar(d) {
+            const L = d.hasta - d.desde, pc = ts => ((ts - d.desde) / L * 100).toFixed(3);
+            const bg = fondo(d);
+            // Eje: el nombre de cada día centrado en su tramo.
+            let eje = '';
+            const t = new Date(d.desde * 1000); t.setHours(0, 0, 0, 0);
+            for (let dia = new Date(t); dia.getTime() / 1000 < d.hasta; dia.setDate(dia.getDate() + 1)) {
+                const a = Math.max(dia.getTime() / 1000, d.desde), b = Math.min(dia.getTime() / 1000 + 86400, d.hasta);
+                if (b - a < 4 * 3600) continue;   // trozo muy corto para el nombre
+                eje += `<span style="left:${pc((a + b) / 2)}%">${DIA[dia.getDay()]} ${dia.getDate()}</span>`;
+            }
+            const max = Math.max(1, ...d.bloques);
+            const sim = d.bloques.map((n, i) => n
+                ? `<i style="left:${(i / d.bloques.length * 100).toFixed(3)}%;width:${(100 / d.bloques.length).toFixed(3)}%;--a:${(.25 + .75 * n / max).toFixed(2)}" title="${hm(d.desde + i * 3600)} · ${n} host${n > 1 ? 's' : ''} caído${n > 1 ? 's' : ''}"></i>` : '').join('');
+
+            const filas = d.hosts.map(h => {
+                const tramos = h.tramos.map(([a, b]) => `<b style="left:${pc(a)}%;width:${(b - a) / L * 100}%" title="${esc(h.host)} · caído ${hm(a)} → ${h.ahora && b === d.hasta ? 'sigue caído' : hm(b)} (${dur(b - a)})"></b>`).join('');
+                const pt = h.patron;
+                const nocturno = pt && (pt.desde >= 19 || pt.desde < 6);
+                const chip = pt ? `<em class="lt-pat" title="Cayó ${pt.dias} de 7 días entre las ${hh(pt.desde)}:00 y las ${hh(pt.hasta)}:00">${nocturno ? '☾' : '◷'} ${hh(pt.desde)}–${hh(pt.hasta)} h · ${pt.dias}/7 d</em>` : '';
+                return `<div class="lt-fila${h.ahora ? ' ahora' : ''}"><span class="n" title="${esc(h.host)}">${esc(h.host)}</span>
+                    <div class="lt-pista">${bg}${tramos}</div>
+                    <span class="r">${chip}<small>${h.caidas ? `${h.caidas} caída${h.caidas === 1 ? '' : 's'}` : 'venía caído'} · ${dur(h.total)}</small></span></div>`;
+            }).join('');
+
+            const resto = d.n_hosts - d.hosts.length;
+            caja.innerHTML = `<div class="lt-fila lt-eje"><span class="n"></span><div class="lt-pista">${eje}</div><span class="r"></span></div>
+                <div class="lt-fila lt-sim"><span class="n">Caídos a la vez</span><div class="lt-pista">${bg}${sim}</div><span class="r"><small>máx. ${d.bloques.length ? Math.max(...d.bloques) : 0} · por hora</small></span></div>
+                ${filas || '<div class="lt-vacio ok">Sin caídas en los últimos 7 días</div>'}
+                ${resto > 0 ? `<div class="lt-pie">y ${resto} host${resto > 1 ? 's' : ''} más con caídas en la semana</div>` : ''}`;
+            resumenLinea(d);
+        }
+
+        function resumenLinea(d) {
+            const h2 = panel.querySelector('h2');
+            let r = h2.querySelector('.h2-res');
+            if (!r) { r = el('span', 'h2-res'); h2.prepend(r); }
+            r.innerHTML = `<span style="--c:var(--crit)"><i></i>${d.n_caidas} caída${d.n_caidas === 1 ? '' : 's'} · ${d.n_hosts} host${d.n_hosts === 1 ? '' : 's'}</span>`
+                + (d.n_patron ? `<span style="--c:var(--warn)"><i></i>${d.n_patron} con horario repetido</span>` : '');
+        }
+
+        async function cargar() {
+            try {
+                const r = await fetch(URL_LINEA, { headers: { Accept: 'application/json' }, cache: 'no-store' });
+                const d = await r.json();
+                if (!d.ok) throw new Error(d.error || 'CheckMK no responde');
+                ultimo = d;
+                pintar(d);
+            } catch (e) {
+                if (!ultimo) caja.innerHTML = `<div class="lt-vacio">No se pudo leer el historial de CheckMK: ${esc(e.message)}</div>`;
+            }
+            encajar();
+        }
+        cargar();
+        setInterval(cargar, 300000);
+        return null;
     }
 
     /* Conteo de estados en el título: verde sin novedad, amarillo con

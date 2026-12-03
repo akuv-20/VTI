@@ -39,6 +39,10 @@
 |   anillos             hosts de una carpeta en tarjetas compactas: CPU (anillo
 |                       exterior), RAM (interior), uptime y avisos. Para hosts
 |                       críticos que rara vez fallan (ESXi)
+|   linea               línea de tiempo de incidentes: caídas de los últimos 7
+|                       días de los hosts que muestra el muro, con caídos a la
+|                       vez por hora y el horario en que un host suele caer
+|                       (historial de eventos de CheckMK, cacheado 5 min)
 |   fila                agrupa paneles lado a lado ('crece' => true para que
 |                       ocupe el alto libre de su columna)
 |
@@ -158,6 +162,8 @@ return [
                 // Reemplaza los seis gráficos de pérdida que había (tres aquí y tres en el centro).
                 ['tipo' => 'enlaces', 'titulo' => 'Monitoreo de enlaces principales'],
             ]),
+            // Bajo los enlaces, con el alto justo para sus filas.
+            ['tipo' => 'linea', 'titulo' => 'Línea de tiempo de incidentes · 7 días'],
         ],
     ],
 ];
