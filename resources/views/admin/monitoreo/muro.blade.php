@@ -1341,20 +1341,24 @@
                 + (d.n_patron ? `<span style="--c:var(--warn)"><i></i>${d.n_patron} con horario repetido</span>` : '');
         }
 
+        // Cada 5 min; si falla (servidor en frío tras un despliegue, CheckMK
+        // lento), al minuto, que es lo que el servidor guarda el error.
         async function cargar() {
+            let bien = false;
             try {
                 const r = await fetch(URL_LINEA, { headers: { Accept: 'application/json' }, cache: 'no-store' });
                 const d = await r.json();
                 if (!d.ok) throw new Error(d.error || 'CheckMK no responde');
                 ultimo = d;
                 pintar(d);
+                bien = true;
             } catch (e) {
-                if (!ultimo) caja.innerHTML = `<div class="lt-vacio">No se pudo leer el historial de CheckMK: ${esc(e.message)}</div>`;
+                if (!ultimo) caja.innerHTML = `<div class="lt-vacio">No se pudo leer el historial de CheckMK: ${esc(e.message)} · reintentando</div>`;
             }
             encajar();
+            setTimeout(cargar, bien ? 300000 : 60000);
         }
         cargar();
-        setInterval(cargar, 300000);
         return null;
     }
 
@@ -2877,6 +2881,14 @@
     }
     let tEncaje;
     window.addEventListener('resize', () => { clearTimeout(tEncaje); tEncaje = setTimeout(encajar, 150); });
+    // Lo que llega después de la carga también cambia lo que cabe: las fuentes
+    // web (medir antes con la de respaldo da otro tamaño) y los datos de
+    // paneles que tardan (servidor en frío justo tras un despliegue). Por eso
+    // se vuelve a encajar al tener las fuentes, en los primeros segundos y
+    // cada 30 s; si nada cambió, la letra queda igual.
+    document.fonts?.ready.then(encajar);
+    [3000, 10000, 25000].forEach(ms => setTimeout(encajar, ms));
+    setInterval(() => { if (!document.hidden) encajar(); }, 30000);
     let filasAntes = -1;
 
     async function sondear() {
