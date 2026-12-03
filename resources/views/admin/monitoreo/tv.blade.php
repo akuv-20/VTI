@@ -448,5 +448,6 @@
     }
 })();
 </script>
+@include('partials._recarga_version')
 </body>
 </html>

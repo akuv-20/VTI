@@ -966,5 +966,6 @@
     setTimeout(() => location.reload(), 6 * 3600 * 1000);
 })();
 </script>
+@include('partials._recarga_version')
 </body>
 </html>

@@ -1567,6 +1567,9 @@
         md.tRefresco = setInterval(cargarDetalle, 15000);
         tocarDetalle();
     }
+    // Tras un despliegue la pantalla se recarga sola (partials/_recarga_version),
+    // pero no con un detalle abierto: espera a que se cierre (solo se cierra a los 2 min).
+    window.recargaPermitida = () => md.fondo.hidden;
     function cerrarDetalle() {
         md.fondo.hidden = true;
         md.p = null;
@@ -3178,5 +3181,6 @@
     cargarMesa(); setInterval(cargarMesa, 30000);
 })();
 </script>
+@include('partials._recarga_version')
 </body>
 </html>

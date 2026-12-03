@@ -465,6 +465,10 @@ Route::middleware(['auth', 'can:acceso_sitios'])->prefix('admin')->name('admin.'
 // storage/public: el modo TV es público y necesita poder mostrarlo.
 Route::get('monitoreo/mapas/{mapa}/fondo', [AdminMonitoreoMapaController::class, 'fondo'])->name('monitoreo.mapas.fondo');
 
+// Commit desplegado: las pantallas sin interacción lo consultan y se recargan
+// solas cuando cambia (partials/recarga_version). Público, como el modo TV.
+Route::get('version', \App\Http\Controllers\VersionController::class)->name('version');
+
 // Modo TV público (sin login; autenticado por token largo regenerable)
 Route::get('monitoreo/tv/{token}/muro',          [AdminMonitoreoMuroController::class, 'tv'])->name('monitoreo.tv.muro');
 Route::get('monitoreo/tv/{token}/muro/estado',   [AdminMonitoreoMuroController::class, 'tvEstado'])->name('monitoreo.tv.muro.estado');
