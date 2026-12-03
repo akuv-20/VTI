@@ -634,7 +634,7 @@ class MuroCheckMk
     /* ── Línea de tiempo de incidentes (7 días) ───────────────────────────── */
 
     private const LINEA_DIAS  = 7;
-    private const LINEA_HOSTS = 8;      // filas en pantalla
+    private const LINEA_HOSTS = 30;     // tope; la pantalla muestra las que quepan
     private const LINEA_CACHE = 300;    // el historial de 7 días es la consulta más pesada a CheckMK
 
     /**

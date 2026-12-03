@@ -120,10 +120,8 @@ return [
         ],
 
         'segmentos' => [
-            ['tipo' => 'lista', 'titulo' => 'Segmentos Verfrut', 'carpeta' => '/redes/campos_y_mas'],
-            // Pegado al final de la lista, alto fijo y compacto. Donde termina
-            // esta columna empiezan los enlaces.
-            ['tipo' => 'servicios', 'titulo' => 'Servicios críticos', 'alto' => '9.5rem'],
+            // Sola en su columna: toma todo el alto de la fila de arriba.
+            ['tipo' => 'lista', 'titulo' => 'Segmentos Verfrut', 'carpeta' => '/redes/campos_y_mas', 'crece' => true],
         ],
 
         'centro' => [
@@ -135,10 +133,8 @@ return [
                 ['tipo' => 'hexagono_servicios', 'titulo' => 'SSL Sitios Verfrut',    'carpeta' => '/ssl'],
                 ['tipo' => 'hexagono_hosts',     'titulo' => 'Antenas Punto a Punto', 'carpeta' => '/enlaces_ptp'],
             ]),
-            // ESXi: críticos pero estables, en tarjetas compactas.
-            ['tipo' => 'anillos', 'titulo' => 'ESXi Servers', 'carpeta' => '/esxi'],
-            // Aquí estaba el ranking de técnicos (ahora tiene su propio panel).
-            ['tipo' => 'libre', 'titulo' => 'Espacio libre'],
+            // Bajo los hexágonos, con el ancho de la columna: toma el alto que quede.
+            ['tipo' => 'servicios', 'titulo' => 'Servicios críticos', 'crece' => true],
         ],
 
         'derecha' => [
@@ -148,8 +144,8 @@ return [
                 ['tipo' => 'servidor', 'titulo' => 'VFSTBD01', 'host' => 'VFSTBD01'],
                 ['tipo' => 'servidor', 'titulo' => 'VFSTBD02', 'host' => 'VFSTBD02'],
             ]),
-            // Aquí estaba la mesa de ayuda del GLPI (ahora tiene su propio panel).
-            ['tipo' => 'libre', 'titulo' => 'Espacio libre'],
+            // ESXi bajo las BD, a lo ancho: las tarjetas caben en una fila.
+            ['tipo' => 'anillos', 'titulo' => 'ESXi Servers', 'carpeta' => '/esxi', 'crece' => true],
         ],
 
         'abajo' => [
@@ -157,8 +153,8 @@ return [
                 // Reemplaza los seis gráficos de pérdida que había (tres aquí y tres en el centro).
                 ['tipo' => 'enlaces', 'titulo' => 'Monitoreo de enlaces principales'],
             ]),
-            // Bajo los enlaces, con el alto justo para sus filas.
-            ['tipo' => 'linea', 'titulo' => 'Línea de tiempo de incidentes · 7 días'],
+            // Bajo los enlaces: toma el alto que quede y muestra las filas que quepan.
+            ['tipo' => 'linea', 'titulo' => 'Línea de tiempo de incidentes · 7 días', 'crece' => true],
         ],
     ],
 ];

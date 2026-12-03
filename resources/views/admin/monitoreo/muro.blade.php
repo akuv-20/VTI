@@ -87,8 +87,8 @@
         .fila > * { flex:1; min-width:0; }
         .crece { flex:1 1 0; min-height:5rem; }
         .fila.crece > .panel { height:100%; }
-        /* Los enlaces toman el alto libre; la línea de tiempo, debajo, solo el de sus filas. */
-        #area-abajo > .fila { flex:1 0 auto; }
+        /* Los enlaces miden lo que piden sus filas; la línea de tiempo, debajo, toma el resto. */
+        #area-abajo > .fila { flex:0 0 auto; }
         /* Mínimo por contenido: si los enlaces no caben, la fila crece, la
            grilla se pasa del fondo y encajar() achica la letra. */
         #area-abajo { min-height:auto; }
@@ -615,7 +615,14 @@
         .libre small { display:block; font-family:var(--f-body); letter-spacing:0; text-transform:none; color:var(--muted); font-size:.66rem; margin-top:.2rem; font-weight:400; }
 
         /* Línea de tiempo de incidentes (tipo «linea»). */
-        .lt { padding:.25rem .5rem .35rem; display:grid; gap:.18rem; font-family:var(--f-mono); }
+        /* Toma el alto que quede bajo los enlaces (crece); las filas que no
+           caben se ocultan (ajustarFilas). Mínimo: el eje, la franja de
+           simultáneos y unas pocas filas. */
+        .panel:has(> .lt) { min-height:9rem !important; }
+        .lt { flex:1; min-height:0; padding:.25rem .5rem .35rem; display:flex; flex-direction:column; gap:.18rem; font-family:var(--f-mono); }
+        .lt-filas { flex:1; min-height:0; overflow:hidden; display:flex; flex-direction:column; gap:.18rem; }
+        .lt-filas > .lt-fila { flex:none; }
+        .lt-fila[hidden] { display:none; }
         .lt-fila { display:grid; grid-template-columns:11rem minmax(0, 1fr) 17rem; gap:.6rem; align-items:center; height:1.15rem; }
         .lt-fila .n { font-size:.7rem; font-weight:700; color:#e8f1f2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
         .lt-fila.ahora .n { color:#ff7a7a; }
@@ -1303,13 +1310,28 @@
                     <span class="r">${chip}<small>${h.caidas ? `${h.caidas} caída${h.caidas === 1 ? '' : 's'}` : 'venía caído'} · ${dur(h.total)}</small></span></div>`;
             }).join('');
 
-            const resto = d.n_hosts - d.hosts.length;
             caja.innerHTML = `<div class="lt-fila lt-eje"><span class="n"></span><div class="lt-pista">${eje}</div><span class="r"></span></div>
                 <div class="lt-fila lt-sim"><span class="n">Caídos a la vez</span><div class="lt-pista">${bg}${sim}</div><span class="r"><small>máx. ${d.bloques.length ? Math.max(...d.bloques) : 0} · por hora</small></span></div>
-                ${filas || '<div class="lt-vacio ok">Sin caídas en los últimos 7 días</div>'}
-                ${resto > 0 ? `<div class="lt-pie">y ${resto} host${resto > 1 ? 's' : ''} más con caídas en la semana</div>` : ''}`;
+                <div class="lt-filas">${filas || '<div class="lt-vacio ok">Sin caídas en los últimos 7 días</div>'}</div>
+                <div class="lt-pie"></div>`;
             resumenLinea(d);
+            ajustarFilas();
         }
+
+        // Tantas filas como quepan enteras en el alto que le toca al panel;
+        // las demás se ocultan y se cuentan en el pie.
+        function ajustarFilas() {
+            const cont = caja.querySelector('.lt-filas'), pie = caja.querySelector('.lt-pie');
+            if (!cont || !ultimo) return;
+            const filas = [...cont.querySelectorAll('.lt-fila')];
+            filas.forEach(f => { f.hidden = false; });
+            const tope = cont.getBoundingClientRect().bottom + 1;
+            let visibles = 0;
+            filas.forEach(f => { if (f.getBoundingClientRect().bottom > tope) f.hidden = true; else visibles++; });
+            const resto = ultimo.n_hosts - visibles;
+            pie.textContent = resto > 0 ? `y ${resto} host${resto > 1 ? 's' : ''} más con caídas en la semana` : '';
+        }
+        new ResizeObserver(() => ajustarFilas()).observe(caja);
 
         function resumenLinea(d) {
             const h2 = panel.querySelector('h2');
