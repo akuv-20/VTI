@@ -135,15 +135,10 @@ return [
                 ['tipo' => 'hexagono_servicios', 'titulo' => 'SSL Sitios Verfrut',    'carpeta' => '/ssl'],
                 ['tipo' => 'hexagono_hosts',     'titulo' => 'Antenas Punto a Punto', 'carpeta' => '/enlaces_ptp'],
             ]),
-            // ESXi: críticos pero estables, en tarjetas compactas. Los podios
-            // toman el alto que quede.
+            // ESXi: críticos pero estables, en tarjetas compactas.
             ['tipo' => 'anillos', 'titulo' => 'ESXi Servers', 'carpeta' => '/esxi'],
-            // Un podio por país, lado a lado (con un solo país no rota), con un
-            // mínimo de 13rem.
-            $fila([
-                ['tipo' => 'ranking', 'titulo' => 'Ranking técnicos', 'paises' => ['chile']],
-                ['tipo' => 'ranking', 'titulo' => 'Ranking técnicos', 'paises' => ['peru']],
-            ]) + ['crece' => true, 'alto' => '13rem'],
+            // Aquí estaba el ranking de técnicos (ahora tiene su propio panel).
+            ['tipo' => 'libre', 'titulo' => 'Espacio libre'],
         ],
 
         'derecha' => [
@@ -153,8 +148,8 @@ return [
                 ['tipo' => 'servidor', 'titulo' => 'VFSTBD01', 'host' => 'VFSTBD01'],
                 ['tipo' => 'servidor', 'titulo' => 'VFSTBD02', 'host' => 'VFSTBD02'],
             ]),
-            // Mesa de ayuda (GLPI de Unifrutti): ocupa lo que liberó compactar las BD.
-            ['tipo' => 'mesa', 'titulo' => 'Mesa de ayuda · GLPI', 'crece' => true],
+            // Aquí estaba la mesa de ayuda del GLPI (ahora tiene su propio panel).
+            ['tipo' => 'libre', 'titulo' => 'Espacio libre'],
         ],
 
         'abajo' => [
