@@ -379,7 +379,10 @@ class CheckMkClient
 
         $cab = array_flip($filas[0] ?? []);
         $out = [];
-        foreach (array_slice($filas, 1) as $f) {
+        // La vista entrega del más nuevo al más viejo. Se invierte antes de
+        // ordenar: una caída y su subida pueden caer en el mismo segundo, y
+        // el orden estable de usort deja así la caída primero, como ocurrió.
+        foreach (array_reverse(array_slice($filas, 1)) as $f) {
             if (($f[$cab['log_type']] ?? '') !== 'HOST ALERT') continue;
             $info = (string) ($f[$cab['log_state_info']] ?? '');
             if (!str_starts_with($info, 'HARD')) continue;

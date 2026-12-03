@@ -707,6 +707,13 @@ class MuroCheckMk
                 if ($estado === 'caido' && $inicio === null) $inicio = $ts;
                 if ($estado === 'arriba' && $inicio !== null) { $tramos[] = [$inicio, $ts]; $inicio = null; }
             }
+            // Resguardo: si CheckMK dice que ahora está arriba, el último tramo
+            // se cierra en el último evento aunque el historial termine en caída.
+            $estadoActual = $hosts['ok'] ? ($hosts['datos'][$host]['estado'] ?? null) : null;
+            if ($inicio !== null && $estadoActual === 'up') {
+                $tramos[] = [$inicio, max($inicio, end($evs)[0])];
+                $inicio = null;
+            }
             $ahora = $inicio !== null;
             if ($ahora) $tramos[] = [$inicio, $hasta];
             if (!$tramos) continue;
