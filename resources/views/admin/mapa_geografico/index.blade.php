@@ -6,10 +6,10 @@
 <style>
     /* El mapa ocupa el alto util de la ventana, no una altura fija: el topbar
        mide --topbar-h y el header de la pantalla ~46 px. */
-    .mg-caja { position:relative; border:1px solid #e2e8f0; border-radius:10px; overflow:hidden;
-               background:#f8fafc; height:calc(100vh - var(--topbar-h) - 104px); min-height:380px; z-index:0; }
+    .mg-caja { position:relative; border:1px solid var(--vti-borde, #e2e8f0); border-radius:10px; overflow:hidden;
+               background:var(--vti-superficie-2, #f8fafc); height:calc(100vh - var(--topbar-h) - 104px); min-height:380px; z-index:0; }
     .mg-caja .aviso { position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
-                      text-align:center; padding:1.5rem; font-size:.85rem; color:#94a3b8; }
+                      text-align:center; padding:1.5rem; font-size:.85rem; color:var(--vti-suave, #94a3b8); }
 
     /* En pantalla completa manda el elemento, no el layout. */
     .mg-caja:fullscreen { border-radius:0; border:0; height:100vh; }
@@ -22,19 +22,19 @@
                 font-size:.8rem; font-family:system-ui,sans-serif; }
 
     .leaflet-popup-content { margin:.6rem .8rem; font-size:.8rem; }
-    .mg-pop b { display:block; font-size:.88rem; color:#1e293b; margin-bottom:.25rem; }
+    .mg-pop b { display:block; font-size:.88rem; color:var(--vti-tinta, #1e293b); margin-bottom:.25rem; }
     .mg-pop .est { display:inline-block; font-size:.66rem; font-weight:700; padding:1px 7px;
                    border-radius:20px; color:#fff; margin-bottom:.35rem; }
-    .mg-pop .dato { font-size:.73rem; color:#64748b; }
+    .mg-pop .dato { font-size:.73rem; color:var(--vti-suave, #64748b); }
     .mg-pop a { display:inline-block; margin-top:.45rem; font-size:.75rem; text-decoration:none; color:#7c3aed; }
 
     /* Leyenda flotante sobre el mapa, para no gastarle alto. */
     .mg-leg { position:absolute; left:12px; bottom:20px; z-index:500; background:rgba(255,255,255,.94);
-              border:1px solid #e2e8f0; border-radius:8px; padding:.5rem .65rem;
+              border:1px solid var(--vti-borde, #e2e8f0); border-radius:8px; padding:.5rem .65rem;
               box-shadow:0 2px 10px rgba(15,23,42,.1); font-size:.72rem; }
-    .mg-leg .fila { display:flex; align-items:center; gap:.4rem; padding:1px 0; color:#475569; }
+    .mg-leg .fila { display:flex; align-items:center; gap:.4rem; padding:1px 0; color:var(--vti-texto, #475569); }
     .mg-leg i { width:10px; height:10px; border-radius:50%; display:inline-block; flex:0 0 auto; }
-    .mg-sin { font-size:.74rem; color:#94a3b8; margin-top:.5rem; }
+    .mg-sin { font-size:.74rem; color:var(--vti-suave, #94a3b8); margin-top:.5rem; }
 </style>
 
 @push('styles')

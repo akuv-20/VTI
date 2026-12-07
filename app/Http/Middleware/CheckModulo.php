@@ -13,7 +13,10 @@ class CheckModulo
     // can:acceso_inventario, no por prefijo de módulo (ningún módulo lo declara).
     // 'creacion_rapida.' son endpoints auxiliares (crear usuario/ubicación/marca/aparato
     // al vuelo desde los formularios): se protegen en el propio controlador.
-    private const BYPASS = ['admin.', 'inventario.elegir.', 'creacion_rapida.', 'login', 'logout', 'register', 'password.', 'verification.'];
+    // 'buscar' es la búsqueda de la paleta Ctrl+K: filtra por módulo en el controlador.
+    // 'vistas_guardadas.' son las vistas de cada usuario; el controlador exige acceso al listado.
+    // 'notificaciones.' es la campana: cada usuario ve solo las suyas.
+    private const BYPASS = ['admin.', 'inventario.elegir.', 'creacion_rapida.', 'buscar', 'vistas_guardadas.', 'notificaciones.', 'preferencias.', 'login', 'logout', 'register', 'password.', 'verification.'];
 
     public function handle(Request $request, Closure $next): Response
     {

@@ -5,7 +5,7 @@
     .informe-table { font-size: 0.85rem; }
     .row-empresa td { background-color: #198754 !important; color: #fff; font-weight: 700; font-size: 0.9rem; }
     .row-ccosto  td { background-color: #d1e7dd !important; color: #0a3622; font-weight: 600; }
-    .row-usuario td { background-color: #fff; }
+    .row-usuario td { background-color: var(--vti-superficie, #fff); }
     .row-subtotal td{ background-color: #f0f9f4 !important; font-weight: 600; color: #0a3622; border-top: 1px solid #a3cfbb; }
     .row-total   td { background-color: #0a3622 !important; color: #fff; font-weight: 700; font-size: 0.95rem; }
     .col-monto { text-align: right; width: 110px; }
@@ -125,10 +125,10 @@
 
         {{-- Encabezado pantalla --}}
         <div class="mb-3 no-print">
-            <span style="font-size:1.15rem;font-weight:700;color:#1e293b">
+            <span style="font-size:1.15rem;font-weight:700;color:var(--vti-tinta, #1e293b)">
                 {{ $servicioLabel }}
                 @if($folio)
-                    <span style="color:#2563eb"> — Factura <span style="font-size:1.25rem">{{ $folio }}</span></span>
+                    <span style="color:var(--vti-marca)"> — Factura <span style="font-size:1.25rem">{{ $folio }}</span></span>
                 @endif
             </span>
             <span class="text-muted ms-2" style="font-size:.95rem;font-weight:600">{{ $meses[$mes] }} {{ $anio }}</span>

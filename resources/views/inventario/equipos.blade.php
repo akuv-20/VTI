@@ -40,14 +40,14 @@
 <style>
     .iue-tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:.6rem; margin-bottom:1rem; }
     .iue-tile {
-        background:#fff; border:1px solid #e2e8f0; border-left-width:4px; border-radius:10px;
+        background:var(--vti-superficie, #fff); border:1px solid var(--vti-borde, #e2e8f0); border-left-width:4px; border-radius:10px;
         padding:.7rem .9rem; text-decoration:none; display:block; color:inherit;
         transition:box-shadow .12s, transform .08s;
     }
     .iue-tile:hover  { box-shadow:0 3px 12px rgba(0,0,0,.08); color:inherit; }
-    .iue-tile.active { box-shadow:0 0 0 2px rgba(59,130,246,.35); }
+    .iue-tile.active { box-shadow:0 0 0 2px rgba(0,105,90,.35); }
     .iue-tile-val    { font-size:1.5rem; font-weight:800; line-height:1; }
-    .iue-tile-lbl    { font-size:.72rem; color:#64748b; margin-top:.25rem; display:flex; align-items:center; gap:.3rem; }
+    .iue-tile-lbl    { font-size:.72rem; color:var(--vti-suave, #64748b); margin-top:.25rem; display:flex; align-items:center; gap:.3rem; }
 
     .iue-badge {
         display:inline-flex; align-items:center; gap:.25rem;
@@ -136,11 +136,11 @@
             @foreach($drills as $k => $v)
             @php [$prefijo, $icono] = $drillLabels[$k] ?? ['', 'bi-funnel']; @endphp
             <span class="badge rounded-pill d-inline-flex align-items-center gap-2"
-                  style="background:#dcfce7;color:#166534;font-size:.78rem;padding:.4rem .7rem">
+                  style="background:var(--vti-p-verde, #dcfce7);color:var(--vti-p-verde-tx, #166534);font-size:.78rem;padding:.4rem .7rem">
                 <i class="bi {{ $icono }}"></i>
                 {{ $prefijo }}@if(!in_array($k, $boolDrillKeys, true)){{ $drillTextos[$k] ?? $v }}@endif
                 <a href="{{ route("inventario.{$dom->clave}.equipos", array_merge(array_filter(['filtro' => $filtro === 'todos' ? null : $filtro, 'q' => $search ?: null]), collect($drills)->except($k)->all())) }}"
-                   class="text-decoration-none" style="color:#166534" title="Quitar filtro">
+                   class="text-decoration-none" style="color:var(--vti-p-verde-tx, #166534)" title="Quitar filtro">
                     <i class="bi bi-x-circle-fill"></i>
                 </a>
             </span>
@@ -150,7 +150,7 @@
 
     @if($errorAd ?? null)
         {{-- Sin la clase .alert: el layout borra las .alert a los pocos segundos. --}}
-        <div class="mb-2 px-3 py-2 rounded-3 small" style="background:#fef3c7;color:#92400e;border:1px solid #fde68a">
+        <div class="mb-2 px-3 py-2 rounded-3 small" style="background:var(--vti-p-ambar, #fef3c7);color:var(--vti-p-ambar-tx, #92400e);border:1px solid var(--vti-p-ambar-bd, #fde68a)">
             <i class="bi bi-exclamation-triangle me-1"></i>
             No se pudo consultar el AD de {{ $dom->label() }}: la columna «Logon AD» queda vacía.
             <span class="text-muted">({{ \Illuminate\Support\Str::limit($errorAd, 160) }})</span>
@@ -226,28 +226,28 @@
                     <td>
                         @if($avOn)
                             @php $letra = $avLetra($eq->av_nombre); @endphp
-                            <span class="iue-badge" style="background:#dcfce7;color:#16a34a;border-color:#86efac"
+                            <span class="iue-badge" style="background:var(--vti-p-verde, #dcfce7);color:#16a34a;border-color:var(--vti-p-verde-bd, #86efac)"
                                   title="{{ $eq->av_nombre }} {{ $eq->av_version }}">
                                 @if($letra)<span class="av-letra">{{ $letra }}</span>@else<i class="bi bi-shield-check"></i>@endif{{ $eq->av_version }}
                             </span>
                         @elseif($avSw)
                             @php $letra = $avLetra($eq->av_software); @endphp
-                            <span class="iue-badge" style="background:#dcfce7;color:#16a34a;border-color:#86efac"
+                            <span class="iue-badge" style="background:var(--vti-p-verde, #dcfce7);color:#16a34a;border-color:var(--vti-p-verde-bd, #86efac)"
                                   title="{{ $eq->av_software }} — detectado en el software instalado (el agente no lo reportó en la sección de antivirus)">
                                 @if($letra)<span class="av-letra">{{ $letra }}</span>@else<i class="bi bi-shield-check"></i>@endif instalado
                             </span>
                         @elseif($avOk)
-                            <span class="iue-badge" style="background:#fef3c7;color:#b45309;border-color:#fde68a"
+                            <span class="iue-badge" style="background:var(--vti-p-ambar, #fef3c7);color:var(--vti-p-ambar-tx, #b45309);border-color:var(--vti-p-ambar-bd, #fde68a)"
                                   title="Instalado pero desactivado">
                                 <i class="bi bi-shield-slash"></i>inactivo
                             </span>
                         @elseif($exc)
-                            <span class="iue-badge" style="background:#f1f5f9;color:#64748b;border-color:#cbd5e1"
+                            <span class="iue-badge" style="background:var(--vti-superficie-2, #f1f5f9);color:var(--vti-suave, #64748b);border-color:var(--vti-borde, #cbd5e1)"
                                   title="Exceptuado del indicador por una regla">
                                 <i class="bi bi-shield-slash"></i>exceptuado
                             </span>
                         @else
-                            <span class="iue-badge" style="background:#fee2e2;color:#dc2626;border-color:#fca5a5">
+                            <span class="iue-badge" style="background:var(--vti-p-rojo, #fee2e2);color:#dc2626;border-color:var(--vti-p-rojo-bd, #fca5a5)">
                                 <i class="bi bi-shield-exclamation"></i>sin {{ $dom->antivirus() }}
                             </span>
                         @endif
@@ -268,7 +268,7 @@
                         @elseif(!$ad)
                             <span class="text-muted fst-italic" title="No hay cuenta de equipo con este nombre en el AD">no está en AD</span>
                         @elseif($ad['deshabilitada'])
-                            <span class="iue-badge" style="background:#f1f5f9;color:#64748b;border-color:#cbd5e1"
+                            <span class="iue-badge" style="background:var(--vti-superficie-2, #f1f5f9);color:var(--vti-suave, #64748b);border-color:var(--vti-borde, #cbd5e1)"
                                   title="{{ $adLogon ? 'Último logon: ' . $adLogon->format('d/m/Y') : 'Nunca inició sesión' }}">
                                 <i class="bi bi-slash-circle"></i>deshabilitado
                             </span>
@@ -290,7 +290,7 @@
                     <td class="text-end">
                         <div class="vti-actions justify-content-end">
                             <a href="{{ route("inventario.{$dom->clave}.equipos.show", $eq->id) }}"
-                               class="vti-btn-view" title="Ver ficha">
+                               class="vti-btn-view" title="Ver ficha" data-vti-panel>
                                 <i class="bi bi-eye-fill"></i>
                             </a>
                         </div>

@@ -3,7 +3,7 @@
 @section('content')
 <style>
     .eidd-hero {
-        background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+        background: linear-gradient(135deg, #0f2a24 0%, #00463c 100%);
         border-radius: 12px;
         padding: 1.5rem 1.75rem;
         color: #fff;
@@ -22,16 +22,16 @@
         align-items: center; justify-content: center;
     }
     .eidd-gauge-val   { font-size: 1.85rem; font-weight: 800; line-height: 1; }
-    .eidd-gauge-label { font-size: .64rem; text-transform: uppercase; letter-spacing: .09em; color: #94a3b8; margin-top: 3px; }
+    .eidd-gauge-label { font-size: .64rem; text-transform: uppercase; letter-spacing: .09em; color: var(--vti-suave, #94a3b8); margin-top: 3px; }
 
     .eidd-hero-stats { display: flex; gap: 2rem; flex-wrap: wrap; }
     .eidd-stat-val   { font-size: 1.5rem; font-weight: 700; line-height: 1.1; }
-    .eidd-stat-label { font-size: .7rem; color: #94a3b8; text-transform: uppercase; letter-spacing: .06em; margin-top: 2px; }
+    .eidd-stat-label { font-size: .7rem; color: var(--vti-suave, #94a3b8); text-transform: uppercase; letter-spacing: .06em; margin-top: 2px; }
 
     /* Tarjeta de regla */
     .eidd-card {
-        background: #fff;
-        border: 1px solid #e2e8f0;
+        background: var(--vti-superficie, #fff);
+        border: 1px solid var(--vti-borde, #e2e8f0);
         border-radius: 10px;
         padding: 1rem 1.15rem;
         height: 100%;
@@ -42,26 +42,26 @@
         color: inherit;
     }
     .eidd-card:hover {
-        border-color: #cbd5e1;
+        border-color: var(--vti-borde, #cbd5e1);
         box-shadow: 0 3px 12px rgba(0,0,0,.07);
         color: inherit;
     }
-    .eidd-card.na { background: #f8fafc; opacity: .85; }
+    .eidd-card.na { background: var(--vti-superficie-2, #f8fafc); opacity: .85; }
 
     .eidd-card-head {
         display: flex; align-items: flex-start;
         justify-content: space-between; gap: .6rem;
         margin-bottom: .55rem;
     }
-    .eidd-card-title { font-size: .87rem; font-weight: 700; color: #1e293b; line-height: 1.3; }
-    .eidd-card-meta  { font-size: .66rem; color: #94a3b8; margin-top: 2px; }
+    .eidd-card-title { font-size: .87rem; font-weight: 700; color: var(--vti-tinta, #1e293b); line-height: 1.3; }
+    .eidd-card-meta  { font-size: .66rem; color: var(--vti-suave, #94a3b8); margin-top: 2px; }
     .eidd-card-meta code { font-size: .64rem; color: #cbd5e1; }
     .eidd-card-pct   { font-size: 1.25rem; font-weight: 800; line-height: 1; white-space: nowrap; }
 
     .eidd-bar {
         display: flex; height: 8px;
         border-radius: 5px; overflow: hidden;
-        background: #f1f5f9; margin-bottom: .55rem;
+        background: var(--vti-superficie-2, #f1f5f9); margin-bottom: .55rem;
     }
     .eidd-bar-seg { transition: width .5s ease; }
 
@@ -71,15 +71,15 @@
         font-size: .74rem;
     }
     .eidd-fallos { font-weight: 700; }
-    .eidd-ver { color: #94a3b8; font-size: .7rem; }
+    .eidd-ver { color: var(--vti-suave, #94a3b8); font-size: .7rem; }
 
     .eidd-sev {
         font-size: .6rem; font-weight: 700;
         text-transform: uppercase; letter-spacing: .05em;
         padding: 1px 6px; border-radius: 4px;
     }
-    .eidd-sev-error { background: #fee2e2; color: #dc2626; }
-    .eidd-sev-adv   { background: #fef3c7; color: #b45309; }
+    .eidd-sev-error { background: var(--vti-p-rojo, #fee2e2); color: #dc2626; }
+    .eidd-sev-adv   { background: var(--vti-p-ambar, #fef3c7); color: var(--vti-p-ambar-tx, #b45309); }
 </style>
 
 <div class="container-fluid vti-page">

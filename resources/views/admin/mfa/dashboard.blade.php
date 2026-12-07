@@ -12,7 +12,7 @@
     .mfa-panel { max-width: 1000px; }
 
     .mfa-hero {
-        background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;
+        background: var(--vti-superficie, #fff); border: 1px solid var(--vti-borde, #e2e8f0); border-radius: 12px;
         padding: 1.75rem 2rem; margin-bottom: 1rem;
     }
     .mfa-hero-fila { display: flex; align-items: baseline; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
@@ -20,48 +20,48 @@
         font-size: 4rem; font-weight: 800; line-height: .9;
         letter-spacing: -.03em; font-variant-numeric: tabular-nums;
     }
-    .mfa-hero-txt { font-size: 1rem; color: #334155; max-width: 30rem; }
+    .mfa-hero-txt { font-size: 1rem; color: var(--vti-texto, #334155); max-width: 30rem; }
 
-    .mfa-barra { height: 2.25rem; display: flex; border-radius: 5px; overflow: hidden; background: #f1f5f9; }
+    .mfa-barra { height: 2.25rem; display: flex; border-radius: 5px; overflow: hidden; background: var(--vti-superficie-2, #f1f5f9); }
     .mfa-barra span { display: flex; align-items: center; justify-content: center;
                       font-size: .74rem; font-weight: 700; color: #fff; }
 
     .mfa-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap: .7rem; margin-bottom: 1rem; }
     .mfa-tile {
-        background: #fff; border: 1px solid #e2e8f0; border-left-width: 4px;
+        background: var(--vti-superficie, #fff); border: 1px solid var(--vti-borde, #e2e8f0); border-left-width: 4px;
         border-radius: 10px; padding: .9rem 1.05rem; display: block;
         color: inherit; text-decoration: none; transition: box-shadow .12s;
     }
     .mfa-tile:hover { box-shadow: 0 3px 12px rgba(0,0,0,.08); color: inherit; }
     .mfa-tile-val { font-size: 1.9rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
-    .mfa-tile-lbl { font-size: .75rem; color: #64748b; margin-top: .3rem; display: flex; align-items: center; gap: .3rem; }
+    .mfa-tile-lbl { font-size: .75rem; color: var(--vti-suave, #64748b); margin-top: .3rem; display: flex; align-items: center; gap: .3rem; }
 
     .mfa-card {
-        background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;
+        background: var(--vti-superficie, #fff); border: 1px solid var(--vti-borde, #e2e8f0); border-radius: 12px;
         padding: 1.3rem 1.5rem; margin-bottom: 1rem;
     }
     .mfa-card h6 {
         font-size: .72rem; text-transform: uppercase; letter-spacing: .09em;
-        color: #64748b; font-weight: 700; margin-bottom: 1rem;
+        color: var(--vti-suave, #64748b); font-weight: 700; margin-bottom: 1rem;
     }
 
     .mfa-lista { list-style: none; padding: 0; margin: 0; }
     .mfa-lista li {
         display: flex; justify-content: space-between; gap: 1rem;
-        padding: .45rem 0; border-bottom: 1px solid #f1f5f9; font-size: .86rem;
+        padding: .45rem 0; border-bottom: 1px solid var(--vti-borde, #f1f5f9); font-size: .86rem;
     }
     .mfa-lista li:last-child { border-bottom: 0; }
-    .mfa-lista .n { font-weight: 700; font-variant-numeric: tabular-nums; color: #0f172a; }
+    .mfa-lista .n { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--vti-tinta, #0f172a); }
 
     .mfa-alerta {
-        background: #fef2f2; border: 1px solid #fecaca; border-radius: 10px;
+        background: var(--vti-p-rojo, #fef2f2); border: 1px solid var(--vti-p-rojo-bd, #fecaca); border-radius: 10px;
         padding: 1.1rem 1.4rem; margin-bottom: 1rem;
     }
-    .mfa-alerta h6 { color: #b91c1c; }
-    .mfa-alerta p { margin-bottom: 0; color: #7f1d1d; font-size: .92rem; }
-    .mfa-alerta a { color: #7f1d1d; font-weight: 600; }
+    .mfa-alerta h6 { color: var(--vti-p-rojo-tx, #b91c1c); }
+    .mfa-alerta p { margin-bottom: 0; color: var(--vti-p-rojo-tx, #7f1d1d); font-size: .92rem; }
+    .mfa-alerta a { color: var(--vti-p-rojo-tx, #7f1d1d); font-weight: 600; }
 
-    .mfa-pie { font-size: .76rem; color: #94a3b8; line-height: 1.7; }
+    .mfa-pie { font-size: .76rem; color: var(--vti-suave, #94a3b8); line-height: 1.7; }
 
     @media print { .mfa-noprint { display: none !important; } }
 </style>
@@ -119,7 +119,7 @@
 
     {{-- Los tres números que se pidieron --}}
     <div class="mfa-tiles">
-        <a href="{{ $ruta() }}" class="mfa-tile" style="border-left-color:#3b82f6">
+        <a href="{{ $ruta() }}" class="mfa-tile" style="border-left-color:var(--vti-marca)">
             <div class="mfa-tile-val">{{ number_format($resumen['total']) }}</div>
             <div class="mfa-tile-lbl"><i class="bi bi-people"></i>Total de usuarios</div>
         </a>
@@ -133,7 +133,7 @@
         </a>
         @if($resumen['sin_dato'] > 0)
         <a href="{{ $ruta(['estado' => 'sin_dato']) }}" class="mfa-tile" style="border-left-color:#94a3b8">
-            <div class="mfa-tile-val" style="color:#64748b">{{ number_format($resumen['sin_dato']) }}</div>
+            <div class="mfa-tile-val" style="color:var(--vti-suave, #64748b)">{{ number_format($resumen['sin_dato']) }}</div>
             <div class="mfa-tile-lbl"><i class="bi bi-question-circle"></i>Sin dato en el reporte</div>
         </a>
         @endif
@@ -168,7 +168,7 @@
                     </li>
                     @endforeach
                 </ul>
-                <p class="mt-3 mb-0" style="font-size:.78rem;color:#64748b">
+                <p class="mt-3 mb-0" style="font-size:.78rem;color:var(--vti-suave, #64748b)">
                     Una persona puede tener más de un método, así que la suma supera
                     las {{ number_format($resumen['con_mfa']) }} cuentas con MFA.
                 </p>
@@ -199,7 +199,7 @@
 
     <div class="mfa-card">
         <h6>Con licencia y sin licencia</h6>
-        <p style="font-size:.88rem;color:#475569">
+        <p style="font-size:.88rem;color:var(--vti-texto, #475569)">
             El universo son todas las cuentas internas habilitadas, tengan licencia o no. Las
             cuentas administrativas y de servicio normalmente no la tienen, y exigirla las dejaría
             fuera del tablero justo a las que más importa vigilar.
@@ -224,7 +224,7 @@
 
     <div class="mfa-card">
         <h6>Qué mide este número</h6>
-        <p class="mb-0" style="font-size:.88rem;color:#475569">
+        <p class="mb-0" style="font-size:.88rem;color:var(--vti-texto, #475569)">
             Mide si la persona tiene un segundo factor <strong>configurado</strong> —Authenticator,
             SMS, llave o Windows Hello—, no si se le <strong>exige</strong> usarlo. La exigencia vive
             en las directivas de acceso condicional, y leerlas necesita el permiso

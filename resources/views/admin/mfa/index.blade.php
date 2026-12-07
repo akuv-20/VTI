@@ -20,16 +20,16 @@
 @section('content')
 <style>
     /* mfal- : listado de MFA */
-    .mfal-filtros { background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:.9rem 1.1rem; margin-bottom:1rem; }
+    .mfal-filtros { background:var(--vti-superficie, #fff); border:1px solid var(--vti-borde, #e2e8f0); border-radius:10px; padding:.9rem 1.1rem; margin-bottom:1rem; }
     .mfal-tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:.6rem; margin-bottom:1rem; }
     .mfal-tile {
-        background:#fff; border:1px solid #e2e8f0; border-left-width:4px; border-radius:10px;
+        background:var(--vti-superficie, #fff); border:1px solid var(--vti-borde, #e2e8f0); border-left-width:4px; border-radius:10px;
         padding:.7rem .9rem; text-decoration:none; display:block; color:inherit; transition:box-shadow .12s;
     }
     .mfal-tile:hover { box-shadow:0 3px 12px rgba(0,0,0,.08); color:inherit; }
-    .mfal-tile.active { box-shadow:0 0 0 2px rgba(59,130,246,.35); }
+    .mfal-tile.active { box-shadow:0 0 0 2px rgba(0,105,90,.35); }
     .mfal-tile-val { font-size:1.5rem; font-weight:800; line-height:1; font-variant-numeric:tabular-nums; }
-    .mfal-tile-lbl { font-size:.72rem; color:#64748b; margin-top:.25rem; display:flex; align-items:center; gap:.3rem; }
+    .mfal-tile-lbl { font-size:.72rem; color:var(--vti-suave, #64748b); margin-top:.25rem; display:flex; align-items:center; gap:.3rem; }
 
     .mfal-badge {
         display:inline-flex; align-items:center; gap:.25rem;
@@ -37,11 +37,11 @@
         border:1px solid transparent; white-space:nowrap;
     }
     .mfal-metodo {
-        display:inline-block; font-size:.68rem; background:#f1f5f9; color:#475569;
-        border:1px solid #e2e8f0; border-radius:4px; padding:0 5px; margin:1px 2px 1px 0;
+        display:inline-block; font-size:.68rem; background:var(--vti-superficie-2, #f1f5f9); color:var(--vti-texto, #475569);
+        border:1px solid var(--vti-borde, #e2e8f0); border-radius:4px; padding:0 5px; margin:1px 2px 1px 0;
     }
     .mfal-tabla th a { color:inherit; text-decoration:none; }
-    .mfal-tabla th a:hover { color:#2563eb; }
+    .mfal-tabla th a:hover { color:var(--vti-marca); }
 </style>
 
 <div class="container-fluid vti-page">
@@ -64,7 +64,7 @@
     {{-- Indicadores que filtran --}}
     <div class="mfal-tiles">
         <a href="{{ route('admin.entra_id.mfa.index') }}"
-           class="mfal-tile {{ empty($f['estado']) ? 'active' : '' }}" style="border-left-color:#3b82f6">
+           class="mfal-tile {{ empty($f['estado']) ? 'active' : '' }}" style="border-left-color:var(--vti-marca)">
             <div class="mfal-tile-val">{{ number_format($resumen['total']) }}</div>
             <div class="mfal-tile-lbl"><i class="bi bi-people"></i>Total</div>
         </a>
@@ -88,7 +88,7 @@
         @if($resumen['sin_dato'] > 0)
         <a href="{{ route('admin.entra_id.mfa.index', ['estado' => 'sin_dato']) }}"
            class="mfal-tile {{ ($f['estado'] ?? null) === 'sin_dato' ? 'active' : '' }}" style="border-left-color:#94a3b8">
-            <div class="mfal-tile-val" style="color:#64748b">{{ number_format($resumen['sin_dato']) }}</div>
+            <div class="mfal-tile-val" style="color:var(--vti-suave, #64748b)">{{ number_format($resumen['sin_dato']) }}</div>
             <div class="mfal-tile-lbl"><i class="bi bi-question-circle"></i>Sin dato</div>
         </a>
         @endif
@@ -168,16 +168,16 @@
                     <td style="font-size:.8rem">{{ $u['departamento'] ?: '—' }}</td>
                     <td>
                         @if($u['mfa'] === null)
-                            <span class="mfal-badge" style="background:#f1f5f9;color:#64748b;border-color:#cbd5e1"
+                            <span class="mfal-badge" style="background:var(--vti-superficie-2, #f1f5f9);color:var(--vti-suave, #64748b);border-color:var(--vti-borde, #cbd5e1)"
                                   title="La cuenta no aparece en el reporte de registro">
                                 <i class="bi bi-question-circle"></i>sin dato
                             </span>
                         @elseif($u['mfa'])
-                            <span class="mfal-badge" style="background:#dcfce7;color:#16a34a;border-color:#86efac">
+                            <span class="mfal-badge" style="background:var(--vti-p-verde, #dcfce7);color:#16a34a;border-color:var(--vti-p-verde-bd, #86efac)">
                                 <i class="bi bi-shield-check"></i>activo
                             </span>
                         @else
-                            <span class="mfal-badge" style="background:#fee2e2;color:#dc2626;border-color:#fca5a5">
+                            <span class="mfal-badge" style="background:var(--vti-p-rojo, #fee2e2);color:#dc2626;border-color:var(--vti-p-rojo-bd, #fca5a5)">
                                 <i class="bi bi-shield-x"></i>inactivo
                             </span>
                         @endif

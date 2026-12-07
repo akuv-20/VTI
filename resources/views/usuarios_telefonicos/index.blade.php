@@ -15,6 +15,11 @@
                     @endif
                 </div>
             </form>
+            @if(collect(\App\Services\FichaPersona::AD)->contains(fn($a) => Gate::allows($a[0])))
+            <a href="{{ route('usuarios_telefonicos.vincular_lote') }}" class="btn btn-outline-primary btn-sm" title="Vincular a las personas con su correo, cruzando con AD">
+                <i class="bi bi-link-45deg"></i> Vincular con AD
+            </a>
+            @endif
             <a href="{{ route('usuarios_telefonicos.create') }}" class="btn btn-success btn-sm">
                 <i class="bi bi-plus-lg"></i> Nuevo Usuario
             </a>
@@ -34,7 +39,8 @@
                 @forelse($usuarios as $usuario)
                 <tr>
                     <td class="text-muted">{{ $usuario->id }}</td>
-                    <td>{{ $usuario->nombre }}</td>
+                    <td><a href="{{ route('usuarios_telefonicos.show', $usuario) }}" class="text-decoration-none fw-semibold" data-vti-panel>{{ $usuario->nombre }}</a>
+                        @if($usuario->correo)<div class="text-muted" style="font-size:.74rem">{{ $usuario->correo }}</div>@endif</td>
                     <td>
                         <div class="vti-actions">
                             <a href="{{ route('usuarios_telefonicos.edit', $usuario->id) }}" class="vti-btn-edit" title="Editar">

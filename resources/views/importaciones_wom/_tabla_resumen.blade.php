@@ -40,7 +40,7 @@
                         @if($primeraFilaEmpresa)
                             <td rowspan="{{ $rows[$empresa]['__empresa'] }}"
                                 class="fw-semibold align-middle"
-                                style="border-right:2px solid #dee2e6;vertical-align:middle">
+                                style="border-right:2px solid var(--vti-borde, #dee2e6);vertical-align:middle">
                                 {{ $empresa }}
                             </td>
                             @php $primeraFilaEmpresa = false; @endphp
@@ -49,7 +49,7 @@
                         @if($primeraFilaCC)
                             <td rowspan="{{ $rows[$empresa][$cc]['__cc'] }}"
                                 class="align-middle text-muted"
-                                style="border-right:1px solid #dee2e6;vertical-align:middle">
+                                style="border-right:1px solid var(--vti-borde, #dee2e6);vertical-align:middle">
                                 {{ $cc }}
                             </td>
                             @php $primeraFilaCC = false; @endphp
@@ -58,7 +58,7 @@
                         @if($primeraFilaUbi)
                             <td rowspan="{{ $rows[$empresa][$cc][$ubi] }}"
                                 class="align-middle"
-                                style="border-right:1px solid #dee2e6;vertical-align:middle">
+                                style="border-right:1px solid var(--vti-borde, #dee2e6);vertical-align:middle">
                                 {{ $ubi }}
                             </td>
                             @php $primeraFilaUbi = false; @endphp
@@ -73,7 +73,7 @@
         @endforeach
         </tbody>
         <tfoot>
-            <tr style="border-top:2px solid #333;background:#f8fafc">
+            <tr style="border-top:2px solid #333;background:var(--vti-superficie-2, #f8fafc)">
                 <td colspan="4" class="fw-bold text-end pe-3">Total</td>
                 <td class="text-end fw-bold fs-6">$ {{ number_format($totalGeneral, 0, ',', '.') }}</td>
             </tr>

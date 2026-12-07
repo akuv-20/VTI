@@ -58,7 +58,7 @@
                     <td>
                         <div class="vti-actions">
                             <a href="{{ route('entregas_facturas.show', $entrega) }}"
-                               class="vti-btn-view" title="Ver detalle">
+                               class="vti-btn-view" title="Ver detalle" data-vti-panel>
                                 <i class="bi bi-eye-fill"></i>
                             </a>
                             <a href="{{ route('entregas_facturas.edit', $entrega) }}"

@@ -4,12 +4,12 @@
 <style>
     .mapv-toolbar { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; margin-bottom:.75rem; }
     .mapv-status { font-size:.8rem; font-weight:700; border-radius:20px; padding:.25rem .8rem; }
-    .mapv-status.ok   { background:#dcfce7; color:#166534; }
-    .mapv-status.bad  { background:#fee2e2; color:#991b1b; }
-    .mapv-status.warn { background:#fef3c7; color:#92400e; }
+    .mapv-status.ok   { background:var(--vti-p-verde, #dcfce7); color:var(--vti-p-verde-tx, #166534); }
+    .mapv-status.bad  { background:var(--vti-p-rojo, #fee2e2); color:var(--vti-p-rojo-tx, #991b1b); }
+    .mapv-status.warn { background:var(--vti-p-ambar, #fef3c7); color:var(--vti-p-ambar-tx, #92400e); }
     .mapv-wrap { display:flex; gap:.75rem; align-items:stretch; }
-    .mapv-stage { position:relative; flex:1 1 auto; aspect-ratio:16/9; background:#f8fafc;
-                  border:1px solid #e2e8f0; border-radius:10px; overflow:hidden; touch-action:none;
+    .mapv-stage { position:relative; flex:1 1 auto; aspect-ratio:16/9; background:var(--vti-superficie-2, #f8fafc);
+                  border:1px solid var(--vti-borde, #e2e8f0); border-radius:10px; overflow:hidden; touch-action:none;
                   background-image:radial-gradient(#e2e8f0 1px, transparent 1px); background-size:26px 26px; }
     .mapv-stage:fullscreen { background-color:#0f172a; background-image:radial-gradient(#1e293b 1px, transparent 1px); border:none; border-radius:0; aspect-ratio:auto; }
     .mapv-stage:fullscreen .mapv-nodo .lbl { color:#cbd5e1; }
@@ -19,28 +19,28 @@
                    white-space:nowrap; text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 0 4px #fff; }
     .mapv-nodo { position:absolute; width:110px; margin-left:-55px; text-align:center; user-select:none; cursor:pointer; z-index:2; }
     .mapv-nodo .chip { position:relative; width:48px; height:48px; margin:0 auto; border-radius:12px; display:flex; align-items:center;
-                       justify-content:center; font-size:22px; border:2.5px solid #94a3b8; background:#fff; color:#64748b;
+                       justify-content:center; font-size:22px; border:2.5px solid #94a3b8; background:var(--vti-superficie, #fff); color:var(--vti-suave, #64748b);
                        transition:border-color .2s, background .2s, color .2s; }
     .mapv-nodo.portal .chip { outline:2px solid #7c3aed; outline-offset:3px; }
     .mapv-nodo .pbadge { display:none; position:absolute; right:-9px; bottom:-9px; width:20px; height:20px; border-radius:50%;
                          background:#7c3aed; color:#fff; align-items:center; justify-content:center; font-size:10px; }
     .mapv-nodo.portal .pbadge { display:flex; }
     .mapv-nodo .dest { font-size:.6rem; color:#7c3aed; font-weight:700; }
-    .mapv-nodo .lbl { font-size:.68rem; line-height:1.15; margin-top:3px; color:#475569; font-weight:600; word-break:break-word; }
-    .mapv-nodo .sub { font-size:.6rem; color:#94a3b8; font-family:ui-monospace,monospace; }
-    .mapv-nodo.st-up .chip       { border-color:#16a34a; background:#f0fdf4; color:#16a34a; }
-    .mapv-nodo.st-down .chip     { border-color:#dc2626; background:#fef2f2; color:#dc2626; animation:mapvBlink 1s infinite; }
-    .mapv-nodo.st-downtime .chip { border-color:#d97706; background:#fffbeb; color:#d97706; }
-    .mapv-nodo.sel .chip { box-shadow:0 0 0 3px #bfdbfe; }
+    .mapv-nodo .lbl { font-size:.68rem; line-height:1.15; margin-top:3px; color:var(--vti-texto, #475569); font-weight:600; word-break:break-word; }
+    .mapv-nodo .sub { font-size:.6rem; color:var(--vti-suave, #94a3b8); font-family:ui-monospace,monospace; }
+    .mapv-nodo.st-up .chip       { border-color:#16a34a; background:var(--vti-p-verde, #f0fdf4); color:#16a34a; }
+    .mapv-nodo.st-down .chip     { border-color:#dc2626; background:var(--vti-p-rojo, #fef2f2); color:#dc2626; animation:mapvBlink 1s infinite; }
+    .mapv-nodo.st-downtime .chip { border-color:#d97706; background:var(--vti-p-ambar, #fffbeb); color:#d97706; }
+    .mapv-nodo.sel .chip { box-shadow:0 0 0 3px var(--vti-marca-borde); }
     .mapv-nodo.link-first .chip { box-shadow:0 0 0 3px #c7d2fe; }
     .mapv-nodo.dragging { opacity:.75; cursor:grabbing; z-index:3; }
     @keyframes mapvBlink { 50% { opacity:.5; } }
-    .mapv-panel { width:300px; flex:0 0 300px; background:#fff; border:1px solid #e2e8f0; border-radius:10px;
+    .mapv-panel { width:300px; flex:0 0 300px; background:var(--vti-superficie, #fff); border:1px solid var(--vti-borde, #e2e8f0); border-radius:10px;
                   padding:.9rem 1rem; font-size:.8rem; overflow-y:auto; max-height:75vh; }
-    .mapv-panel h6 { font-size:.72rem; font-weight:700; color:#334155; text-transform:uppercase; letter-spacing:.05em; margin-bottom:.6rem; }
+    .mapv-panel h6 { font-size:.72rem; font-weight:700; color:var(--vti-texto, #334155); text-transform:uppercase; letter-spacing:.05em; margin-bottom:.6rem; }
     .mapv-icons { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
-    .mapv-icons button { border:1px solid #e2e8f0; background:#fff; border-radius:7px; padding:.3rem 0; font-size:15px; color:#64748b; }
-    .mapv-icons button.on { border-color:#0ea5e9; background:#f0f9ff; color:#0284c7; }
+    .mapv-icons button { border:1px solid var(--vti-borde, #e2e8f0); background:var(--vti-superficie, #fff); border-radius:7px; padding:.3rem 0; font-size:15px; color:var(--vti-suave, #64748b); }
+    .mapv-icons button.on { border-color:#0ea5e9; background:var(--vti-p-azul, #f0f9ff); color:#0284c7; }
     .mapv-tip { position:fixed; z-index:50; background:#0f172a; color:#e2e8f0; border-radius:8px; padding:.5rem .7rem;
                 font-size:.72rem; max-width:280px; display:none; }
     .mapv-tip .t { font-weight:700; font-size:.76rem; }
@@ -49,23 +49,23 @@
     .mapv-tip .ficha img { width:34px; height:34px; border-radius:5px; object-fit:cover; }
     .mapv-tip .ficha a { color:#7dd3fc; text-decoration:none; font-weight:600; }
     .mapv-tip .ficha a:hover { text-decoration:underline; }
-    .mapv-hint { position:absolute; left:12px; bottom:8px; font-size:.72rem; color:#94a3b8; pointer-events:none; z-index:4; }
-    .mapv-crumbs { display:flex; align-items:center; gap:.4rem; font-size:.8rem; color:#94a3b8; margin-bottom:.5rem; flex-wrap:wrap; }
+    .mapv-hint { position:absolute; left:12px; bottom:8px; font-size:.72rem; color:var(--vti-suave, #94a3b8); pointer-events:none; z-index:4; }
+    .mapv-crumbs { display:flex; align-items:center; gap:.4rem; font-size:.8rem; color:var(--vti-suave, #94a3b8); margin-bottom:.5rem; flex-wrap:wrap; }
     .mapv-crumbs a { color:#0284c7; text-decoration:none; font-weight:600; }
     .mapv-crumbs a:hover { text-decoration:underline; }
-    .mapv-crumbs .cur { color:#334155; font-weight:700; }
-    .mapv-mini { position:fixed; z-index:60; width:264px; background:#fff; border:1px solid #cbd5e1; border-radius:10px;
+    .mapv-crumbs .cur { color:var(--vti-texto, #334155); font-weight:700; }
+    .mapv-mini { position:fixed; z-index:60; width:264px; background:var(--vti-superficie, #fff); border:1px solid var(--vti-borde, #cbd5e1); border-radius:10px;
                  box-shadow:0 8px 24px rgba(15,23,42,.15); padding:.6rem .7rem; display:none; }
-    .mapv-mini .mm-t { font-size:.76rem; font-weight:700; color:#334155; margin-bottom:.4rem; }
+    .mapv-mini .mm-t { font-size:.76rem; font-weight:700; color:var(--vti-texto, #334155); margin-bottom:.4rem; }
     .mapv-mini .mm-t i { color:#7c3aed; margin-right:.3rem; }
-    .mapv-mini .mm-stage { position:relative; height:132px; background:#f8fafc; border:1px solid #eef2f7; border-radius:8px; overflow:hidden; }
+    .mapv-mini .mm-stage { position:relative; height:132px; background:var(--vti-superficie-2, #f8fafc); border:1px solid #eef2f7; border-radius:8px; overflow:hidden; }
     .mapv-mini .mm-stage svg { position:absolute; inset:0; width:100%; height:100%; z-index:1; }
     .mapv-mini .mm-fondo { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; z-index:0; }
     .mapv-mini .mm-dot { z-index:2; }
     .mapv-mini .mm-dot { position:absolute; width:11px; height:11px; margin:-5.5px 0 0 -5.5px; border-radius:3px; }
-    .mapv-mini .mm-res { font-size:.7rem; color:#475569; margin-top:.4rem; display:flex; gap:.7rem; flex-wrap:wrap; }
-    .mapv-mini .mm-go { font-size:.68rem; color:#94a3b8; margin-top:.25rem; }
-    .mapv-mini .mm-ficha { display:flex; align-items:center; gap:.45rem; margin-top:.45rem; padding-top:.45rem; border-top:1px solid #f1f5f9; }
+    .mapv-mini .mm-res { font-size:.7rem; color:var(--vti-texto, #475569); margin-top:.4rem; display:flex; gap:.7rem; flex-wrap:wrap; }
+    .mapv-mini .mm-go { font-size:.68rem; color:var(--vti-suave, #94a3b8); margin-top:.25rem; }
+    .mapv-mini .mm-ficha { display:flex; align-items:center; gap:.45rem; margin-top:.45rem; padding-top:.45rem; border-top:1px solid var(--vti-borde, #f1f5f9); }
     .mapv-mini .mm-ficha img { width:32px; height:32px; border-radius:5px; object-fit:cover; flex:0 0 auto; }
     .mapv-mini .mm-ficha > i { font-size:1.1rem; color:#7c3aed; flex:0 0 auto; }
     .mapv-mini .mm-ficha a { color:#0284c7; text-decoration:none; font-weight:600; font-size:.72rem; }
@@ -99,7 +99,7 @@
 
     <div class="mapv-toolbar">
         <span class="mapv-status warn" id="stStatus"><i class="bi bi-hourglass-split me-1"></i>Consultando…</span>
-        <span style="font-size:.72rem;color:#94a3b8" id="stTs"></span>
+        <span style="font-size:.72rem;color:var(--vti-suave, #94a3b8)" id="stTs"></span>
 
         <div class="ms-auto d-flex gap-2 align-items-center flex-wrap">
             <select id="selIntervalo" class="form-select form-select-sm" style="width:auto" title="Frecuencia de actualización">
@@ -263,7 +263,7 @@
                         <input type="color" class="form-control form-control-sm form-control-color w-100" id="eEnlaceColor" value="#334155" style="height:31px">
                     </div>
                 </div>
-                <div class="alert alert-light py-1 px-2 mb-2" style="font-size:.68rem;border:1px dashed #cbd5e1">
+                <div class="alert alert-light py-1 px-2 mb-2" style="font-size:.68rem;border:1px dashed var(--vti-borde, #cbd5e1)">
                     <i class="bi bi-bezier me-1"></i><b>Doblar el enlace:</b> doble clic sobre la línea agrega un codo.
                     Arrastra el cuadrito para moverlo · doble clic en el cuadrito lo elimina.
                 </div>
@@ -435,18 +435,18 @@
                     (f.portada ? '<img src="' + esc(f.portada) + '" alt="">' : '<i class="bi bi-card-text" style="font-size:1.1rem;color:#7dd3fc"></i>') +
                     '<div style="min-width:0">' +
                         '<a href="' + esc(f.url) + '"><i class="bi bi-box-arrow-up-right me-1"></i>Ver ficha</a>' +
-                        '<div style="color:#94a3b8;font-size:.66rem">' + esc(f.nombre) + ' · ' + esc(f.tipo) + '</div>' +
+                        '<div style="color:var(--vti-suave, #94a3b8);font-size:.66rem">' + esc(f.nombre) + ' · ' + esc(f.tipo) + '</div>' +
                     '</div></div>';
             } else {
-                ficha = '<div class="ficha"><i class="bi bi-plus-circle" style="font-size:1.1rem;color:#94a3b8"></i>' +
-                    '<a href="' + esc(URL_SITIOS) + '" style="color:#94a3b8">Sin ficha — crear</a></div>';
+                ficha = '<div class="ficha"><i class="bi bi-plus-circle" style="font-size:1.1rem;color:var(--vti-suave, #94a3b8)"></i>' +
+                    '<a href="' + esc(URL_SITIOS) + '" style="color:var(--vti-suave, #94a3b8)">Sin ficha — crear</a></div>';
             }
         }
 
         tip.innerHTML = '<div class="t">' + esc(n.etiqueta) + '</div>' +
             (n.host_name ? '<div style="font-family:monospace">' + esc(n.host_name) + '</div>' : '') +
             '<div>' + est + (e.desde ? ' · desde ' + esc(e.desde) : '') + '</div>' +
-            (e.detalle ? '<div style="color:#94a3b8;margin-top:2px">' + esc(e.detalle) + '</div>' : '') +
+            (e.detalle ? '<div style="color:var(--vti-suave, #94a3b8);margin-top:2px">' + esc(e.detalle) + '</div>' : '') +
             (!modoEdicion && esPortal(n) ? '<div style="color:#7dd3fc;margin-top:2px">Clic para abrir el mapa ↗</div>' : '') +
             ficha;
 
@@ -1101,7 +1101,7 @@
                 (f.portada ? '<img src="' + esc(f.portada) + '" alt="">' : '<i class="bi bi-card-text"></i>') +
                 '<div style="min-width:0">' +
                     '<a href="' + esc(f.url) + '" class="mm-ficha-link"><i class="bi bi-box-arrow-up-right me-1"></i>Ver ficha del sitio</a>' +
-                    '<div style="color:#94a3b8;font-size:.64rem">' + esc(f.nombre) + ' · ' + esc(f.tipo) + '</div>' +
+                    '<div style="color:var(--vti-suave, #94a3b8);font-size:.64rem">' + esc(f.nombre) + ' · ' + esc(f.tipo) + '</div>' +
                 '</div></div>';
         }
 

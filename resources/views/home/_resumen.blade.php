@@ -10,7 +10,7 @@
         'asistencia' => ['Mesa de ayuda hoy',   'bi-headset',          '#e11d48'],
         'inventario' => ['Inventario TI',       'bi-pc-display',       '#0891b2'],
         'licencias'  => ['Licencias',           'bi-key-fill',         '#ca8a04'],
-        'ad'         => ['Active Directory',    'bi-diagram-3-fill',   '#2563eb'],
+        'ad'         => ['Active Directory',    'bi-diagram-3-fill',   'var(--vti-marca)'],
         'entra'      => ['Entra ID · MFA',      'bi-shield-lock-fill', '#7c3aed'],
     ];
     [$titulo, $icono, $color] = $titulos[$bloque];
@@ -286,7 +286,7 @@
             <text x="32" y="35" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">{{ round($pct) }}%</text>
         </svg>
         <div style="min-width:0">
-            <div style="font-size:.95rem;font-weight:700;color:#1e293b">{{ $fmt($d['con_mfa']) }} <span style="font-weight:400;color:#64748b;font-size:.78rem">de {{ $fmt($d['con_mfa'] + $d['sin_mfa']) }} cuentas con MFA</span></div>
+            <div style="font-size:.95rem;font-weight:700;color:var(--vti-tinta, #1e293b)">{{ $fmt($d['con_mfa']) }} <span style="font-weight:400;color:var(--vti-suave, #64748b);font-size:.78rem">de {{ $fmt($d['con_mfa'] + $d['sin_mfa']) }} cuentas con MFA</span></div>
             <div class="rs-dim">{{ $fmt($d['total']) }} cuentas internas habilitadas
                 @if($d['sin_dato']) · {{ $d['sin_dato'] }} sin dato @endif</div>
             @if(count($d['metodos']))
@@ -298,7 +298,7 @@
     </div>
     <div class="kpis mt-2">
         <a href="{{ $d['url'] }}" style="border-left-color:{{ $d['admins_sin'] ? '#dc2626' : '#16a34a' }}">
-            <div class="n" @if($d['admins_sin']) style="color:#dc2626" @endif>{{ $d['admins_sin'] }}<small style="font-size:.7rem;color:#94a3b8">/{{ $d['admins'] }}</small></div><div class="l">Admins sin MFA</div>
+            <div class="n" @if($d['admins_sin']) style="color:#dc2626" @endif>{{ $d['admins_sin'] }}<small style="font-size:.7rem;color:var(--vti-suave, #94a3b8)">/{{ $d['admins'] }}</small></div><div class="l">Admins sin MFA</div>
         </a>
         <a href="{{ $d['url'] }}" style="border-left-color:{{ $d['lic_sin'] ? '#f59e0b' : '#16a34a' }}">
             <div class="n">{{ $fmt($d['lic_sin']) }}</div><div class="l">Licenciados sin MFA</div>

@@ -2,20 +2,20 @@
 
 @section('content')
 <style>
-    .mapx-card { background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:1.1rem 1.25rem; margin-bottom:1.25rem; }
-    .mapx-card h6 { font-size:.82rem; font-weight:700; color:#334155; text-transform:uppercase; letter-spacing:.05em; margin-bottom:.9rem; }
+    .mapx-card { background:var(--vti-superficie, #fff); border:1px solid var(--vti-borde, #e2e8f0); border-radius:10px; padding:1.1rem 1.25rem; margin-bottom:1.25rem; }
+    .mapx-card h6 { font-size:.82rem; font-weight:700; color:var(--vti-texto, #334155); text-transform:uppercase; letter-spacing:.05em; margin-bottom:.9rem; }
     .mapx-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:1rem; }
-    .mapx-item { border:1px solid #e2e8f0; border-radius:10px; padding:1rem 1.1rem; background:#f8fafc; transition:border-color .15s; }
+    .mapx-item { border:1px solid var(--vti-borde, #e2e8f0); border-radius:10px; padding:1rem 1.1rem; background:var(--vti-superficie-2, #f8fafc); transition:border-color .15s; }
     .mapx-item:hover { border-color:#94a3b8; }
-    .mapx-item h5 { font-size:.95rem; font-weight:700; color:#1e293b; margin:0 0 .15rem; }
-    .mapx-item .desc { font-size:.78rem; color:#64748b; margin-bottom:.5rem; min-height:1.1rem; }
-    .mapx-item .meta { font-size:.72rem; color:#94a3b8; display:flex; gap:.9rem; flex-wrap:wrap; }
-    .mapx-tvurl { font-family:ui-monospace,monospace; font-size:.74rem; background:#f1f5f9; border:1px solid #e2e8f0; border-radius:6px; padding:.35rem .6rem; word-break:break-all; }
-    .mapx-tec { display:inline-block; background:#e0f2fe; color:#0369a1; border-radius:5px; padding:1px 7px; font-size:.68rem; font-weight:600; margin:2px 3px 0 0; }
-    .mapx-pub { display:inline-block; background:#f3e8ff; color:#7e22ce; border-radius:5px; padding:1px 7px; font-size:.68rem; font-weight:600; }
-    .mapx-adm { border-top:1px dashed #e2e8f0; margin-top:.7rem; padding-top:.6rem; }
+    .mapx-item h5 { font-size:.95rem; font-weight:700; color:var(--vti-tinta, #1e293b); margin:0 0 .15rem; }
+    .mapx-item .desc { font-size:.78rem; color:var(--vti-suave, #64748b); margin-bottom:.5rem; min-height:1.1rem; }
+    .mapx-item .meta { font-size:.72rem; color:var(--vti-suave, #94a3b8); display:flex; gap:.9rem; flex-wrap:wrap; }
+    .mapx-tvurl { font-family:ui-monospace,monospace; font-size:.74rem; background:var(--vti-superficie-2, #f1f5f9); border:1px solid var(--vti-borde, #e2e8f0); border-radius:6px; padding:.35rem .6rem; word-break:break-all; }
+    .mapx-tec { display:inline-block; background:var(--vti-p-azul, #e0f2fe); color:var(--vti-p-azul-tx, #0369a1); border-radius:5px; padding:1px 7px; font-size:.68rem; font-weight:600; margin:2px 3px 0 0; }
+    .mapx-pub { display:inline-block; background:var(--vti-p-violeta, #f3e8ff); color:var(--vti-p-violeta-tx, #7e22ce); border-radius:5px; padding:1px 7px; font-size:.68rem; font-weight:600; }
+    .mapx-adm { border-top:1px dashed var(--vti-borde, #e2e8f0); margin-top:.7rem; padding-top:.6rem; }
     .mapx-adm select[multiple] { font-size:.75rem; }
-    .mapx-tvmini { font-family:ui-monospace,monospace; font-size:.66rem; background:#f1f5f9; border:1px solid #e2e8f0; border-radius:5px; padding:.25rem .45rem; word-break:break-all; }
+    .mapx-tvmini { font-family:ui-monospace,monospace; font-size:.66rem; background:var(--vti-superficie-2, #f1f5f9); border:1px solid var(--vti-borde, #e2e8f0); border-radius:5px; padding:.25rem .45rem; word-break:break-all; }
 </style>
 
 <div class="container-fluid vti-page">
@@ -142,7 +142,7 @@
     {{-- ── Modo TV global ─────────────────────────────────────────────────── --}}
     <div class="mapx-card">
         <h6><i class="bi bi-tv me-1"></i>Modo TV global (rotación de todos los mapas)</h6>
-        <div style="font-size:.82rem;color:#475569" class="mb-2">
+        <div style="font-size:.82rem;color:var(--vti-texto, #475569)" class="mb-2">
             URL pública (sin login) que <strong>rota</strong> entre los mapas marcados «En TV» — ideal para el monitor
             central de TI. Cada mapa tiene además su URL TV propia (en «Asignación y TV») para el monitor de cada planta.
         </div>

@@ -19,19 +19,19 @@
 <style>
     .cad-chips { display:flex; flex-wrap:wrap; gap:.4rem; }
     .cad-chip { display:inline-flex; align-items:center; gap:.35rem; font-size:.78rem; padding:.25rem .6rem; border-radius:999px;
-                border:1px solid #e2e8f0; background:#f8fafc; color:#475569; }
+                border:1px solid var(--vti-borde, #e2e8f0); background:var(--vti-superficie-2, #f8fafc); color:var(--vti-texto, #475569); }
     .cad-chip i { font-size:.8rem; }
-    .cad-chip.ok { border-color:#bbf7d0; background:#f0fdf4; color:#166534; }
-    .cad-chip.err { border-color:#fecaca; background:#fef2f2; color:#991b1b; }
-    .cad-tabla-wrap { max-height:calc(100vh - 330px); min-height:260px; overflow:auto; border:1px solid #e2e8f0; border-radius:.4rem; }
+    .cad-chip.ok { border-color:var(--vti-p-verde-bd, #bbf7d0); background:var(--vti-p-verde, #f0fdf4); color:var(--vti-p-verde-tx, #166534); }
+    .cad-chip.err { border-color:var(--vti-p-rojo-bd, #fecaca); background:var(--vti-p-rojo, #fef2f2); color:var(--vti-p-rojo-tx, #991b1b); }
+    .cad-tabla-wrap { max-height:calc(100vh - 330px); min-height:260px; overflow:auto; border:1px solid var(--vti-borde, #e2e8f0); border-radius:.4rem; }
     .cad-tabla { font-size:.74rem; margin:0; white-space:nowrap; }
-    .cad-tabla thead th { position:sticky; top:0; background:#f1f5f9; z-index:1; font-weight:600; color:#334155;
-                          border-bottom:1px solid #cbd5e1; }
+    .cad-tabla thead th { position:sticky; top:0; background:var(--vti-superficie-2, #f1f5f9); z-index:1; font-weight:600; color:var(--vti-texto, #334155);
+                          border-bottom:1px solid var(--vti-borde, #cbd5e1); }
     .cad-tabla td { max-width:340px; overflow:hidden; text-overflow:ellipsis; }
     .cad-tabla td.envolver { white-space:normal; min-width:260px; }
     .cad-filtros .form-check-inline { margin-right:.6rem; font-size:.8rem; }
     .cad-badge-tipo { font-size:.68rem; font-weight:600; }
-    .cad-aviso { font-size:.78rem; color:#64748b; }
+    .cad-aviso { font-size:.78rem; color:var(--vti-suave, #64748b); }
     .cad-copiado { animation:cad-ok 1.6s ease; }
     @keyframes cad-ok { 0%,60% { box-shadow:0 0 0 .25rem rgba(34,197,94,.35); } 100% { box-shadow:none; } }
 </style>

@@ -59,7 +59,7 @@
                     @foreach(range(1,12) as $m)
                         <th class="text-end" style="min-width:90px">{{ $meses[$m] }}</th>
                     @endforeach
-                    <th class="text-end" style="min-width:100px;background:rgba(59,130,246,.07)">Total</th>
+                    <th class="text-end" style="min-width:100px;background:rgba(0,105,90,.07)">Total</th>
                 </tr>
             </thead>
             <tbody>
@@ -76,7 +76,7 @@
                     @foreach(range(1,12) as $m)
                     @php $val = $matriz[$id][$m] ?? 0; @endphp
                     <td class="text-end {{ $val > 0 ? 'fw-semibold' : 'text-muted' }}"
-                        style="{{ $val > 0 && $maxMes > 0 ? 'background:rgba(59,130,246,'.min(0.18, ($val/$maxMes)*0.18).')' : '' }}">
+                        style="{{ $val > 0 && $maxMes > 0 ? 'background:rgba(0,105,90,'.min(0.18, ($val/$maxMes)*0.18).')' : '' }}">
                         @if($val > 0)
                             $ {{ number_format($val, 0, ',', '.') }}
                         @else
@@ -84,7 +84,7 @@
                         @endif
                     </td>
                     @endforeach
-                    <td class="text-end fw-bold" style="background:rgba(59,130,246,.07)">
+                    <td class="text-end fw-bold" style="background:rgba(0,105,90,.07)">
                         $ {{ number_format($totalFila, 0, ',', '.') }}
                     </td>
                 </tr>
@@ -96,7 +96,7 @@
             </tbody>
             @if(count($ccs) > 0)
             <tfoot>
-                <tr class="fw-bold" style="border-top:2px solid #dee2e6;background:rgba(59,130,246,.06)">
+                <tr class="fw-bold" style="border-top:2px solid var(--vti-borde, #dee2e6);background:rgba(0,105,90,.06)">
                     <td class="text-end text-muted small pe-3">Total mes:</td>
                     @foreach(range(1,12) as $m)
                     @php $col = $totalesCol[$m] ?? 0; @endphp
@@ -108,7 +108,7 @@
                         @endif
                     </td>
                     @endforeach
-                    <td class="text-end text-primary" style="background:rgba(59,130,246,.12)">
+                    <td class="text-end text-primary" style="background:rgba(0,105,90,.12)">
                         $ {{ number_format($totalAnual, 0, ',', '.') }}
                     </td>
                 </tr>

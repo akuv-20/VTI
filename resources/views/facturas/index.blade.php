@@ -210,7 +210,7 @@
             </tbody>
             @if($facturas->count() > 0)
             <tfoot>
-                <tr class="fw-bold" style="border-top:2px solid #dee2e6;background:var(--vti-table-head-bg,#f8fafc)">
+                <tr class="fw-bold" style="border-top:2px solid var(--vti-borde, #dee2e6);background:var(--vti-superficie-2, #f8fafc)">
                     <td colspan="5" class="text-end text-muted small pe-3">Totales página:</td>
                     <td class="text-end">$ {{ number_format($facturas->sum('valor_neto'), 0, ',', '.') }}</td>
                     <td class="text-end text-muted small">$ {{ number_format($facturas->sum('valor_iva'), 0, ',', '.') }}</td>

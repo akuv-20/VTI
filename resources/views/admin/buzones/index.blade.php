@@ -23,19 +23,19 @@
 <style>
     /* buzl- : listado de buzones */
     .buzl-filtros {
-        background: #fff; border: 1px solid #e2e8f0; border-radius: 10px;
+        background: var(--vti-superficie, #fff); border: 1px solid var(--vti-borde, #e2e8f0); border-radius: 10px;
         padding: .9rem 1.1rem; margin-bottom: 1rem;
     }
     .buzl-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px,1fr)); gap: .6rem; margin-bottom: 1rem; }
     .buzl-tile {
-        background: #fff; border: 1px solid #e2e8f0; border-left-width: 4px; border-radius: 10px;
+        background: var(--vti-superficie, #fff); border: 1px solid var(--vti-borde, #e2e8f0); border-left-width: 4px; border-radius: 10px;
         padding: .7rem .9rem; text-decoration: none; display: block; color: inherit;
         transition: box-shadow .12s;
     }
     .buzl-tile:hover { box-shadow: 0 3px 12px rgba(0,0,0,.08); color: inherit; }
-    .buzl-tile.active { box-shadow: 0 0 0 2px rgba(59,130,246,.35); }
+    .buzl-tile.active { box-shadow: 0 0 0 2px rgba(0,105,90,.35); }
     .buzl-tile-val { font-size: 1.5rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
-    .buzl-tile-lbl { font-size: .72rem; color: #64748b; margin-top: .25rem; display: flex; align-items: center; gap: .3rem; }
+    .buzl-tile-lbl { font-size: .72rem; color: var(--vti-suave, #64748b); margin-top: .25rem; display: flex; align-items: center; gap: .3rem; }
 
     .buzl-badge {
         display: inline-flex; align-items: center; gap: .25rem;
@@ -43,7 +43,7 @@
         border: 1px solid transparent; white-space: nowrap;
     }
     .buzl-tabla th a { color: inherit; text-decoration: none; }
-    .buzl-tabla th a:hover { color: #2563eb; }
+    .buzl-tabla th a:hover { color: var(--vti-marca); }
     .buzl-num { font-variant-numeric: tabular-nums; text-align: right; }
     .buzl-nunca { color: #a63a22; font-weight: 600; }
 </style>
@@ -74,7 +74,7 @@
     {{-- Buzones excluidos --}}
     <div class="collapse @if($errors->any()) show @endif" id="paneExcluidos">
         <div class="buzl-filtros">
-            <p style="font-size:.84rem;color:#475569">
+            <p style="font-size:.84rem;color:var(--vti-texto, #475569)">
                 Los buzones compartidos y funcionales no tienen inicio de sesión propio —se acceden
                 por delegación— así que aparecerían como «nunca activado» sin serlo. Excluidos aquí,
                 salen del análisis al instante.
@@ -133,7 +133,7 @@
             {{-- Papelera: quitar un buzón de la lista no lo borra de verdad --}}
             @if($papelera->isNotEmpty())
             <hr class="my-3">
-            <p class="mb-2" style="font-size:.8rem;color:#64748b">
+            <p class="mb-2" style="font-size:.8rem;color:var(--vti-suave, #64748b)">
                 <i class="bi bi-trash3 me-1"></i>
                 <strong>Quitados de la lista.</strong> No se borran: quedan aquí por si los necesitas de vuelta.
             </p>
@@ -166,7 +166,7 @@
     <div class="buzl-tiles">
         <a href="{{ route('admin.buzones.index') }}"
            class="buzl-tile {{ empty($f['clase']) && !request()->boolean('ver_excluidos') ? 'active' : '' }}"
-           style="border-left-color:#3b82f6">
+           style="border-left-color:var(--vti-marca)">
             <div class="buzl-tile-val">{{ number_format($resumen['total']) }}</div>
             <div class="buzl-tile-lbl"><i class="bi bi-list-ul"></i>Todos</div>
         </a>
@@ -182,7 +182,7 @@
         <a href="{{ route('admin.buzones.index', ['ver_excluidos' => 1]) }}"
            class="buzl-tile {{ request()->boolean('ver_excluidos') ? 'active' : '' }}"
            style="border-left-color:#94a3b8">
-            <div class="buzl-tile-val" style="color:#64748b">{{ number_format($resumen['excluidos']) }}</div>
+            <div class="buzl-tile-val" style="color:var(--vti-suave, #64748b)">{{ number_format($resumen['excluidos']) }}</div>
             <div class="buzl-tile-lbl"><i class="bi bi-slash-circle"></i>Excluidos</div>
         </a>
         @endif

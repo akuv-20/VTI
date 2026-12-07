@@ -39,3 +39,12 @@ Schedule::command('entra:refrescar --silencioso')
     ->timezone('America/Santiago')
     ->onOneServer()
     ->withoutOverlapping(20);
+
+// ── Campana de notificaciones ─────────────────────────────────────────────────
+// Cada minuto busca eventos nuevos (hosts que caen o vuelven en CheckMK,
+// licencias por vencer, tickets asignados) y limpia los avisos viejos. Si el
+// scheduler se detiene, la propia campana revisa cada pocos minutos.
+Schedule::command('notificaciones:revisar')
+    ->everyMinute()
+    ->onOneServer()
+    ->withoutOverlapping(5);

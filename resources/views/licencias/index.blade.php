@@ -2,19 +2,19 @@
 
 @section('content')
 <style>
-    .lic-kpi { border:0; border-radius:.75rem; padding:.85rem 1rem; background:#fff; box-shadow:0 1px 3px rgba(15,23,42,.08);
+    .lic-kpi { border:0; border-radius:.75rem; padding:.85rem 1rem; background:var(--vti-superficie, #fff); box-shadow:0 1px 3px rgba(15,23,42,.08);
                cursor:pointer; transition:transform .12s, box-shadow .12s; border-left:4px solid var(--c, #94a3b8); height:100%; }
     .lic-kpi:hover { transform:translateY(-1px); box-shadow:0 4px 10px rgba(15,23,42,.1); }
     .lic-kpi.activo { outline:2px solid var(--c); }
-    .lic-kpi .n { font-size:1.7rem; font-weight:700; line-height:1; color:#0f172a; }
-    .lic-kpi .t { font-size:.78rem; color:#64748b; text-transform:uppercase; letter-spacing:.03em; }
+    .lic-kpi .n { font-size:1.7rem; font-weight:700; line-height:1; color:var(--vti-tinta, #0f172a); }
+    .lic-kpi .t { font-size:.78rem; color:var(--vti-suave, #64748b); text-transform:uppercase; letter-spacing:.03em; }
     .lic-tabla td { vertical-align:middle; }
     .lic-tabla tbody tr { cursor:pointer; }
-    .lic-prod { font-size:.78rem; color:#64748b; }
-    .lic-barra { height:.35rem; background:#e2e8f0; border-radius:1rem; overflow:hidden; min-width:6rem; }
+    .lic-prod { font-size:.78rem; color:var(--vti-suave, #64748b); }
+    .lic-barra { height:.35rem; background:var(--vti-borde, #e2e8f0); border-radius:1rem; overflow:hidden; min-width:6rem; }
     .lic-barra > span { display:block; height:100%; border-radius:1rem; }
-    .lic-dias { font-size:.75rem; color:#64748b; white-space:nowrap; }
-    .lic-vacio { padding:3rem 1rem; text-align:center; color:#64748b; }
+    .lic-dias { font-size:.75rem; color:var(--vti-suave, #64748b); white-space:nowrap; }
+    .lic-vacio { padding:3rem 1rem; text-align:center; color:var(--vti-suave, #64748b); }
     .lic-vacio > i { font-size:2.5rem; color:#cbd5e1; }
 </style>
 
@@ -41,7 +41,7 @@
 
     <div class="row g-2 mb-3">
         <div class="col-6 col-md">
-            <div class="lic-kpi" data-filtro="" style="--c:#2563eb">
+            <div class="lic-kpi" data-filtro="" style="--c:var(--vti-marca)">
                 <div class="n">{{ $resumen['total'] }}</div><div class="t">Licencias</div>
             </div>
         </div>

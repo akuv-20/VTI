@@ -16,17 +16,17 @@
 <style>
     .iu-tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:.6rem; margin-bottom:1rem; }
     .iu-tile {
-        background:#fff; border:1px solid #e2e8f0; border-left-width:4px; border-radius:10px;
+        background:var(--vti-superficie, #fff); border:1px solid var(--vti-borde, #e2e8f0); border-left-width:4px; border-radius:10px;
         padding:.7rem .9rem; cursor:pointer; transition:box-shadow .12s, transform .08s;
         text-align:left;
     }
     .iu-tile:hover  { box-shadow:0 3px 12px rgba(0,0,0,.08); }
-    .iu-tile.active { box-shadow:0 0 0 2px rgba(59,130,246,.35); }
+    .iu-tile.active { box-shadow:0 0 0 2px rgba(0,105,90,.35); }
     .iu-tile-val    { font-size:1.5rem; font-weight:800; line-height:1; }
-    .iu-tile-lbl    { font-size:.72rem; color:#64748b; margin-top:.25rem; display:flex; align-items:center; gap:.3rem; }
+    .iu-tile-lbl    { font-size:.72rem; color:var(--vti-suave, #64748b); margin-top:.25rem; display:flex; align-items:center; gap:.3rem; }
 
-    .iu-meta { display:flex; gap:1.2rem; flex-wrap:wrap; font-size:.78rem; color:#64748b; margin-bottom:.75rem; }
-    .iu-meta strong { color:#1e293b; }
+    .iu-meta { display:flex; gap:1.2rem; flex-wrap:wrap; font-size:.78rem; color:var(--vti-suave, #64748b); margin-bottom:.75rem; }
+    .iu-meta strong { color:var(--vti-tinta, #1e293b); }
 
     .iu-badge {
         display:inline-flex; align-items:center; gap:.3rem;
@@ -35,13 +35,13 @@
     }
 
     .iu-dias-alerta { color:#dc2626; font-weight:600; }
-    .iu-dias-ok     { color:#64748b; }
+    .iu-dias-ok     { color:var(--vti-suave, #64748b); }
 
     #tablaCruce tbody tr { cursor:default; }
     .iu-search { max-width:320px; }
 
     .iu-ajustes {
-        background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px;
+        background:var(--vti-superficie-2, #f8fafc); border:1px solid var(--vti-borde, #e2e8f0); border-radius:10px;
         padding:.9rem 1.1rem; margin-bottom:1rem;
     }
 </style>
@@ -116,7 +116,7 @@
 
     {{-- Tiles / filtros --}}
     <div class="iu-tiles">
-        <button class="iu-tile active" data-filtro="todos" style="border-left-color:#3b82f6">
+        <button class="iu-tile active" data-filtro="todos" style="border-left-color:var(--vti-marca)">
             <div class="iu-tile-val">{{ number_format($resumen['filas']) }}</div>
             <div class="iu-tile-lbl"><i class="bi bi-list-ul"></i>Todos</div>
         </button>
@@ -182,11 +182,11 @@
                         </td>
                         <td class="text-center">
                             @if($eq['en_glpi'])
-                                <span class="iu-badge" style="background:#dcfce7;color:#16a34a;border-color:#86efac">
+                                <span class="iu-badge" style="background:var(--vti-p-verde, #dcfce7);color:#16a34a;border-color:var(--vti-p-verde-bd, #86efac)">
                                     <i class="bi bi-check-lg"></i>Sí
                                 </span>
                             @else
-                                <span class="iu-badge" style="background:#fef3c7;color:#b45309;border-color:#fde68a">
+                                <span class="iu-badge" style="background:var(--vti-p-ambar, #fef3c7);color:var(--vti-p-ambar-tx, #b45309);border-color:var(--vti-p-ambar-bd, #fde68a)">
                                     <i class="bi bi-x-lg"></i>No
                                 </span>
                             @endif

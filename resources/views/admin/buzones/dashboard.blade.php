@@ -23,26 +23,26 @@
 
     .buz-etq {
         font-size: .68rem; font-weight: 700; letter-spacing: .1em;
-        text-transform: uppercase; color: #94a3b8;
+        text-transform: uppercase; color: var(--vti-suave, #94a3b8);
     }
 
     /* Cabecera de cada bloque, con su casilla para el PDF */
     .buz-cab {
         display: flex; align-items: center; gap: .6rem;
         margin: 1.35rem 0 .6rem; padding-bottom: .4rem;
-        border-bottom: 1px solid #e2e8f0;
+        border-bottom: 1px solid var(--vti-borde, #e2e8f0);
     }
     .buz-cab .buz-etq { flex: 1; }
     .buz-cab input { cursor: pointer; margin: 0; }
-    .buz-cab label { cursor: pointer; font-size: .7rem; color: #94a3b8; user-select: none; }
-    .buz-cab label:hover { color: #475569; }
+    .buz-cab label { cursor: pointer; font-size: .7rem; color: var(--vti-suave, #94a3b8); user-select: none; }
+    .buz-cab label:hover { color: var(--vti-texto, #475569); }
 
     .buz-bloque { transition: opacity .15s; }
     .buz-bloque.buz-off { opacity: .38; }
 
     /* Veredicto */
     .buz-hero {
-        background: #fff; border: 1px solid #e2e8f0; border-left: 3px solid #a63a22;
+        background: var(--vti-superficie, #fff); border: 1px solid var(--vti-borde, #e2e8f0); border-left: 3px solid #a63a22;
         border-radius: 6px; padding: 1.35rem 1.6rem;
         display: flex; align-items: center; gap: 1.75rem; flex-wrap: wrap;
     }
@@ -50,48 +50,50 @@
         font-size: 3.4rem; font-weight: 700; line-height: .9; color: #a63a22;
         letter-spacing: -.03em; font-variant-numeric: tabular-nums;
     }
-    .buz-hero-txt { font-size: .96rem; color: #334155; max-width: 34rem; line-height: 1.55; }
-    .buz-hero-txt strong { color: #0f172a; font-weight: 600; }
+    .buz-hero-txt { font-size: .96rem; color: var(--vti-texto, #334155); max-width: 34rem; line-height: 1.55; }
+    .buz-hero-txt strong { color: var(--vti-tinta, #0f172a); font-weight: 600; }
 
     /* Rejilla de cifras */
     .buz-tiles {
         display: grid; grid-template-columns: repeat(auto-fit, minmax(168px,1fr));
-        gap: 1px; background: #e2e8f0; border: 1px solid #e2e8f0; border-radius: 6px; overflow: hidden;
+        gap: 1px; background: var(--vti-borde, #e2e8f0); border: 1px solid var(--vti-borde, #e2e8f0); border-radius: 6px; overflow: hidden;
     }
     .buz-tile {
-        background: #fff; padding: .8rem .95rem; display: block;
+        background: var(--vti-superficie, #fff); padding: .8rem .95rem; display: block;
         color: inherit; text-decoration: none; transition: background .12s;
     }
-    .buz-tile:hover { background: #f8fafc; color: inherit; }
+    .buz-tile:hover { background: var(--vti-superficie-2, #f8fafc); color: inherit; }
     .buz-tile-val { font-size: 1.7rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
     .buz-tile-lbl {
         font-size: .68rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
-        color: #64748b; margin-top: .4rem; display: flex; align-items: center; gap: .35rem;
+        color: var(--vti-suave, #64748b); margin-top: .4rem; display: flex; align-items: center; gap: .35rem;
     }
-    .buz-tile-sub { font-size: .7rem; color: #94a3b8; margin-top: .2rem; line-height: 1.35; }
+    .buz-tile-sub { font-size: .7rem; color: var(--vti-suave, #94a3b8); margin-top: .2rem; line-height: 1.35; }
     .buz-punto { width: 7px; height: 7px; border-radius: 2px; display: inline-block; }
 
-    .buz-barra { height: 1.5rem; display: flex; border-radius: 4px; overflow: hidden; background: #f1f5f9; margin-top: .7rem; }
+    .buz-barra { height: 1.5rem; display: flex; border-radius: 4px; overflow: hidden; background: var(--vti-superficie-2, #f1f5f9); margin-top: .7rem; }
     .buz-barra span { display: block; }
 
-    .buz-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 6px; padding: 1.1rem 1.3rem; }
+    .buz-card { background: var(--vti-superficie, #fff); border: 1px solid var(--vti-borde, #e2e8f0); border-radius: 6px; padding: 1.1rem 1.3rem; }
 
     /* Tabla de datos compacta */
     .buz-tabla { width: 100%; border-collapse: collapse; font-size: .85rem; }
-    .buz-tabla td { padding: .45rem .5rem; border-bottom: 1px solid #f1f5f9; }
+    .buz-tabla td { padding: .45rem .5rem; border-bottom: 1px solid var(--vti-borde, #f1f5f9); }
     .buz-tabla tr:last-child td { border-bottom: 0; }
-    .buz-tabla .n { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; color: #0f172a; width: 4.5rem; }
-    .buz-tabla .pct { text-align: right; font-variant-numeric: tabular-nums; color: #94a3b8; width: 3rem; font-size: .78rem; }
-    .buz-tabla .lec { color: #64748b; font-size: .8rem; }
-    .buz-tabla a { color: #1e293b; text-decoration: none; font-weight: 600; }
-    .buz-tabla a:hover { color: #2563eb; }
+    .buz-tabla .n { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--vti-tinta, #0f172a); width: 4.5rem; }
+    .buz-tabla .pct { text-align: right; font-variant-numeric: tabular-nums; color: var(--vti-suave, #94a3b8); width: 3rem; font-size: .78rem; }
+    .buz-tabla .lec { color: var(--vti-suave, #64748b); font-size: .8rem; }
+    .buz-tabla a { color: var(--vti-tinta, #1e293b); text-decoration: none; font-weight: 600; }
+    .buz-tabla a:hover { color: var(--vti-marca); }
 
-    .buz-mini { height: .55rem; background: #f1f5f9; border-radius: 2px; overflow: hidden; min-width: 5rem; }
+    .buz-mini { height: .55rem; background: var(--vti-superficie-2, #f1f5f9); border-radius: 2px; overflow: hidden; min-width: 5rem; }
     .buz-mini div { height: 100%; }
 
-    .buz-pie { font-size: .74rem; color: #94a3b8; line-height: 1.65; margin-top: 1.5rem; }
+    .buz-pie { font-size: .74rem; color: var(--vti-suave, #94a3b8); line-height: 1.65; margin-top: 1.5rem; }
 
     @media print { .buz-noprint { display: none !important; } .buz-bloque.buz-off { display: none; } }
+    /* Tema oscuro: las cifras usan tonos tierra oscuros; se aclaran para leerse. */
+    [data-bs-theme=dark] :is(.buz-hero-num, .buz-tile-val) { filter:brightness(1.8); }
 </style>
 
 <div class="container-fluid vti-page buz-informe">
@@ -168,7 +170,7 @@
             @endforeach
         </div>
 
-        <p class="mt-2 mb-0" style="font-size:.82rem;color:#64748b">
+        <p class="mt-2 mb-0" style="font-size:.82rem;color:var(--vti-suave, #64748b)">
             Se considera <strong>sin uso</strong> únicamente a quien nunca inició sesión. No se usa el
             contador de correos leídos: hay gente que trabaja a diario con miles de correos sin marcar
             como leídos.
@@ -183,7 +185,7 @@
     @include('admin.buzones._cab', ['clave' => 'prioridad', 'titulo' => 'Por dónde empezar'])
     <div class="buz-bloque" data-bloque="prioridad">
         <div class="buz-card">
-            <p style="font-size:.85rem;color:#475569;margin-bottom:.9rem">
+            <p style="font-size:.85rem;color:var(--vti-texto, #475569);margin-bottom:.9rem">
                 Por antigüedad son todos parecidos y correo reciben todos, así que eso no ordena nada.
                 Lo que sí los separa es <strong>cuánto</strong> reciben: uno con cinco correos en medio
                 año es ruido automático; uno con doscientos está perdiendo comunicación real.
@@ -194,7 +196,7 @@
                     @php
                         $n   = $resumen['tramos_correo'][$clave] ?? 0;
                         $pct = $n * 100 / max(1, $resumen['sin_uso']);
-                        $col = $clave === 'critico' ? '#a63a22' : ($clave === 'mucho' ? '#d97706' : '#cbd5e1');
+                        $col = $clave === 'critico' ? '#a63a22' : ($clave === 'mucho' ? '#d97706' : 'var(--vti-borde, #cbd5e1)');
                     @endphp
                     @if($n > 0)
                     <tr>
@@ -230,12 +232,12 @@
                 @endforeach
             </table>
 
-            <p class="mt-3 mb-1" style="font-size:.86rem;color:#334155">
+            <p class="mt-3 mb-1" style="font-size:.86rem;color:var(--vti-texto, #334155)">
                 Acumulan <strong>{{ number_format($resumen['meses_licencia']) }} meses de licencia</strong>
                 pagados sin que nadie abriera el buzón — una mediana de
                 {{ $resumen['meses_mediana'] }} meses cada uno.
             </p>
-            <p class="mb-0" style="font-size:.79rem;color:#94a3b8">
+            <p class="mb-0" style="font-size:.79rem;color:var(--vti-suave, #94a3b8)">
                 Liberar asignaciones no baja la factura por sí solo: el ahorro está en no renovar el
                 excedente. Ocupan {{ $resumen['mb_sin_uso'] }} GB de almacenamiento.
             </p>
@@ -266,7 +268,7 @@
             </table>
 
             @if($pico && $pico['total'] >= 100 && $pico['sin_uso'] * 100 / $pico['total'] > 60)
-            <p class="mt-3 mb-0" style="font-size:.84rem;color:#475569">
+            <p class="mt-3 mb-0" style="font-size:.84rem;color:var(--vti-texto, #475569)">
                 El problema no está repartido: se concentra en la tanda de
                 <strong>{{ $nombreMes($picoMes) }}</strong>, donde
                 {{ number_format($pico['sin_uso']) }} de {{ number_format($pico['total']) }} buzones
@@ -305,13 +307,13 @@
 
             {{-- El aviso va superpuesto al iframe, no encima en el flujo: si los
                  dos ocupan alto, el modal parte el espacio entre ambos. --}}
-            <div class="modal-body p-0" style="background:#f1f5f9;position:relative;overflow:hidden">
+            <div class="modal-body p-0" style="background:var(--vti-superficie-2, #f1f5f9);position:relative;overflow:hidden">
                 <iframe id="pdfMarco" title="Vista previa del informe"
                         style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>
                 <div id="pdfCargando"
-                     style="position:absolute;inset:0;z-index:2;background:#f1f5f9;
+                     style="position:absolute;inset:0;z-index:2;background:var(--vti-superficie-2, #f1f5f9);
                             display:flex;align-items:center;justify-content:center;
-                            font-size:.85rem;color:#94a3b8">
+                            font-size:.85rem;color:var(--vti-suave, #94a3b8)">
                     <span class="spinner-border spinner-border-sm me-2"></span>Generando el informe…
                 </div>
             </div>

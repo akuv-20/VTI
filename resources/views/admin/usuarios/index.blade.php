@@ -132,13 +132,13 @@
     @keyframes spin { to { transform: rotate(360deg); } }
     .entra-card {
         display: flex; align-items: center; gap: .75rem;
-        padding: .6rem .85rem; border: 1px solid #e2e8f0; border-radius: 10px;
+        padding: .6rem .85rem; border: 1px solid var(--vti-borde, #e2e8f0); border-radius: 10px;
         margin-bottom: .45rem;
     }
     .entra-card.deshabilitado { opacity: .55; }
     .entra-avatar {
         width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
-        background: linear-gradient(135deg, #1e3a5f, #2563eb); color: #fff;
+        background: linear-gradient(135deg, #00463c, var(--vti-marca)); color: #fff;
         display: flex; align-items: center; justify-content: center;
         font-size: .72rem; font-weight: 700;
     }

@@ -54,6 +54,12 @@ trait HoraLocal
      */
     public function fromDateTime($value)
     {
+        // Vacío queda vacío, como en Laravel. Sin esto, asDateTime(null) da
+        // «ahora», y Eloquent —que compara el valor nuevo con el original
+        // pasando los dos por aquí— creía que NULL → now() no era un cambio:
+        // el update no escribía nada.
+        if (empty($value)) return $value;
+
         $fecha = parent::asDateTime($value);
 
         return $fecha?->copy()->utc()->format($this->getDateFormat());

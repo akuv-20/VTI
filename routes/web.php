@@ -68,7 +68,23 @@ Route::get('auth/azure/callback',  [AzureController::class, 'callback'])->name('
 Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
 
 Route::get('/', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
-Route::get('/inicio/resumen/{bloque}', [App\Http\Controllers\HomeController::class, 'resumen'])->middleware('auth')
+// Paleta de comandos (Ctrl+K): registros que coinciden, según los módulos del usuario.
+Route::get('/buscar', App\Http\Controllers\BuscadorController::class)->middleware('auth')->name('buscar');
+// Campana de notificaciones (topbar): cada usuario, las suyas.
+Route::middleware('auth')->prefix('notificaciones')->name('notificaciones.')->group(function () {
+    Route::get('/',                    [App\Http\Controllers\NotificacionController::class, 'index'])->name('index');
+    Route::get('{notificacion}/ir',    [App\Http\Controllers\NotificacionController::class, 'ir'])->whereNumber('notificacion')->name('ir');
+    Route::post('leer-todas',          [App\Http\Controllers\NotificacionController::class, 'leerTodas'])->name('leer_todas');
+});
+// Vistas guardadas de las tablas vivas (<x-vistas>): cada usuario, las suyas.
+Route::middleware('auth')->group(function () {
+    Route::post('/vistas_guardadas', [App\Http\Controllers\VistaGuardadaController::class, 'store'])->name('vistas_guardadas.store');
+    Route::delete('/vistas_guardadas/{vista}', [App\Http\Controllers\VistaGuardadaController::class, 'destroy'])->name('vistas_guardadas.destroy');
+});
+// Inicio personalizable: orden y paneles ocultos de cada usuario.
+Route::post('/preferencias/inicio', [App\Http\Controllers\HomeController::class, 'guardarPreferencias'])
+    ->middleware('auth')->name('preferencias.inicio');
+Route::get('/inicio/resumen/{bloque}',[App\Http\Controllers\HomeController::class, 'resumen'])->middleware('auth')
     ->where('bloque', '[a-z]+')->name('home.resumen');
 
 Route::get('facturas/pendientes',        [FacturaController::class, 'pendientes'])->name('facturas.pendientes');
@@ -94,6 +110,14 @@ Route::resource('companias', CompaniaController::class);
 Route::resource('cuentas_contables', CuentaContableController::class); // ¡Añade esta línea!
 
 Route::resource('emisores', EmisorController::class)->parameters(['emisores' => 'emisor']);
+// Vinculación en lote con AD (antes del resource: si no, «vincular-lote» se tomaría por un id).
+Route::get('usuarios_telefonicos/vincular-lote', [UsuarioTelefonicoController::class, 'vincularLote'])->name('usuarios_telefonicos.vincular_lote');
+Route::post('usuarios_telefonicos/vincular-lote', [UsuarioTelefonicoController::class, 'vincularLoteGuardar'])->name('usuarios_telefonicos.vincular_lote.guardar');
+// Ficha 360° de la persona: bloques externos (AD, Entra, GLPI) y vínculo con sus cuentas.
+Route::get('usuarios_telefonicos/{usuarios_telefonico}/bloque/{bloque}', [UsuarioTelefonicoController::class, 'bloque'])
+    ->whereIn('bloque', ['ad', 'sugerencias', 'entra', 'glpi', 'linea'])->name('usuarios_telefonicos.bloque');
+Route::post('usuarios_telefonicos/{usuarios_telefonico}/vincular', [UsuarioTelefonicoController::class, 'vincular'])
+    ->name('usuarios_telefonicos.vincular');
 Route::resource('usuarios_telefonicos', UsuarioTelefonicoController::class);
 Route::resource('ubicaciones', UbicacionController::class)->parameters(['ubicaciones' => 'ubicacion']);
 Route::resource('marcas', MarcaController::class);
@@ -254,8 +278,10 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('id')->name('inventario_ti.show');
 });
 
+Route::post('importaciones_entel/previsualizar', [ImportacionEntelController::class, 'previsualizar'])->name('importaciones_entel.previsualizar');
 Route::resource('importaciones_entel', ImportacionEntelController::class)->only(['index', 'create', 'store', 'show', 'destroy']);
 Route::post('importaciones_entel/{importaciones_entel}/recruzar', [ImportacionEntelController::class, 'recruzar'])->name('importaciones_entel.recruzar');
+Route::post('importaciones_movistar/previsualizar', [ImportacionMovistarController::class, 'previsualizar'])->name('importaciones_movistar.previsualizar');
 Route::resource('importaciones_movistar', ImportacionMovistarController::class)->only(['index', 'create', 'store', 'show', 'destroy']);
 Route::post('importaciones_movistar/{importaciones_movistar}/recruzar', [ImportacionMovistarController::class, 'recruzar'])->name('importaciones_movistar.recruzar');
 Route::get('importaciones_wom/buscar-lineas',     [ImportacionWomController::class, 'buscarLineas'])->name('importaciones_wom.buscar_lineas');
@@ -453,6 +479,9 @@ Route::middleware(['auth', 'can:acceso_sitios'])->prefix('admin')->name('admin.'
         Route::get('/',                     [AdminSitioController::class, 'index'])->name('index');
         Route::post('/',                    [AdminSitioController::class, 'store'])->name('store');
         Route::get('/{sitio}',              [AdminSitioController::class, 'show'])->name('show');
+        // Ficha 360° (solo lectura) y sus bloques diferidos de CheckMK.
+        Route::get('/{sitio}/resumen',      [AdminSitioController::class, 'resumen'])->name('resumen');
+        Route::get('/{sitio}/resumen/{bloque}', [AdminSitioController::class, 'bloque'])->whereIn('bloque', ['vivo', 'linea'])->name('resumen.bloque');
         Route::put('/{sitio}',              [AdminSitioController::class, 'update'])->name('update');
         Route::delete('/{sitio}',           [AdminSitioController::class, 'destroy'])->name('destroy');
         Route::post('/{sitio}/clonar',      [AdminSitioController::class, 'clonar'])->name('clonar');

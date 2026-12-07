@@ -116,7 +116,7 @@
                             <td>
                                 <div class="rounded-circle d-inline-flex align-items-center justify-content-center fw-bold text-white"
                                      style="width:32px;height:32px;font-size:.72rem;
-                                            background:{{ $enabled ? '#2563eb' : '#94a3b8' }}">
+                                            background:{{ $enabled ? '#00695a' : '#94a3b8' }}">
                                     {{ $iniciales }}
                                 </div>
                             </td>

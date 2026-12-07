@@ -22,10 +22,10 @@
     display:inline-flex; align-items:center; gap:.3rem;
     font-size:.76rem; font-weight:600; text-decoration:none;
     padding:3px 10px; border-radius:20px;
-    border:1px solid #e2e8f0; background:#fff; color:#64748b;
+    border:1px solid var(--vti-borde, #e2e8f0); background:var(--vti-superficie, #fff); color:var(--vti-suave, #64748b);
     transition:border-color .12s, color .12s;
 }
-.invd-otro:hover { border-color:#94a3b8; color:#1e293b; }
+.invd-otro:hover { border-color:#94a3b8; color:var(--vti-tinta, #1e293b); }
 </style>
 @endpush
 @endonce

@@ -105,7 +105,7 @@
                 <div class="border rounded-3 h-100" data-permiso-grupo>
                     {{-- Cabecera del grupo con "seleccionar todo" --}}
                     <div class="d-flex align-items-center gap-2 px-3 py-2"
-                         style="background:#f8fafc;border-bottom:1px solid #e2e8f0;border-radius:.5rem .5rem 0 0">
+                         style="background:var(--vti-superficie-2, #f8fafc);border-bottom:1px solid var(--vti-borde, #e2e8f0);border-radius:.5rem .5rem 0 0">
                         <div class="form-check mb-0">
                             <input class="form-check-input grupo-toggle" type="checkbox"
                                    id="grupo_{{ Str::slug($grupo) }}">
@@ -120,7 +120,7 @@
                     {{-- Items del grupo --}}
                     <div class="px-3 py-2">
                         @foreach($mods as $mod)
-                        <div class="form-check py-1" style="border-bottom:1px dashed #f1f5f9">
+                        <div class="form-check py-1" style="border-bottom:1px dashed var(--vti-borde, #f1f5f9)">
                             <input class="form-check-input modulo-chk" type="checkbox"
                                    name="modulos[]" value="{{ $mod->id }}"
                                    id="mod_{{ $mod->id }}"

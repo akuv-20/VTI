@@ -35,7 +35,7 @@
         {{-- ── Datos generales ──────────────────────────────────────── --}}
         <div class="col-12">
             <div class="card border-0 shadow-sm rounded-3">
-                <div class="card-header fw-bold border-0" style="background:#f8fafc">
+                <div class="card-header fw-bold border-0" style="background:var(--vti-superficie-2, #f8fafc)">
                     <i class="bi bi-info-circle me-2 text-primary"></i>Datos de la línea
                 </div>
                 <div class="card-body">
@@ -60,7 +60,7 @@
                         </div>
                         <div class="col-6 col-md-4">
                             <div class="text-muted" style="font-size:.72rem;text-transform:uppercase;letter-spacing:.06em">Usuario actual</div>
-                            <div>{{ $lineas_telefonica->usuario->nombre ?? '—' }}</div>
+                            <div>@if($lineas_telefonica->usuario)<a href="{{ route('usuarios_telefonicos.show', $lineas_telefonica->usuario) }}" class="text-decoration-none fw-semibold">{{ $lineas_telefonica->usuario->nombre }} <i class="bi bi-person-badge" style="font-size:.8rem"></i></a>@else — @endif</div>
                         </div>
                         <div class="col-6 col-md-4">
                             <div class="text-muted" style="font-size:.72rem;text-transform:uppercase;letter-spacing:.06em">Empresa</div>
@@ -129,7 +129,7 @@
         <div class="col-12">
             <div class="card border-0 shadow-sm rounded-3">
                 <div class="card-header fw-bold border-0 d-flex align-items-center justify-content-between"
-                     style="background:#f8fafc">
+                     style="background:var(--vti-superficie-2, #f8fafc)">
                     <span><i class="bi bi-clock-history me-2 text-primary"></i>Historial de usuarios</span>
                     @if($lineas_telefonica->historialUsuarios->count() > 0)
                         <span class="badge rounded-pill bg-primary" style="font-size:.72rem">
@@ -170,7 +170,7 @@
                                         <td>
                                             @if($h->usuarioAnterior)
                                                 <span class="badge rounded-pill"
-                                                      style="background:#fef3c7;color:#92400e;font-weight:600;font-size:.78rem">
+                                                      style="background:var(--vti-p-ambar, #fef3c7);color:var(--vti-p-ambar-tx, #92400e);font-weight:600;font-size:.78rem">
                                                     {{ $h->usuarioAnterior->nombre }}
                                                 </span>
                                             @else
@@ -183,7 +183,7 @@
                                         <td>
                                             @if($h->usuarioNuevo)
                                                 <span class="badge rounded-pill"
-                                                      style="background:#dcfce7;color:#166534;font-weight:600;font-size:.78rem">
+                                                      style="background:var(--vti-p-verde, #dcfce7);color:var(--vti-p-verde-tx, #166534);font-weight:600;font-size:.78rem">
                                                     {{ $h->usuarioNuevo->nombre }}
                                                 </span>
                                             @else
@@ -204,7 +204,7 @@
         <div class="col-12">
             <div class="card border-0 shadow-sm rounded-3">
                 <div class="card-header fw-bold border-0 d-flex align-items-center justify-content-between"
-                     style="background:#f8fafc">
+                     style="background:var(--vti-superficie-2, #f8fafc)">
                     <span><i class="bi bi-cpu me-2 text-secondary"></i>Historial de IMEI / SIM</span>
                     @if($lineas_telefonica->historialImei->count() > 0)
                         <span class="badge rounded-pill bg-secondary" style="font-size:.72rem">
@@ -251,7 +251,7 @@
                                         <td>
                                             @if($h->valor_anterior)
                                                 <span class="font-monospace"
-                                                      style="font-size:.82rem;background:#fef3c7;color:#92400e;padding:2px 6px;border-radius:4px">
+                                                      style="font-size:.82rem;background:var(--vti-p-ambar, #fef3c7);color:var(--vti-p-ambar-tx, #92400e);padding:2px 6px;border-radius:4px">
                                                     {{ $h->valor_anterior }}
                                                 </span>
                                             @else
@@ -264,7 +264,7 @@
                                         <td>
                                             @if($h->valor_nuevo)
                                                 <span class="font-monospace"
-                                                      style="font-size:.82rem;background:#dcfce7;color:#166534;padding:2px 6px;border-radius:4px">
+                                                      style="font-size:.82rem;background:var(--vti-p-verde, #dcfce7);color:var(--vti-p-verde-tx, #166534);padding:2px 6px;border-radius:4px">
                                                     {{ $h->valor_nuevo }}
                                                 </span>
                                             @else
@@ -285,7 +285,7 @@
         <div class="col-12">
             <div class="card border-0 shadow-sm rounded-3">
                 <div class="card-header fw-bold border-0 d-flex align-items-center justify-content-between"
-                     style="background:#f8fafc">
+                     style="background:var(--vti-superficie-2, #f8fafc)">
                     <span><i class="bi bi-phone me-2 text-primary"></i>Historial de Aparatos</span>
                     @if($lineas_telefonica->historialAparato->count() > 0)
                         <span class="badge rounded-pill bg-primary" style="font-size:.72rem">
@@ -320,7 +320,7 @@
                                         <td>
                                             @if($h->aparatoAnterior)
                                                 <span class="badge rounded-pill"
-                                                      style="background:#fef3c7;color:#92400e;font-weight:600;font-size:.78rem">
+                                                      style="background:var(--vti-p-ambar, #fef3c7);color:var(--vti-p-ambar-tx, #92400e);font-weight:600;font-size:.78rem">
                                                     {{ $h->aparatoAnterior->marca->nombre ?? '' }} {{ $h->aparatoAnterior->modelo }}
                                                 </span>
                                             @else
@@ -331,7 +331,7 @@
                                         <td>
                                             @if($h->aparatoNuevo)
                                                 <span class="badge rounded-pill"
-                                                      style="background:#dcfce7;color:#166534;font-weight:600;font-size:.78rem">
+                                                      style="background:var(--vti-p-verde, #dcfce7);color:var(--vti-p-verde-tx, #166534);font-weight:600;font-size:.78rem">
                                                     {{ $h->aparatoNuevo->marca->nombre ?? '' }} {{ $h->aparatoNuevo->modelo }}
                                                 </span>
                                             @else
@@ -352,7 +352,7 @@
         <div class="col-12">
             <div class="card border-0 shadow-sm rounded-3">
                 <div class="card-header fw-bold border-0 d-flex align-items-center justify-content-between"
-                     style="background:#f8fafc">
+                     style="background:var(--vti-superficie-2, #f8fafc)">
                     <span><i class="bi bi-geo-alt me-2 text-warning"></i>Historial de Ubicaciones</span>
                     @if($lineas_telefonica->historialUbicacion->count() > 0)
                         <span class="badge rounded-pill bg-warning text-dark" style="font-size:.72rem">
@@ -387,7 +387,7 @@
                                         <td>
                                             @if($h->ubicacionAnterior)
                                                 <span class="badge rounded-pill"
-                                                      style="background:#fef3c7;color:#92400e;font-weight:600;font-size:.78rem">
+                                                      style="background:var(--vti-p-ambar, #fef3c7);color:var(--vti-p-ambar-tx, #92400e);font-weight:600;font-size:.78rem">
                                                     {{ $h->ubicacionAnterior->nombre }}
                                                 </span>
                                             @else
@@ -398,7 +398,7 @@
                                         <td>
                                             @if($h->ubicacionNueva)
                                                 <span class="badge rounded-pill"
-                                                      style="background:#dcfce7;color:#166534;font-weight:600;font-size:.78rem">
+                                                      style="background:var(--vti-p-verde, #dcfce7);color:var(--vti-p-verde-tx, #166534);font-weight:600;font-size:.78rem">
                                                     {{ $h->ubicacionNueva->nombre }}
                                                 </span>
                                             @else

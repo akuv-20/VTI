@@ -77,7 +77,7 @@
         </div>
         @if (Route::has('password.request'))
             <a href="{{ route('password.request') }}"
-               style="font-size:.82rem;color:#2563eb;text-decoration:none;font-weight:600">
+               style="font-size:.82rem;color:var(--vti-marca);text-decoration:none;font-weight:600">
                 ¿Olvidaste tu contraseña?
             </a>
         @endif

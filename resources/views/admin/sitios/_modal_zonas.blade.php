@@ -12,16 +12,16 @@
 @push('styles')
 <style>
     .zn-fila { display:flex; align-items:center; gap:.4rem; padding:.35rem .5rem;
-               border:1px solid #e2e8f0; border-radius:7px; margin-bottom:.35rem; }
+               border:1px solid var(--vti-borde, #e2e8f0); border-radius:7px; margin-bottom:.35rem; }
     .zn-fila input.nombre { border:0; background:none; font-size:.82rem; font-weight:600;
-                            color:#1e293b; flex:1 1 auto; min-width:0; padding:.15rem .2rem; }
-    .zn-fila input.nombre:focus { outline:0; background:#f8fafc; border-radius:4px; }
-    .zn-fila input.orden { width:52px; font-size:.72rem; text-align:center; padding:.15rem; border:1px solid #e2e8f0; border-radius:5px; }
-    .zn-uso { font-size:.68rem; color:#94a3b8; white-space:nowrap; }
+                            color:var(--vti-tinta, #1e293b); flex:1 1 auto; min-width:0; padding:.15rem .2rem; }
+    .zn-fila input.nombre:focus { outline:0; background:var(--vti-superficie-2, #f8fafc); border-radius:4px; }
+    .zn-fila input.orden { width:52px; font-size:.72rem; text-align:center; padding:.15rem; border:1px solid var(--vti-borde, #e2e8f0); border-radius:5px; }
+    .zn-uso { font-size:.68rem; color:var(--vti-suave, #94a3b8); white-space:nowrap; }
     .zn-fila button { border:0; background:none; color:#cbd5e1; padding:.1rem .3rem; line-height:1; }
     .zn-fila button:hover { color:#dc2626; }
-    .zn-fila.sucia { border-color:#fbbf24; background:#fffbeb; }
-    .zn-vacio { text-align:center; color:#94a3b8; font-size:.8rem; padding:1.2rem .5rem; }
+    .zn-fila.sucia { border-color:#fbbf24; background:var(--vti-p-ambar, #fffbeb); }
+    .zn-vacio { text-align:center; color:var(--vti-suave, #94a3b8); font-size:.8rem; padding:1.2rem .5rem; }
     .zn-aviso { font-size:.75rem; }
 </style>
 @endpush

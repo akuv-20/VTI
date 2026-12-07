@@ -23,13 +23,13 @@
             <div class="card-body p-4">
 
                 {{-- Info no editable --}}
-                <div class="d-flex align-items-center gap-3 mb-4 pb-3" style="border-bottom:1px solid #f1f5f9">
+                <div class="d-flex align-items-center gap-3 mb-4 pb-3" style="border-bottom:1px solid var(--vti-borde, #f1f5f9)">
                     @php
                         $iniciales = collect(explode(' ', $nombre))->take(2)->map(fn($p)=>strtoupper(substr($p,0,1)))->join('');
                         $enabled   = !(((int)$usuario->getFirstAttribute('useraccountcontrol')) & 2);
                     @endphp
                     <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white flex-shrink-0"
-                         style="width:52px;height:52px;font-size:1.1rem;background:{{ $enabled ? '#2563eb' : '#94a3b8' }}">
+                         style="width:52px;height:52px;font-size:1.1rem;background:{{ $enabled ? '#00695a' : '#94a3b8' }}">
                         {{ $iniciales }}
                     </div>
                     <div>

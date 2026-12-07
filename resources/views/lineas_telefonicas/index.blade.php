@@ -44,7 +44,8 @@
     </div>
 
     {{-- ── Filtros ─────────────────────────────────────────────────────────── --}}
-    <form action="{{ route('lineas_telefonicas.index') }}" method="GET" class="mb-3">
+    <x-vistas ruta="lineas_telefonicas.index" />
+    <form action="{{ route('lineas_telefonicas.index') }}" method="GET" class="mb-3" data-vti-vivo>
         {{-- Buscador --}}
         <div class="row g-2 mb-2">
             <div class="col-12 col-md-6 col-lg-5">
@@ -67,9 +68,9 @@
             <input type="hidden" name="sin_usuario" value="1">
             <div class="col-auto d-flex align-items-center">
                 <span class="badge rounded-pill d-inline-flex align-items-center gap-1"
-                      style="background:#fffbeb;color:#b45309;border:1px solid #fde68a;font-size:.72rem;font-weight:600">
+                      style="background:var(--vti-p-ambar, #fffbeb);color:var(--vti-p-ambar-tx, #b45309);border:1px solid var(--vti-p-ambar-bd, #fde68a);font-size:.72rem;font-weight:600">
                     <i class="bi bi-person-x-fill"></i>Solo líneas sin usuario
-                    <a href="{{ request()->fullUrlWithQuery(['sin_usuario' => null]) }}" class="text-decoration-none" style="color:#b45309" title="Quitar filtro">
+                    <a href="{{ request()->fullUrlWithQuery(['sin_usuario' => null]) }}" class="text-decoration-none" style="color:var(--vti-p-ambar-tx, #b45309)" title="Quitar filtro">
                         <i class="bi bi-x-lg"></i>
                     </a>
                 </span>
@@ -208,10 +209,10 @@
                     <td>{{ $linea->emisor->nombre ?? '—' }}</td>
                     <td>
                         @if($linea->usuario)
-                            <span class="badge rounded-pill"
-                                  style="background:#dcfce7;color:#166534;font-weight:600;font-size:.74rem">
+                            <a href="{{ route('usuarios_telefonicos.show', $linea->usuario) }}" class="text-decoration-none" title="Ficha de la persona"><span class="badge rounded-pill"
+                                  style="background:var(--vti-p-verde, #dcfce7);color:var(--vti-p-verde-tx, #166534);font-weight:600;font-size:.74rem">
                                 {{ $linea->usuario->nombre }}
-                            </span>
+                            </span></a>
                         @else
                             <span class="text-muted">—</span>
                         @endif
@@ -220,7 +221,7 @@
                         @php $ultHist = $linea->lastHistorialUsuario; @endphp
                         @if($ultHist && $ultHist->usuarioAnterior)
                             <span class="badge rounded-pill"
-                                  style="background:#fef3c7;color:#92400e;font-weight:600;font-size:.74rem"
+                                  style="background:var(--vti-p-ambar, #fef3c7);color:var(--vti-p-ambar-tx, #92400e);font-weight:600;font-size:.74rem"
                                   title="Cambio el {{ $ultHist->created_at->format('d/m/Y') }}">
                                 {{ $ultHist->usuarioAnterior->nombre }}
                             </span>
@@ -314,7 +315,7 @@
                     </td>
                     <td>
                         <div class="vti-actions">
-                            <a href="{{ route('lineas_telefonicas.show', $linea->id) }}" class="vti-btn-view" title="Ver detalle">
+                            <a href="{{ route('lineas_telefonicas.show', $linea->id) }}" class="vti-btn-view" title="Ver detalle" data-vti-panel>
                                 <i class="bi bi-eye-fill"></i>
                             </a>
                             <a href="{{ route('lineas_telefonicas.edit', $linea->id) }}" class="vti-btn-edit" title="Editar">

@@ -247,8 +247,12 @@
 
     // Disparadores con preselección (p. ej. desde la ficha/listado de un equipo):
     // abren el modal saltándose el buscador, con el destino ya fijado.
-    document.querySelectorAll('.btn-acta-preset').forEach(function (b) {
-        b.addEventListener('click', function () {
+    // Delegado en el documento: sigue valiendo cuando la tabla se refresca
+    // en el lugar (tablas vivas) o el botón llega dentro del panel lateral.
+    document.addEventListener('click', function (e) {
+        const b = e.target.closest('.btn-acta-preset');
+        if (!b) return;
+        {
             abrirModal();
             form.setAttribute('action', b.dataset.target);
             input.closest('.mb-3').style.display = 'none';
@@ -260,7 +264,7 @@
             setText('resZona',    b.dataset.zona || '—');
             setText('resEquipo',  (b.dataset.equipo || '—') + (b.dataset.propiedad ? ' · ' + b.dataset.propiedad : ''));
             setText('resEmisor',  b.dataset.emisor || '—');
-        });
+        }
     });
     modalEl?.addEventListener('click', function (e) {
         if (!fallbackBackdrop) return;

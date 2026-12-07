@@ -19,49 +19,49 @@
 
 @section('content')
 <style>
-    .sf-card { background:#fff; border:1px solid #e2e8f0; border-radius:10px; margin-bottom:1.1rem; }
-    .sf-card > h6 { font-size:.78rem; font-weight:700; color:#334155; text-transform:uppercase; letter-spacing:.05em;
-                    margin:0; padding:.75rem 1.1rem; border-bottom:1px solid #f1f5f9; display:flex; align-items:center; gap:.4rem; }
-    .sf-card > h6 .rt { margin-left:auto; font-size:.7rem; font-weight:400; text-transform:none; letter-spacing:0; color:#94a3b8; }
+    .sf-card { background:var(--vti-superficie, #fff); border:1px solid var(--vti-borde, #e2e8f0); border-radius:10px; margin-bottom:1.1rem; }
+    .sf-card > h6 { font-size:.78rem; font-weight:700; color:var(--vti-texto, #334155); text-transform:uppercase; letter-spacing:.05em;
+                    margin:0; padding:.75rem 1.1rem; border-bottom:1px solid var(--vti-borde, #f1f5f9); display:flex; align-items:center; gap:.4rem; }
+    .sf-card > h6 .rt { margin-left:auto; font-size:.7rem; font-weight:400; text-transform:none; letter-spacing:0; color:var(--vti-suave, #94a3b8); }
     .sf-body { padding:1rem 1.1rem; }
     .sf-hero { display:flex; gap:1.1rem; align-items:flex-start; flex-wrap:wrap; }
-    .sf-hero .portada { width:190px; height:130px; border-radius:9px; overflow:hidden; background:#f1f5f9; flex:0 0 auto;
+    .sf-hero .portada { width:190px; height:130px; border-radius:9px; overflow:hidden; background:var(--vti-superficie-2, #f1f5f9); flex:0 0 auto;
                         display:flex; align-items:center; justify-content:center; }
     .sf-hero .portada img { width:100%; height:100%; object-fit:cover; }
     .sf-hero .portada i { font-size:2.6rem; color:#cbd5e1; }
     .sf-badge { display:inline-block; font-size:.7rem; font-weight:700; padding:2px 10px; border-radius:20px; color:#fff; }
-    .sf-tipo { display:inline-block; font-size:.7rem; font-weight:600; padding:2px 10px; border-radius:6px; background:#eef2ff; color:#4338ca; }
-    .sf-comp { height:7px; background:#f1f5f9; border-radius:4px; overflow:hidden; max-width:280px; }
+    .sf-tipo { display:inline-block; font-size:.7rem; font-weight:600; padding:2px 10px; border-radius:6px; background:var(--vti-p-violeta, #eef2ff); color:var(--vti-p-violeta-tx, #4338ca); }
+    .sf-comp { height:7px; background:var(--vti-superficie-2, #f1f5f9); border-radius:4px; overflow:hidden; max-width:280px; }
     .sf-comp span { display:block; height:100%; }
-    .sf-falta { font-size:.7rem; color:#b45309; background:#fffbeb; border:1px solid #fde68a; border-radius:6px; padding:.4rem .6rem; margin-top:.5rem; }
+    .sf-falta { font-size:.7rem; color:var(--vti-p-ambar-tx, #b45309); background:var(--vti-p-ambar, #fffbeb); border:1px solid var(--vti-p-ambar-bd, #fde68a); border-radius:6px; padding:.4rem .6rem; margin-top:.5rem; }
     /* Marca de "esto mueve el porcentaje". Discreta a propósito: acompaña a la
        etiqueta sin competir con el asterisco de los campos obligatorios. */
     .sf-req { display:inline-block; width:6px; height:6px; border-radius:50%; margin-left:5px;
               vertical-align:middle; }
     .sf-req.ok    { background:#86efac; }
-    .sf-req.falta { background:#fff; border:1.5px solid #fbbf24; }
-    .sf-leyenda { font-size:.68rem; color:#94a3b8; margin-top:.45rem; display:flex; align-items:center; gap:.35rem; flex-wrap:wrap; }
+    .sf-req.falta { background:var(--vti-superficie, #fff); border:1.5px solid #fbbf24; }
+    .sf-leyenda { font-size:.68rem; color:var(--vti-suave, #94a3b8); margin-top:.45rem; display:flex; align-items:center; gap:.35rem; flex-wrap:wrap; }
     .sf-leyenda .sf-req { margin-left:0; }
-    .sf-terreno { border:1px dashed #e2e8f0; border-radius:8px; padding:.6rem .7rem; margin-bottom:1rem; background:#fcfcfd; }
-    .sf-terreno .tit { font-size:.66rem; font-weight:700; color:#94a3b8; text-transform:uppercase; letter-spacing:.03em; margin-bottom:.45rem; }
+    .sf-terreno { border:1px dashed var(--vti-borde, #e2e8f0); border-radius:8px; padding:.6rem .7rem; margin-bottom:1rem; background:#fcfcfd; }
+    .sf-terreno .tit { font-size:.66rem; font-weight:700; color:var(--vti-suave, #94a3b8); text-transform:uppercase; letter-spacing:.03em; margin-bottom:.45rem; }
     .sf-terreno .fila { display:flex; align-items:center; gap:.4rem; font-size:.76rem; padding:.15rem 0; }
     .sf-terreno .fila .sf-req { margin-left:0; flex:0 0 auto; }
-    .sf-terreno .rot { color:#64748b; }
-    .sf-terreno .val { margin-left:auto; color:#1e293b; font-weight:600; }
+    .sf-terreno .rot { color:var(--vti-suave, #64748b); }
+    .sf-terreno .val { margin-left:auto; color:var(--vti-tinta, #1e293b); font-weight:600; }
     .sf-terreno .val.vacio { color:#cbd5e1; font-weight:400; font-style:italic; }
     .sf-terreno .ir { display:inline-block; margin-top:.5rem; font-size:.72rem; text-decoration:none; color:#7c3aed; }
     .sf-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:.75rem 1rem; }
-    .sf-f label { font-size:.7rem; color:#94a3b8; display:block; margin-bottom:2px; font-weight:600; text-transform:uppercase; letter-spacing:.03em; }
+    .sf-f label { font-size:.7rem; color:var(--vti-suave, #94a3b8); display:block; margin-bottom:2px; font-weight:600; text-transform:uppercase; letter-spacing:.03em; }
     .sf-chk { display:flex; align-items:center; gap:1.2rem; flex-wrap:wrap; }
-    .sf-host { display:flex; align-items:center; gap:.6rem; padding:.5rem .7rem; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:.45rem; }
-    .sf-host.roto { border-color:#d8b4fe; background:#faf5ff; }
+    .sf-host { display:flex; align-items:center; gap:.6rem; padding:.5rem .7rem; border:1px solid var(--vti-borde, #e2e8f0); border-radius:8px; margin-bottom:.45rem; }
+    .sf-host.roto { border-color:#d8b4fe; background:var(--vti-p-violeta, #faf5ff); }
     .sf-dot { width:10px; height:10px; border-radius:50%; flex:0 0 auto; }
-    .sf-eq { border:1px solid #e2e8f0; border-radius:9px; padding:.7rem .85rem; margin-bottom:.6rem; }
+    .sf-eq { border:1px solid var(--vti-borde, #e2e8f0); border-radius:9px; padding:.7rem .85rem; margin-bottom:.6rem; }
     .sf-eq .cab { display:flex; align-items:center; gap:.5rem; }
-    .sf-eq .cab .ic { width:32px; height:32px; border-radius:8px; background:#f8fafc; display:flex; align-items:center; justify-content:center; color:#64748b; }
-    .sf-eq .datos { font-size:.74rem; color:#64748b; display:flex; gap:.9rem; flex-wrap:wrap; margin-top:.35rem; }
+    .sf-eq .cab .ic { width:32px; height:32px; border-radius:8px; background:var(--vti-superficie-2, #f8fafc); display:flex; align-items:center; justify-content:center; color:var(--vti-suave, #64748b); }
+    .sf-eq .datos { font-size:.74rem; color:var(--vti-suave, #64748b); display:flex; gap:.9rem; flex-wrap:wrap; margin-top:.35rem; }
     .sf-fotos { display:grid; grid-template-columns:repeat(auto-fill,minmax(124px,1fr)); gap:.6rem; }
-    .sf-foto { position:relative; border-radius:8px; overflow:hidden; background:#f1f5f9; aspect-ratio:4/3; }
+    .sf-foto { position:relative; border-radius:8px; overflow:hidden; background:var(--vti-superficie-2, #f1f5f9); aspect-ratio:4/3; }
     .sf-foto img { width:100%; height:100%; object-fit:cover; cursor:zoom-in; }
     .sf-foto .cap { position:absolute; left:0; right:0; bottom:0; background:rgba(15,23,42,.72); color:#fff; font-size:.62rem; padding:2px 5px; }
     .sf-foto .acc { position:absolute; top:3px; right:3px; display:flex; gap:2px; }
@@ -78,6 +78,9 @@
         <div class="d-flex gap-2">
             <a href="{{ route('admin.sitios.terreno.ficha', $sitio) }}" class="btn btn-outline-secondary btn-sm" title="Vista para celular">
                 <i class="bi bi-phone"></i>
+            </a>
+            <a href="{{ route('admin.sitios.resumen', $sitio) }}" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-bullseye me-1"></i>Ficha 360°
             </a>
             @if($sitio->mapa)
             <a href="{{ route('admin.monitoreo.mapas.show', $sitio->mapa) }}" class="btn btn-outline-secondary btn-sm">
@@ -102,9 +105,9 @@
                 <div class="mb-2">
                     <span class="sf-tipo"><i class="bi {{ $sitio->icono }} me-1"></i>{{ $sitio->tipo_label }}</span>
                     <span class="sf-badge" style="background:{{ $sitio->estado_enlace_color }}">{{ $sitio->estado_enlace_label }}</span>
-                    @if($sitio->estacional)<span class="sf-tipo" style="background:#fef3c7;color:#92400e"><i class="bi bi-calendar-range me-1"></i>Estacional</span>@endif
+                    @if($sitio->estacional)<span class="sf-tipo" style="background:var(--vti-p-ambar, #fef3c7);color:var(--vti-p-ambar-tx, #92400e)"><i class="bi bi-calendar-range me-1"></i>Estacional</span>@endif
                 </div>
-                <div style="font-size:.8rem;color:#475569;line-height:1.7">
+                <div style="font-size:.8rem;color:var(--vti-texto, #475569);line-height:1.7">
                     @if($sitio->empresa)<div><i class="bi bi-building me-1 text-muted"></i>{{ $sitio->empresa->nombre }}</div>@endif
                     @if($sitio->comuna || $sitio->region)
                         <div><i class="bi bi-geo-alt me-1 text-muted"></i>{{ collect([$sitio->comuna, $sitio->region])->filter()->implode(', ') }}</div>
@@ -134,7 +137,7 @@
                 </div>
             </div>
             <div style="flex:0 0 220px">
-                <label style="font-size:.7rem;color:#94a3b8;font-weight:600;text-transform:uppercase">Completitud de la ficha</label>
+                <label style="font-size:.7rem;color:var(--vti-suave, #94a3b8);font-weight:600;text-transform:uppercase">Completitud de la ficha</label>
                 <div class="d-flex align-items-center gap-2 mb-1">
                     <div class="sf-comp flex-grow-1">
                         <span style="width:{{ $sitio->completitud }}%;background:{{ $sitio->completitud >= 80 ? '#16a34a' : ($sitio->completitud >= 40 ? '#d97706' : '#dc2626') }}"></span>
@@ -516,7 +519,7 @@
                                 @if($sinIp)
                                 {{-- No es una caida: el host no tiene IP ni nombre resoluble en
                                      CheckMK, asi que nunca se midio. Se arregla alla, no aqui. --}}
-                                <div style="font-size:.68rem;color:#b45309">
+                                <div style="font-size:.68rem;color:var(--vti-p-ambar-tx, #b45309)">
                                     Sin IP en CheckMK, por eso lo reporta caido sin haberlo medido.
                                 </div>
                                 @endif
@@ -569,7 +572,7 @@
                             <div class="ic"><i class="bi {{ $eq->icono }}"></i></div>
                             <div style="flex:1 1 auto;min-width:0">
                                 <div style="font-size:.84rem;font-weight:600">{{ $eq->nombre }}</div>
-                                <div style="font-size:.7rem;color:#94a3b8">
+                                <div style="font-size:.7rem;color:var(--vti-suave, #94a3b8)">
                                     {{ $eq->tipo_label }}@if($eq->marca_modelo) · {{ $eq->marca_modelo }}@endif
                                 </div>
                             </div>

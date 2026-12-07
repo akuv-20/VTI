@@ -7,9 +7,11 @@ use App\Models\ImportacionMovistarDetalle;
 use App\Models\LineaTelefonica;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use PhpOffice\PhpSpreadsheet\IOFactory;
-use ZipArchive;
+use App\Services\Importaciones\AsistenteImportacion;
+use App\Services\Importaciones\ErrorImportacion;
+use App\Services\Importaciones\LectorMovistar;
 
+/** Facturas de Movistar. La lectura del ZIP está en LectorMovistar; el asistente, en AsistenteImportacion. */
 class ImportacionMovistarController extends Controller
 {
     public function __construct()
@@ -33,153 +35,94 @@ class ImportacionMovistarController extends Controller
         return view('importaciones_movistar.create');
     }
 
-    public function store(Request $request)
+    /**
+     * Paso 2 del asistente: sube el ZIP, lo lee y devuelve la vista previa
+     * (JSON) sin guardar nada. El archivo queda aparte hasta confirmar.
+     */
+    public function previsualizar(Request $request)
     {
-        $request->validate([
-            'archivo' => 'required|file|mimes:zip|max:20480',
-        ]);
-
-        // Extraer ZIP y obtener el .xlsx
-        $zip = new ZipArchive();
-        $zipPath = $request->file('archivo')->getRealPath();
-        $originalName = $request->file('archivo')->getClientOriginalName();
-
-        if ($zip->open($zipPath) !== true) {
-            return back()->withErrors(['archivo' => 'No se pudo abrir el archivo ZIP.']);
-        }
-
-        $xlsxName = null;
-        for ($i = 0; $i < $zip->numFiles; $i++) {
-            $name = $zip->getNameIndex($i);
-            if (str_ends_with(strtolower($name), '.xlsx')) {
-                $xlsxName = $name;
-                break;
-            }
-        }
-
-        if (!$xlsxName) {
-            $zip->close();
-            return back()->withErrors(['archivo' => 'El ZIP no contiene ningún archivo .xlsx.']);
-        }
-
-        $tmpXlsx = tempnam(sys_get_temp_dir(), 'movistar_') . '.xlsx';
-        file_put_contents($tmpXlsx, $zip->getFromName($xlsxName));
-        $zip->close();
-
-        // Detectar tipo de servicio desde el nombre del xlsx
-        $codigoServicio = explode('_', basename($xlsxName))[0];
-        $tipoServicio = $codigoServicio === '11502573' ? 'BAM' : 'Movil';
+        $request->validate(['archivo' => 'required|file|mimes:zip|max:20480']);
+        $token  = AsistenteImportacion::guardarTemporal($request->file('archivo'), 'movistar');
+        $previa = AsistenteImportacion::recuperar($token, 'movistar');
 
         try {
-            $spreadsheet = IOFactory::load($tmpXlsx);
-            $sheet = $spreadsheet->getSheetByName('BASE');
+            $leido = LectorMovistar::leer($previa['absoluta']);
+        } catch (ErrorImportacion $e) {
+            AsistenteImportacion::olvidar($token);
+            return response()->json(['mensaje' => $e->getMessage()], 422);
+        }
+        $leido['filas'] = AsistenteImportacion::cruzar($leido['filas']);
+        $vista = AsistenteImportacion::vistaPrevia($leido, 'Movistar', ImportacionMovistar::class, ImportacionMovistarDetalle::class, 'importaciones_movistar.show');
+        $vista['meta'] += [
+            'archivo' => $previa['nombre'],
+            'periodo' => $leido['periodo_cobro'],
+            'emision' => \Carbon\Carbon::parse($leido['fecha_emision'])->format('d-m-Y'),
+        ];
 
-            if (!$sheet) {
-                return back()->withErrors(['archivo' => 'No se encontró la hoja BASE en el Excel.']);
+        return response()->json(['token' => $token] + $vista);
+    }
+
+    /**
+     * Paso 3: guarda la importación. Con `token` usa el archivo de la vista
+     * previa; sin él acepta el ZIP directo (el formulario de siempre).
+     */
+    public function store(Request $request)
+    {
+        $token = $request->input('token');
+        if ($token) {
+            $previa = AsistenteImportacion::recuperar($token, 'movistar');
+            if (!$previa) {
+                return redirect()->route('importaciones_movistar.create')->withErrors(['archivo' => 'La vista previa venció. Vuelve a subir el archivo.']);
             }
-
-            $rows = $sheet->toArray(null, true, true, false);
-
-            if (count($rows) < 2) {
-                return back()->withErrors(['archivo' => 'El archivo no contiene datos.']);
-            }
-
-            // Leer metadatos de la primera fila de datos (fila 2, índice 1)
-            $meta = $rows[1];
-            $folio          = (string) ($meta[4] ?? '');
-            $fechaEmisionRaw = (string) ($meta[5] ?? '');
-            $periodoCobro   = (string) ($meta[7] ?? '');
-
-            // Parsear fecha dd-mm-yyyy
-            $fechaEmision = \Carbon\Carbon::createFromFormat('d-m-Y', $fechaEmisionRaw)->toDateString();
-
-            // Extraer año y mes del periodo: "01/04/26 hasta 30/04/26"
-            preg_match('/(\d{2})\/(\d{2})\/(\d{2})/', $periodoCobro, $m);
-            $periodoMes  = (int) $m[2];
-            $periodoAnio = 2000 + (int) $m[3];
-
-            // Verificar duplicado
-            if (ImportacionMovistar::where('folio', $folio)->where('tipo_servicio', $tipoServicio)->exists()) {
-                return back()->withErrors(['archivo' => "El folio $folio ($tipoServicio) ya fue importado anteriormente."]);
-            }
-
-            DB::transaction(function () use (
-                $folio, $tipoServicio, $codigoServicio, $fechaEmision,
-                $periodoCobro, $periodoMes, $periodoAnio, $originalName, $rows
-            ) {
-                $importacion = ImportacionMovistar::create([
-                    'folio'           => $folio,
-                    'tipo_servicio'   => $tipoServicio,
-                    'codigo_servicio' => $codigoServicio,
-                    'fecha_emision'   => $fechaEmision,
-                    'periodo_cobro'   => $periodoCobro,
-                    'periodo_anio'    => $periodoAnio,
-                    'periodo_mes'     => $periodoMes,
-                    'archivo_nombre'  => $originalName,
-                    'total_lineas'    => 0,
-                ]);
-
-                // Agrupar por número de servicio: sumar Total Neto (col 21, índice 20)
-                // y conservar plan/producto de la primera fila de cada línea
-                $agrupado = [];
-                foreach (array_slice($rows, 1) as $row) {
-                    $numeroServicio = (string) ($row[8] ?? '');
-                    if (!$numeroServicio) continue;
-
-                    if (!isset($agrupado[$numeroServicio])) {
-                        $agrupado[$numeroServicio] = [
-                            'plan_tarifario' => substr((string) ($row[3] ?? ''), 0, 255) ?: null,
-                            'producto'       => substr((string) ($row[10] ?? ''), 0, 255) ?: null,
-                            'monto'          => 0,
-                        ];
-                    }
-                    // Sumar Total Neto (índice 20 = columna 21 del Excel)
-                    $totalNeto = $row[20] ?? null;
-                    if (is_numeric($totalNeto)) {
-                        $agrupado[$numeroServicio]['monto'] += (float) $totalNeto;
-                    }
-                }
-
-                $detalles = [];
-                foreach ($agrupado as $numeroServicio => $datos) {
-                    // Normalizar: quitar prefijo 56 si el número empieza con él
-                    $numeroNormalizado = preg_match('/^56(\d{9})$/', $numeroServicio, $nm)
-                        ? $nm[1]
-                        : $numeroServicio;
-
-                    $linea = LineaTelefonica::where('linea', $numeroNormalizado)->first()
-                          ?? LineaTelefonica::where('linea', $numeroServicio)->first();
-
-                    $detalles[] = [
-                        'id_importacion'      => $importacion->id,
-                        'numero_servicio'     => $numeroServicio,
-                        'plan_tarifario'      => $datos['plan_tarifario'],
-                        'producto'            => $datos['producto'],
-                        'monto'               => $datos['monto'],
-                        'id_linea_telefonica' => $linea?->id,
-                        'created_at'          => now(),
-                        'updated_at'          => now(),
-                    ];
-                }
-
-                // Insertar en lotes
-                foreach (array_chunk($detalles, 200) as $chunk) {
-                    ImportacionMovistarDetalle::insert($chunk);
-                }
-
-                $importacion->update(['total_lineas' => count($detalles)]);
-            });
-
-        } finally {
-            @unlink($tmpXlsx);
+            [$ruta, $nombre] = [$previa['absoluta'], $previa['nombre']];
+        } else {
+            $request->validate(['archivo' => 'required|file|mimes:zip|max:20480']);
+            [$ruta, $nombre] = [$request->file('archivo')->getRealPath(), $request->file('archivo')->getClientOriginalName()];
         }
 
-        $importacion = ImportacionMovistar::where('folio', $folio)
-            ->where('tipo_servicio', $tipoServicio)
-            ->first();
+        try {
+            $leido = LectorMovistar::leer($ruta);
+        } catch (ErrorImportacion $e) {
+            return back()->withErrors(['archivo' => $e->getMessage()]);
+        }
+        if (ImportacionMovistar::where('folio', $leido['folio'])->where('tipo_servicio', $leido['tipo_servicio'])->exists()) {
+            return back()->withErrors(['archivo' => "El folio {$leido['folio']} ({$leido['tipo_servicio']}) ya fue importado anteriormente."]);
+        }
+        $filas = AsistenteImportacion::cruzar($leido['filas']);
+
+        $importacion = DB::transaction(function () use ($leido, $filas, $nombre) {
+            $importacion = ImportacionMovistar::create([
+                'folio'           => $leido['folio'],
+                'tipo_servicio'   => $leido['tipo_servicio'],
+                'codigo_servicio' => $leido['codigo_servicio'],
+                'fecha_emision'   => $leido['fecha_emision'],
+                'periodo_cobro'   => $leido['periodo_cobro'],
+                'periodo_anio'    => $leido['periodo_anio'],
+                'periodo_mes'     => $leido['periodo_mes'],
+                'archivo_nombre'  => $nombre,
+                'total_lineas'    => count($filas),
+            ]);
+            $ahora = now();
+            $detalles = array_map(fn($f) => [
+                'id_importacion'      => $importacion->id,
+                'numero_servicio'     => $f['numero'],
+                'plan_tarifario'      => $f['plan'],
+                'producto'            => $f['producto'],
+                'monto'               => $f['monto'],
+                'id_linea_telefonica' => $f['id_linea'],
+                'created_at'          => $ahora,
+                'updated_at'          => $ahora,
+            ], $filas);
+            foreach (array_chunk($detalles, 200) as $chunk) {
+                ImportacionMovistarDetalle::insert($chunk);
+            }
+            return $importacion;
+        });
+        if ($token) AsistenteImportacion::olvidar($token);
+        AsistenteImportacion::avisar('Movistar', $importacion, $filas, 'importaciones_movistar.show', 'importaciones_movistar.index');
 
         return redirect()->route('importaciones_movistar.show', $importacion)
-            ->with('success', "Importación procesada: $folio ($tipoServicio).");
+            ->with('success', "Importación procesada: {$leido['folio']} ({$leido['tipo_servicio']}).");
     }
 
     public function show(ImportacionMovistar $importaciones_movistar)

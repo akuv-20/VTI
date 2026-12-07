@@ -3,30 +3,30 @@
 @push('styles')
 <style>
     #resultado-busqueda .factura-resultado-item {
-        border: 1px solid #e2e8f0;
+        border: 1px solid var(--vti-borde, #e2e8f0);
         border-radius: 8px;
         padding: 10px 14px;
         margin-bottom: 6px;
-        background: #fff;
+        background: var(--vti-superficie, #fff);
         display: flex;
         align-items: center;
         gap: 12px;
         font-size: .84rem;
         transition: border-color .15s;
     }
-    #resultado-busqueda .factura-resultado-item:hover { border-color: #93c5fd; }
+    #resultado-busqueda .factura-resultado-item:hover { border-color: #9fd1c2; }
     #resultado-busqueda .factura-resultado-item .info { flex: 1; min-width: 0; }
     #resultado-busqueda .factura-resultado-item .nro {
-        font-weight: 700; font-size: .92rem; color: #1e293b;
+        font-weight: 700; font-size: .92rem; color: var(--vti-tinta, #1e293b);
     }
     #resultado-busqueda .factura-resultado-item .prov {
-        color: #475569; font-size: .8rem; margin-top: 1px;
+        color: var(--vti-texto, #475569); font-size: .8rem; margin-top: 1px;
     }
     #resultado-busqueda .factura-resultado-item .meta {
-        color: #94a3b8; font-size: .75rem; margin-top: 1px;
+        color: var(--vti-suave, #94a3b8); font-size: .75rem; margin-top: 1px;
     }
     #resultado-busqueda .factura-resultado-item .monto {
-        font-weight: 600; color: #0f172a; font-size: .88rem; white-space: nowrap;
+        font-weight: 600; color: var(--vti-tinta, #0f172a); font-size: .88rem; white-space: nowrap;
     }
     #tabla-seleccionadas tbody tr td { font-size: .84rem; vertical-align: middle; }
     .spinner-busqueda { display: none; }
@@ -61,7 +61,7 @@
 
                 {{-- Observación --}}
                 <div class="card border-0 shadow-sm rounded-3 mb-4">
-                    <div class="card-header fw-bold border-0" style="background:#f8fafc;font-size:.88rem">
+                    <div class="card-header fw-bold border-0" style="background:var(--vti-superficie-2, #f8fafc);font-size:.88rem">
                         <i class="bi bi-pencil me-2 text-primary"></i>Observación (opcional)
                     </div>
                     <div class="card-body">
@@ -74,7 +74,7 @@
 
                 {{-- Buscador de facturas --}}
                 <div class="card border-0 shadow-sm rounded-3 mb-4">
-                    <div class="card-header fw-bold border-0" style="background:#f8fafc;font-size:.88rem">
+                    <div class="card-header fw-bold border-0" style="background:var(--vti-superficie-2, #f8fafc);font-size:.88rem">
                         <i class="bi bi-search me-2 text-primary"></i>Buscar y agregar facturas
                         <small class="text-muted fw-normal ms-2">Facturas sin entrega o ya incluidas en ésta</small>
                     </div>
@@ -96,7 +96,7 @@
                 {{-- Facturas seleccionadas --}}
                 <div class="card border-0 shadow-sm rounded-3 mb-4">
                     <div class="card-header fw-bold border-0 d-flex align-items-center justify-content-between"
-                         style="background:#f8fafc;font-size:.88rem">
+                         style="background:var(--vti-superficie-2, #f8fafc);font-size:.88rem">
                         <span><i class="bi bi-list-check me-2 text-success"></i>Facturas en esta entrega</span>
                         <span class="badge bg-success rounded-pill" id="badge-count">0</span>
                     </div>
@@ -197,7 +197,7 @@
                 <td class="text-muted">${escHtml(f.descripcion)}</td>
                 <td class="text-muted" style="font-size:.78rem">${escHtml(f.cuenta_contable)}</td>
                 <td style="text-align:right;font-weight:600">${fmt(f.total)}</td>
-                <td style="text-align:right;color:#475569">${fmt(f.valor_neto)}</td>
+                <td style="text-align:right;color:var(--vti-texto, #475569)">${fmt(f.valor_neto)}</td>
                 <td>
                     <button type="button" class="btn btn-link btn-sm text-danger p-0"
                             onclick="quitarFactura(${id})" title="Quitar">

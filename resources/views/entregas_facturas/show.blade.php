@@ -50,7 +50,7 @@
     {{-- Tabla de facturas --}}
     <div class="card border-0 shadow-sm rounded-3">
         <div class="card-header fw-bold border-0 d-flex align-items-center justify-content-between"
-             style="background:#f8fafc">
+             style="background:var(--vti-superficie-2, #f8fafc)">
             <span><i class="bi bi-list-check me-2 text-success"></i>Facturas incluidas</span>
             <span class="badge rounded-pill bg-success" style="font-size:.72rem">
                 {{ $entrega->items->count() }} {{ $entrega->items->count() === 1 ? 'factura' : 'facturas' }}
@@ -102,7 +102,7 @@
                             <td style="text-align:right;font-weight:600">
                                 $ {{ number_format($f->total, 0, ',', '.') }}
                             </td>
-                            <td style="text-align:right;color:#475569">
+                            <td style="text-align:right;color:var(--vti-texto, #475569)">
                                 $ {{ number_format($f->valor_neto, 0, ',', '.') }}
                             </td>
                             <td class="text-muted">{{ $f->oc ?? '—' }}</td>

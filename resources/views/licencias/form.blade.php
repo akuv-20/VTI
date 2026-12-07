@@ -7,11 +7,11 @@
 @section('content')
 <style>
     .lf-card { border:0; border-radius:.75rem; box-shadow:0 1px 3px rgba(15,23,42,.08); }
-    .lf-card .card-header { background:#fff; font-weight:600; border-bottom:1px solid #eef2f7; padding:.6rem 1rem; }
+    .lf-card .card-header { background:var(--vti-superficie, #fff); font-weight:600; border-bottom:1px solid #eef2f7; padding:.6rem 1rem; }
     .lf-dur .btn { min-width:4.5rem; }
-    .lf-vence { font-size:.82rem; color:#475569; }
-    .lf-ayuda { font-size:.75rem; color:#64748b; }
-    .lf-op { font-size:.75rem; color:#64748b; }
+    .lf-vence { font-size:.82rem; color:var(--vti-texto, #475569); }
+    .lf-ayuda { font-size:.75rem; color:var(--vti-suave, #64748b); }
+    .lf-op { font-size:.75rem; color:var(--vti-suave, #64748b); }
 </style>
 
 @php

@@ -5,10 +5,10 @@
 @section('content')
 <style>
     .tf-wrap { max-width:620px; margin:0 auto; }
-    .tf-card { background:#fff; border:1px solid #e2e8f0; border-radius:11px; padding:1rem 1.1rem; margin-bottom:.9rem; }
-    .tf-card h6 { font-size:.74rem; font-weight:700; color:#334155; text-transform:uppercase; letter-spacing:.05em; margin-bottom:.75rem; }
+    .tf-card { background:var(--vti-superficie, #fff); border:1px solid var(--vti-borde, #e2e8f0); border-radius:11px; padding:1rem 1.1rem; margin-bottom:.9rem; }
+    .tf-card h6 { font-size:.74rem; font-weight:700; color:var(--vti-texto, #334155); text-transform:uppercase; letter-spacing:.05em; margin-bottom:.75rem; }
     .tf-f { margin-bottom:.8rem; }
-    .tf-f label { font-size:.76rem; color:#475569; font-weight:600; display:block; margin-bottom:.25rem; }
+    .tf-f label { font-size:.76rem; color:var(--vti-texto, #475569); font-weight:600; display:block; margin-bottom:.25rem; }
     /* Controles grandes: se usan con el dedo, no con mouse */
     .tf-f .form-control, .tf-f .form-select { font-size:1rem; padding:.55rem .7rem; }
     .tf-gps { display:flex; gap:.5rem; align-items:center; }
@@ -30,7 +30,7 @@
     .tf-nohay { display:flex; gap:.35rem; }
     .tf-nohay input { flex:1 1 auto; min-width:0; }
     .tf-nohay button { flex:0 0 auto; font-size:.8rem; white-space:nowrap; }
-    .tf-nohay button.puesto { background:#e2e8f0; border-color:#cbd5e1; color:#334155; }
+    .tf-nohay button.puesto { background:#e2e8f0; border-color:var(--vti-borde, #cbd5e1); color:#334155; }
     .tf-opts .btn { flex:1 1 auto; min-height:48px; min-width:52px; font-size:.85rem;
                     padding:.45rem .3rem; display:flex; align-items:center; justify-content:center; }
     .tf-opts .btn-check:checked + .btn { background:#7c3aed; border-color:#7c3aed; color:#fff; }
@@ -39,7 +39,7 @@
        El nombre va angosto y las etiquetas abreviadas para que los cuatro
        botones entren en una sola línea a 375 px. */
     .tf-op { display:flex; align-items:center; gap:.4rem; margin-bottom:.4rem; }
-    .tf-op-nombre { flex:0 0 62px; font-size:.78rem; font-weight:600; color:#334155; }
+    .tf-op-nombre { flex:0 0 62px; font-size:.78rem; font-weight:600; color:var(--vti-texto, #334155); }
     .tf-op .tf-opts { flex:1 1 auto; gap:.25rem; flex-wrap:nowrap; }
     .tf-op .tf-opts .btn { font-size:.76rem; padding:.4rem .1rem; min-width:0; }
 </style>
@@ -52,7 +52,7 @@
             <a href="{{ route('admin.sitios.terreno') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i></a>
         </div>
 
-        <div class="d-flex justify-content-between align-items-center mb-2" style="font-size:.78rem;color:#64748b">
+        <div class="d-flex justify-content-between align-items-center mb-2" style="font-size:.78rem;color:var(--vti-suave, #64748b)">
             <span>Ficha {{ $sitio->completitud }}% completa</span>
             <a href="{{ route('admin.sitios.show', $sitio) }}" style="font-size:.75rem">Ficha completa (escritorio) →</a>
         </div>
@@ -109,7 +109,7 @@
             <div class="tf-card">
                 <h6><i class="bi bi-shield-lock me-1"></i>VPN al datacenter</h6>
                 @include('admin.sitios._tri', ['name' => 'vpn', 'label' => '¿Tiene VPN al datacenter?', 'valor' => $sitio->vpn])
-                <div class="tf-f mb-0" style="font-size:.74rem;color:#64748b">
+                <div class="tf-f mb-0" style="font-size:.74rem;color:var(--vti-suave, #64748b)">
                     Responde «No» explícitamente cuando no la tenga: sin eso, en el informe
                     no se distingue de un sitio que nadie revisó.
                 </div>
@@ -121,7 +121,7 @@
                 <button type="button" class="btn btn-primary w-100" id="btnGps" style="font-size:1rem;padding:.7rem">
                     <i class="bi bi-crosshair me-1"></i>Usar mi ubicación actual
                 </button>
-                <div id="gpsMsg" class="mt-1 mb-2" style="font-size:.74rem;color:#64748b">
+                <div id="gpsMsg" class="mt-1 mb-2" style="font-size:.74rem;color:var(--vti-suave, #64748b)">
                     Párate en el punto que quieras dejar marcado (portón, sala de equipos) y toca el botón.
                 </div>
 
@@ -136,7 +136,7 @@
                 </div>
 
                 <details class="tf-f" @if(!$sitio->latitud) style="opacity:.85" @endif>
-                    <summary style="font-size:.76rem;color:#64748b;cursor:pointer">Coordenadas exactas</summary>
+                    <summary style="font-size:.76rem;color:var(--vti-suave, #64748b);cursor:pointer">Coordenadas exactas</summary>
                     <div class="tf-gps mt-2">
                         <input type="text" name="latitud" id="lat" class="form-control" value="{{ $sitio->latitud }}" placeholder="Latitud" inputmode="decimal">
                         <input type="text" name="longitud" id="lon" class="form-control" value="{{ $sitio->longitud }}" placeholder="Longitud" inputmode="decimal">
@@ -158,7 +158,7 @@
                                value="{{ $sitio->comuna }}">
                     </div>
                 </div>
-                <div id="geoMsg" style="font-size:.72rem;color:#64748b;margin:-.4rem 0 .8rem"></div>
+                <div id="geoMsg" style="font-size:.72rem;color:var(--vti-suave, #64748b);margin:-.4rem 0 .8rem"></div>
             </div>
 
             {{-- «Cómo llegar», el encargado y su teléfono salieron de acá: en los
@@ -187,7 +187,7 @@
 
             <div class="tf-card">
                 <h6><i class="bi bi-reception-4 me-1"></i>Cobertura móvil</h6>
-                <div style="font-size:.74rem;color:#64748b;margin-bottom:.6rem">
+                <div style="font-size:.74rem;color:var(--vti-suave, #64748b);margin-bottom:.6rem">
                     Mide con el teléfono de cada compañía, parado donde iría la antena.
                 </div>
 
@@ -347,8 +347,8 @@
                 @if($sitio->notas)
                     {{-- Lo anterior se muestra pero no se edita: desde el celular
                          se agrega, no se pisa lo que ya estaba en la ficha. --}}
-                    <div style="font-size:.75rem;color:#475569;white-space:pre-wrap;background:#f8fafc;
-                                border:1px solid #e2e8f0;border-radius:8px;padding:.55rem .65rem;
+                    <div style="font-size:.75rem;color:var(--vti-texto, #475569);white-space:pre-wrap;background:var(--vti-superficie-2, #f8fafc);
+                                border:1px solid var(--vti-borde, #e2e8f0);border-radius:8px;padding:.55rem .65rem;
                                 margin-bottom:.7rem;max-height:170px;overflow:auto">{{ $sitio->notas }}</div>
                 @endif
 
@@ -356,7 +356,7 @@
                     <label>Agregar nota</label>
                     <textarea name="nota_nueva" class="form-control" rows="4"
                               placeholder="Qué encontraste, qué falta, qué hay que gestionar…"></textarea>
-                    <div style="font-size:.72rem;color:#64748b;margin-top:.25rem">
+                    <div style="font-size:.72rem;color:var(--vti-suave, #64748b);margin-top:.25rem">
                         Se agrega fechada y con tu nombre. No reemplaza lo anterior.
                     </div>
                 </div>
@@ -495,7 +495,7 @@ async function sugerirComuna(lat, lon) {
         if (d.comuna && !comuna.value.trim()) { comuna.value = d.comuna; puestos.push('comuna'); }
 
         aviso.innerHTML = puestos.length
-            ? '<span style="color:#15803d">Sugerido desde la ubicación (' + puestos.join(' y ') + '). Corrígelo si no calza.</span>'
+            ? '<span style="color:var(--vti-p-verde-tx, #15803d)">Sugerido desde la ubicación (' + puestos.join(' y ') + '). Corrígelo si no calza.</span>'
             : 'No se pudo determinar la comuna desde la ubicación.';
     } catch {
         aviso.textContent = 'Sin señal para buscar la comuna; escríbela a mano o se completa al sincronizar.';
@@ -534,7 +534,7 @@ async function sugerirComuna(lat, lon) {
 
     function mostrarAviso(texto, tono, accion) {
         const tonos = {
-            info: ['#eff6ff', '#bfdbfe', '#1d4ed8'],
+            info: ['#e9f4ef', '#b7dccd', '#00463c'],
             ok:   ['#f0fdf4', '#bbf7d0', '#15803d'],
             warn: ['#fffbeb', '#fde68a', '#b45309'],
         }[tono] || ['#f8fafc', '#e2e8f0', '#475569'];

@@ -69,6 +69,7 @@ class HomeController extends Controller
             'fechaLarga'   => ucfirst($hoy->locale('es')->isoFormat('dddd D [de] MMMM')),
             'saludo'       => $this->saludo($hoy),
             'nombre'       => explode(' ', trim($user->name ?? ''))[0] ?? '',
+            'prefInicio'   => $user->preferencias['inicio'] ?? ['orden' => [], 'ocultos' => []],
         ]);
     }
 
@@ -336,6 +337,39 @@ class HomeController extends Controller
         }
 
         return $out;
+    }
+
+    /**
+     * Orden y paneles ocultos del inicio, por usuario (sirve en cualquier
+     * equipo). Las claves no se contrastan con una lista: una que ya no exista
+     * simplemente no se aplica, y así agregar o quitar paneles no obliga a
+     * tocar esto.
+     */
+    public function guardarPreferencias(\Illuminate\Http\Request $request)
+    {
+        $datos = $request->validate([
+            'orden'     => 'array|max:60',
+            'orden.*'   => 'string|regex:/^[a-z0-9_-]{1,40}$/',
+            'ocultos'   => 'array|max:60',
+            'ocultos.*' => 'string|regex:/^[a-z0-9_-]{1,40}$/',
+            'restablecer' => 'boolean',
+        ]);
+
+        $user = $request->user();
+        $pref = $user->preferencias ?? [];
+
+        if ($request->boolean('restablecer')) {
+            unset($pref['inicio']);
+        } else {
+            $pref['inicio'] = [
+                'orden'   => array_values(array_unique($datos['orden'] ?? [])),
+                'ocultos' => array_values(array_unique($datos['ocultos'] ?? [])),
+            ];
+        }
+
+        $user->forceFill(['preferencias' => $pref ?: null])->save();
+
+        return response()->json(['ok' => true]);
     }
 
     /* ── Helpers ─────────────────────────────────────────────────────────── */

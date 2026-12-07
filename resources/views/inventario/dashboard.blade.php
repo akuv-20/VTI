@@ -21,7 +21,7 @@
     <div class="row g-3 mb-4">
         @php
         $kpis = [
-            ['label'=>'Equipos Activos',      'value'=>$totalEquipos,    'icon'=>'bi-display-fill',          'bg'=>'#dbeafe','ic'=>'#2563eb', 'params'=>[]],
+            ['label'=>'Equipos Activos',      'value'=>$totalEquipos,    'icon'=>'bi-display-fill',          'bg'=>'var(--vti-marca-suave)','ic'=>'var(--vti-marca)', 'params'=>[]],
             ['label'=>'Sin Usuario',           'value'=>$sinUsuario,      'icon'=>'bi-person-x-fill',         'bg'=>'#fef3c7','ic'=>'#d97706', 'params'=>['filtro'=>'sin_usuario']],
             ['label'=>'Sin Ubicación',         'value'=>$sinUbicacion,    'icon'=>'bi-geo-alt',               'bg'=>'#fef3c7','ic'=>'#d97706', 'params'=>['filtro'=>'sin_ubicacion']],
             ['label'=>'Sin Agente',            'value'=>$sinAgente,       'icon'=>'bi-plugin',                'bg'=>'#fee2e2','ic'=>'#dc2626', 'params'=>['sin_agente'=>1]],
@@ -38,7 +38,7 @@
                title="Ver equipos: {{ $k['label'] }}">
                 <div class="card-body d-flex align-items-center gap-3 py-3">
                     <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"
-                         style="width:48px;height:48px;background:{{ $k['bg'] }}">
+                         style="width:48px;height:48px;background:color-mix(in srgb, {{ $k['ic'] }} 14%, transparent)">
                         <i class="bi {{ $k['icon'] }}" style="font-size:1.4rem;color:{{ $k['ic'] }}"></i>
                     </div>
                     <div>
@@ -86,7 +86,7 @@
                             <span class="fw-semibold">{{ $sinSO }}</span>
                         </div>
                         @endif
-                        <div class="d-flex justify-content-between py-1 fw-bold" style="border-top:2px solid #e2e8f0">
+                        <div class="d-flex justify-content-between py-1 fw-bold" style="border-top:2px solid var(--vti-borde, #e2e8f0)">
                             <span>Total</span>
                             <span>{{ number_format($totalEquipos) }}</span>
                         </div>
@@ -138,7 +138,7 @@
                             </span>
                         </div>
                         @endif
-                        <div class="d-flex justify-content-between py-1 fw-bold" style="border-top:2px solid #e2e8f0">
+                        <div class="d-flex justify-content-between py-1 fw-bold" style="border-top:2px solid var(--vti-borde, #e2e8f0)">
                             <span>Total</span>
                             <span>{{ number_format($totalEquipos) }}</span>
                         </div>
@@ -184,7 +184,7 @@
                             </span>
                         </div>
                         @endif
-                        <div class="d-flex justify-content-between py-1 fw-bold" style="border-top:2px solid #e2e8f0">
+                        <div class="d-flex justify-content-between py-1 fw-bold" style="border-top:2px solid var(--vti-borde, #e2e8f0)">
                             <span>Total</span>
                             <span>{{ number_format($totalEquipos) }}</span>
                         </div>
@@ -238,7 +238,7 @@
                             </span>
                         </div>
                         @endif
-                        <div class="d-flex justify-content-between py-1 fw-bold" style="border-top:2px solid #e2e8f0">
+                        <div class="d-flex justify-content-between py-1 fw-bold" style="border-top:2px solid var(--vti-borde, #e2e8f0)">
                             <span>Total</span>
                             <span>{{ number_format($totalEquipos) }}</span>
                         </div>
@@ -456,7 +456,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script>
 const COLORS = [
-    '#2563eb','#16a34a','#d97706','#dc2626','#7c3aed',
+    '#00695a','#16a34a','#d97706','#dc2626','#7c3aed',
     '#0891b2','#be185d','#65a30d','#ea580c','#0f172a',
 ];
 
@@ -477,7 +477,7 @@ const ubLabels = @json($porUbicacion->pluck('ubicacion'));
 const ubData   = @json($porUbicacion->pluck('total'));
 new Chart(document.getElementById('chartUbicacion'), {
     type: 'bar',
-    data: { labels: ubLabels, datasets: [{ data: ubData, backgroundColor: '#6366f1', borderRadius: 4 }] },
+    data: { labels: ubLabels, datasets: [{ data: ubData, backgroundColor: '#00695a', borderRadius: 4 }] },
     options: {
         indexAxis: 'y',
         responsive: true, maintainAspectRatio: false,

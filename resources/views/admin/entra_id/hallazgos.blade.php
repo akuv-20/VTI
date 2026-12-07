@@ -44,7 +44,7 @@
                 <div class="col-md-auto">
                     <div class="d-flex gap-4 text-center">
                         <div>
-                            <div class="fw-bold" style="font-size:1.3rem;color:#64748b">{{ number_format($resultado['evaluadas']) }}</div>
+                            <div class="fw-bold" style="font-size:1.3rem;color:var(--vti-suave, #64748b)">{{ number_format($resultado['evaluadas']) }}</div>
                             <div class="text-muted" style="font-size:.68rem;text-transform:uppercase;letter-spacing:.05em">Evaluadas</div>
                         </div>
                         <div>
@@ -115,7 +115,7 @@
                         </td>
                         <td>
                             @if(!empty($h['detalle']))
-                                <code style="font-size:.78rem;color:#b45309;background:#fef3c7;padding:1px 5px;border-radius:4px">{{ $h['detalle'] }}</code>
+                                <code style="font-size:.78rem;color:var(--vti-p-ambar-tx, #b45309);background:var(--vti-p-ambar, #fef3c7);padding:1px 5px;border-radius:4px">{{ $h['detalle'] }}</code>
                             @else
                                 <span class="text-muted fst-italic" style="font-size:.78rem">(vacío)</span>
                             @endif

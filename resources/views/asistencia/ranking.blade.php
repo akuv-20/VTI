@@ -4,7 +4,7 @@
 <style>
     .rk-filtros .btn-check + .btn { font-size:.8rem; }
     .rk-kpi .valor { font-size:1.6rem; line-height:1; font-weight:700; }
-    .rk-kpi .label { font-size:.75rem; color:#64748b; margin-top:2px; }
+    .rk-kpi .label { font-size:.75rem; color:var(--vti-suave, #64748b); margin-top:2px; }
 
     /* Podio */
     .rk-podio { display:flex; justify-content:center; align-items:flex-end; gap:1rem; flex-wrap:wrap; }
@@ -13,27 +13,28 @@
     .rk-plaza.p1 .rk-avatar { width:84px; height:84px; font-size:1.7rem; box-shadow:0 0 0 4px #fbbf24; }
     .rk-plaza .nombre { font-weight:600; font-size:.95rem; }
     .rk-plaza .cifra { font-size:1.9rem; font-weight:800; line-height:1.1; }
-    .rk-plaza .cifra small { font-size:.75rem; font-weight:500; color:#64748b; }
+    .rk-plaza .cifra small { font-size:.75rem; font-weight:500; color:var(--vti-suave, #64748b); }
     .rk-escalon { border-radius:.6rem .6rem 0 0; color:#fff; font-weight:800; font-size:1.6rem;
                   display:flex; align-items:center; justify-content:center; margin-top:.6rem; }
     .rk-plaza.p1 .rk-escalon { height:110px; background:linear-gradient(180deg,#fbbf24,#d97706); }
     .rk-plaza.p2 .rk-escalon { height:80px;  background:linear-gradient(180deg,#cbd5e1,#64748b); }
     .rk-plaza.p3 .rk-escalon { height:60px;  background:linear-gradient(180deg,#fdba74,#b45309); }
     .rk-corona { font-size:2rem; line-height:1; display:block; margin-bottom:.2rem; }
-    .rk-goat { background:#fef3c7; color:#92400e; font-weight:700; font-size:.7rem; letter-spacing:.05em;
+    .rk-goat { background:var(--vti-p-ambar, #fef3c7); color:var(--vti-p-ambar-tx, #92400e); font-weight:700; font-size:.7rem; letter-spacing:.05em;
                border-radius:999px; padding:.15rem .6rem; display:inline-block; margin-top:.25rem; }
 
     /* Tabla */
     .rk-avatar { border-radius:50%; color:#fff; font-weight:700; display:flex; align-items:center;
                  justify-content:center; flex-shrink:0; width:36px; height:36px; font-size:.8rem; }
     .rk-tabla td, .rk-tabla th { vertical-align:middle; font-size:.85rem; }
-    .rk-tabla th { font-size:.72rem; text-transform:uppercase; letter-spacing:.03em; color:#64748b; white-space:nowrap; }
+    .rk-tabla th { font-size:.72rem; text-transform:uppercase; letter-spacing:.03em; color:var(--vti-suave, #64748b); white-space:nowrap; }
     .rk-puesto { font-weight:800; font-size:1rem; width:2.2rem; text-align:center; }
-    .rk-barra { height:6px; background:#e2e8f0; border-radius:3px; overflow:hidden; min-width:80px; }
-    .rk-barra > span { display:block; height:100%; background:#2563eb; border-radius:3px; }
+    .rk-barra { height:6px; background:var(--vti-borde, #e2e8f0); border-radius:3px; overflow:hidden; min-width:80px; }
+    .rk-barra > span { display:block; height:100%; background:var(--vti-marca); border-radius:3px; }
     .rk-mov { font-size:.72rem; font-weight:700; white-space:nowrap; }
-    .rk-insignia { font-size:.68rem; border-radius:999px; padding:.1rem .45rem; white-space:nowrap; }
-    .rk-fila-top { background:#fffbeb; }
+    .rk-insignia { font-size:.68rem; border-radius:999px; padding:.1rem .45rem; white-space:nowrap; color:var(--k); background:color-mix(in srgb, var(--k) 13%, transparent); }
+    [data-bs-theme=dark] .rk-insignia { color:color-mix(in srgb, var(--k) 45%, #fff); background:color-mix(in srgb, var(--k) 30%, transparent); }
+    .rk-fila-top { background:var(--vti-p-ambar, #fffbeb); }
 </style>
 
 @php
@@ -51,7 +52,7 @@
 
     $insignias = [
         'goat'         => ['GOAT',           'bi-trophy-fill',         '#fef3c7', '#92400e', 'Más tickets resueltos del periodo'],
-        'rapido'       => ['Más rápido',     'bi-lightning-charge-fill','#dbeafe', '#1d4ed8', 'Menor tiempo medio de resolución (mín. 5 tickets)'],
+        'rapido'       => ['Más rápido',     'bi-lightning-charge-fill','var(--vti-marca-suave)', 'var(--vti-marca-texto)', 'Menor tiempo medio de resolución (mín. 5 tickets)'],
         'sla'          => ['Mejor SLA',      'bi-bullseye',            '#dcfce7', '#15803d', 'Mayor % de tickets dentro del SLA (mín. 5 con SLA)'],
         'satisfaccion' => ['Mejor evaluado', 'bi-star-fill',           '#fce7f3', '#be185d', 'Mejor nota de satisfacción (mín. 5 encuestas)'],
     ];
@@ -140,7 +141,7 @@
     @php
     $promedio = $resumen['tecnicos'] > 0 ? round($resumen['total'] / $resumen['tecnicos'], 1) : 0;
     $kpis = [
-        ['Tickets resueltos',      number_format($resumen['total'], 0, ',', '.'), 'bi-check2-all',     '#dbeafe', '#2563eb',
+        ['Tickets resueltos',      number_format($resumen['total'], 0, ',', '.'), 'bi-check2-all',     'var(--vti-marca-suave)', 'var(--vti-marca)',
          number_format($resumen['solucionados'], 0, ',', '.') . ' solucionados · ' . number_format($resumen['cerrados'], 0, ',', '.') . ' cerrados'],
         ['Técnicos con tickets',   $resumen['tecnicos'],                          'bi-people-fill',    '#ede9fe', '#7c3aed', null],
         ['Promedio por técnico',   number_format($promedio, 1, ',', '.'),         'bi-bar-chart-fill', '#dcfce7', '#15803d', null],
@@ -153,7 +154,7 @@
         <div class="col-6 col-md-4 col-xl">
             <div class="card border-0 shadow-sm rounded-3 h-100 rk-kpi" style="border-left:4px solid {{ $ic }} !important" @if($nota) title="{{ $nota }}" @endif>
                 <div class="card-body d-flex align-items-center gap-3 py-3">
-                    <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width:48px;height:48px;background:{{ $bg }}">
+                    <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width:48px;height:48px;background:color-mix(in srgb, {{ $ic }} 14%, transparent)">
                         <i class="bi {{ $icono }}" style="font-size:1.4rem;color:{{ $ic }}"></i>
                     </div>
                     <div>
@@ -273,7 +274,7 @@
                         <td>
                             @foreach($t['insignias'] as $ins)
                                 @php [$txt, $ico, $bg, $fg, $desc] = $insignias[$ins]; @endphp
-                                <span class="rk-insignia" style="background:{{ $bg }};color:{{ $fg }}" title="{{ $desc }}"><i class="bi {{ $ico }} me-1"></i>{{ $txt }}</span>
+                                <span class="rk-insignia" style="--k:{{ $fg }}" title="{{ $desc }}"><i class="bi {{ $ico }} me-1"></i>{{ $txt }}</span>
                             @endforeach
                         </td>
                     </tr>

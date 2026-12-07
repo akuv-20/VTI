@@ -12,7 +12,8 @@
     </div>
 
     {{-- ── Filtros ─────────────────────────────────────────────────────────── --}}
-    <form action="{{ route('equipos.index') }}" method="GET" class="mb-3">
+    <x-vistas ruta="equipos.index" />
+    <form action="{{ route('equipos.index') }}" method="GET" class="mb-3" data-vti-vivo>
         <div class="row g-2 mb-2">
             <div class="col-12 col-md-6 col-lg-5">
                 <input type="text" name="buscar" class="form-control form-control-sm"
@@ -110,7 +111,7 @@
                     <td>
                         @if($e->lineaTelefonica)
                             <a href="{{ route('lineas_telefonicas.show', $e->lineaTelefonica->id) }}"
-                               class="font-monospace text-decoration-none">{{ $e->lineaTelefonica->linea }}</a>
+                               class="font-monospace text-decoration-none" data-vti-panel>{{ $e->lineaTelefonica->linea }}</a>
                         @else
                             <span class="badge bg-light text-muted border">Sin línea</span>
                         @endif
@@ -120,7 +121,7 @@
                             @if(auth()->user()->tieneAcceso('actas_entrega_telefono.index'))
                                 @include('equipos._btn_acta', ['equipo' => $e, 'compacto' => true])
                             @endif
-                            <a href="{{ route('equipos.show', $e) }}" class="vti-btn-view" title="Ver"><i class="bi bi-eye-fill"></i></a>
+                            <a href="{{ route('equipos.show', $e) }}" class="vti-btn-view" title="Ver" data-vti-panel><i class="bi bi-eye-fill"></i></a>
                             <a href="{{ route('equipos.edit', $e) }}" class="vti-btn-edit" title="Editar"><i class="bi bi-pencil-fill"></i></a>
                             <form method="POST" action="{{ route('equipos.destroy', $e) }}"
                                   onsubmit="return confirm('¿Eliminar este equipo?')" class="d-inline">

@@ -2,14 +2,14 @@
 
 @section('content')
 <style>
-    .im-card { background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:1.2rem 1.35rem; margin-bottom:1.1rem; max-width:820px; }
-    .im-card h6 { font-size:.8rem; font-weight:700; color:#334155; text-transform:uppercase; letter-spacing:.05em; margin-bottom:.9rem; }
+    .im-card { background:var(--vti-superficie, #fff); border:1px solid var(--vti-borde, #e2e8f0); border-radius:10px; padding:1.2rem 1.35rem; margin-bottom:1.1rem; max-width:820px; }
+    .im-card h6 { font-size:.8rem; font-weight:700; color:var(--vti-texto, #334155); text-transform:uppercase; letter-spacing:.05em; margin-bottom:.9rem; }
     .im-paso { display:flex; gap:.9rem; align-items:flex-start; margin-bottom:1.1rem; }
     .im-num { width:26px; height:26px; border-radius:50%; background:#7c3aed; color:#fff; display:flex; align-items:center;
               justify-content:center; font-size:.78rem; font-weight:700; flex:0 0 auto; }
-    .im-paso .tx { font-size:.83rem; color:#475569; line-height:1.6; }
-    .im-cols { font-size:.74rem; color:#64748b; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:.7rem .85rem; }
-    .im-cols code { background:#eef2ff; color:#4338ca; border-radius:4px; padding:0 4px; font-size:.72rem; }
+    .im-paso .tx { font-size:.83rem; color:var(--vti-texto, #475569); line-height:1.6; }
+    .im-cols { font-size:.74rem; color:var(--vti-suave, #64748b); background:var(--vti-superficie-2, #f8fafc); border:1px solid var(--vti-borde, #e2e8f0); border-radius:8px; padding:.7rem .85rem; }
+    .im-cols code { background:var(--vti-p-violeta, #eef2ff); color:var(--vti-p-violeta-tx, #4338ca); border-radius:4px; padding:0 4px; font-size:.72rem; }
 </style>
 
 <div class="container-fluid vti-page">

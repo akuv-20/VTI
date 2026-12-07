@@ -40,7 +40,7 @@
                     <td class="text-muted" style="font-size:.83rem">{{ $imp->observacion ?? '—' }}</td>
                     <td>
                         <div class="vti-actions">
-                            <a href="{{ route('importaciones_wom.show', $imp) }}" class="vti-btn-view" title="Ver resumen">
+                            <a href="{{ route('importaciones_wom.show', $imp) }}" class="vti-btn-view" title="Ver resumen" data-vti-panel>
                                 <i class="bi bi-eye-fill"></i>
                             </a>
                             <a href="#" onclick="window.open('{{ route('importaciones_wom.imprimir', $imp) }}','_blank','width=1100,height=700,scrollbars=yes,resizable=yes');return false;"

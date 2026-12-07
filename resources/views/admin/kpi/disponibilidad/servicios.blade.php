@@ -2,15 +2,15 @@
 
 @section('content')
 <style>
-    .kpis-card { background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:1.1rem 1.25rem; margin-bottom:1.25rem; }
-    .kpis-card h6 { font-size:.82rem; font-weight:700; color:#334155; text-transform:uppercase; letter-spacing:.05em; margin-bottom:.9rem; }
+    .kpis-card { background:var(--vti-superficie, #fff); border:1px solid var(--vti-borde, #e2e8f0); border-radius:10px; padding:1.1rem 1.25rem; margin-bottom:1.25rem; }
+    .kpis-card h6 { font-size:.82rem; font-weight:700; color:var(--vti-texto, #334155); text-transform:uppercase; letter-spacing:.05em; margin-bottom:.9rem; }
     .kpis-table { width:100%; border-collapse:collapse; font-size:.82rem; }
-    .kpis-table th, .kpis-table td { padding:.5rem .6rem; border-bottom:1px solid #f1f5f9; text-align:left; vertical-align:middle; }
-    .kpis-table th { font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; color:#94a3b8; font-weight:700; }
-    .kpis-obj { font-family:ui-monospace,monospace; font-size:.74rem; color:#64748b; }
-    .kpis-explorer-list { max-height:280px; overflow-y:auto; border:1px solid #e2e8f0; border-radius:8px; }
-    .kpis-explorer-list .item { padding:.35rem .6rem; border-bottom:1px solid #f1f5f9; cursor:pointer; font-size:.8rem; display:flex; align-items:center; gap:.5rem; }
-    .kpis-explorer-list .item:hover { background:#f0fdf4; }
+    .kpis-table th, .kpis-table td { padding:.5rem .6rem; border-bottom:1px solid var(--vti-borde, #f1f5f9); text-align:left; vertical-align:middle; }
+    .kpis-table th { font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; color:var(--vti-suave, #94a3b8); font-weight:700; }
+    .kpis-obj { font-family:ui-monospace,monospace; font-size:.74rem; color:var(--vti-suave, #64748b); }
+    .kpis-explorer-list { max-height:280px; overflow-y:auto; border:1px solid var(--vti-borde, #e2e8f0); border-radius:8px; }
+    .kpis-explorer-list .item { padding:.35rem .6rem; border-bottom:1px solid var(--vti-borde, #f1f5f9); cursor:pointer; font-size:.8rem; display:flex; align-items:center; gap:.5rem; }
+    .kpis-explorer-list .item:hover { background:var(--vti-p-verde, #f0fdf4); }
     .kpis-explorer-list .item.host { font-weight:600; }
 </style>
 
@@ -161,7 +161,7 @@
                     </td>
                 </tr>
                 {{-- Fila de edición inline (oculta) --}}
-                <tr id="edit-{{ $s->id }}" style="display:none;background:#f8fafc">
+                <tr id="edit-{{ $s->id }}" style="display:none;background:var(--vti-superficie-2, #f8fafc)">
                     <td></td>
                     <td colspan="6">
                         <form method="POST" action="{{ route('admin.kpi.disponibilidad.servicios.update', $s) }}" class="d-flex flex-wrap gap-2 align-items-end">

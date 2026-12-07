@@ -3,12 +3,12 @@
 @section('content')
 <style>
     .exc-regla   { font-family:monospace; font-size:.82rem; }
-    .exc-motivo  { font-size:.78rem; color:#64748b; }
+    .exc-motivo  { font-size:.78rem; color:var(--vti-suave, #64748b); }
     .exc-alcance { font-weight:700; font-variant-numeric:tabular-nums; }
-    .exc-ayuda   { background:#f0f9ff; border:1px solid #bae6fd; border-radius:10px;
+    .exc-ayuda   { background:var(--vti-p-azul, #f0f9ff); border:1px solid var(--vti-p-azul-bd, #bae6fd); border-radius:10px;
                    padding:.85rem 1rem; font-size:.82rem; margin-bottom:1rem; }
-    #previewBox  { border:1px solid #e2e8f0; border-radius:8px; padding:.7rem .85rem;
-                   background:#f8fafc; font-size:.8rem; max-height:210px; overflow-y:auto; }
+    #previewBox  { border:1px solid var(--vti-borde, #e2e8f0); border-radius:8px; padding:.7rem .85rem;
+                   background:var(--vti-superficie-2, #f8fafc); font-size:.8rem; max-height:210px; overflow-y:auto; }
 </style>
 
 <div class="container-fluid vti-page">

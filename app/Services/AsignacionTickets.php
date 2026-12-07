@@ -323,6 +323,55 @@ class AsignacionTickets
             ])->all();
     }
 
+    /**
+     * Lo que GLPI sabe de una persona, para su ficha 360°: los tickets que
+     * pidió (los abiertos todos, de los cerrados los más recientes), sus
+     * equipos del inventario y cuántos tickets pidió en el último año.
+     */
+    public function fichaPersona(int $usuarioId, int $cerrados = 8): array
+    {
+        $db  = $this->db();
+        $web = GlpiApi::urlWeb();
+
+        $base = fn() => $db->table('glpi_tickets as t')
+            ->join('glpi_tickets_users as tu', fn($j) => $j->on('tu.tickets_id', '=', 't.id')->where('tu.type', 1))
+            ->where('tu.users_id', $usuarioId)->where('t.is_deleted', 0);
+
+        $cols = ['t.id', 't.name', 't.date', 't.status', 't.solvedate', 't.priority'];
+        $abiertos  = $base()->whereNotIn('t.status', [5, 6])->orderByDesc('t.date')->limit(30)->get($cols);
+        $recientes = $base()->whereIn('t.status', [5, 6])->orderByDesc('t.date')->limit($cerrados)->get($cols);
+        $tickets   = $abiertos->concat($recientes);
+        $actores   = $tickets->isEmpty() ? [] : $this->actores($tickets->pluck('id')->all());
+
+        $equipos = $db->table('glpi_computers as c')
+            ->leftJoin('glpi_computermodels as m', 'm.id', '=', 'c.computermodels_id')
+            ->leftJoin('glpi_states as s', 's.id', '=', 'c.states_id')
+            ->where('c.users_id', $usuarioId)->where('c.is_deleted', 0)->where('c.is_template', 0)
+            ->orderBy('c.name')
+            ->get(['c.id', 'c.name', 'c.serial', 'm.name as modelo', 's.name as estado', 'c.date_mod']);
+
+        return [
+            'tickets' => $tickets->map(fn($t) => [
+                'id'       => (int) $t->id,
+                'titulo'   => html_entity_decode((string) $t->name, ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+                'fecha'    => Carbon::parse($t->date, RankingTickets::ZONA),
+                'cierre'   => $t->solvedate ? Carbon::parse($t->solvedate, RankingTickets::ZONA) : null,
+                'estado'   => self::ESTADOS[$t->status] ?? (string) $t->status,
+                'abierto'  => !in_array((int) $t->status, [5, 6], true),
+                'tecnicos' => collect($actores[$t->id]['tecnicos'] ?? [])->pluck('nombre')->all(),
+                'url'      => "{$web}/front/ticket.form.php?id={$t->id}",
+            ])->all(),
+            'equipos' => $equipos->map(fn($c) => [
+                'nombre' => $c->name,
+                'modelo' => $c->modelo,
+                'serial' => $c->serial,
+                'estado' => $c->estado,
+                'url'    => "{$web}/front/computer.form.php?id={$c->id}",
+            ])->all(),
+            'anio'    => $base()->where('t.date', '>=', now(RankingTickets::ZONA)->subYear())->count(),
+        ];
+    }
+
     /** Ficha del solicitante: contacto, equipos del inventario y tickets recientes. */
     private function solicitante(int $usuarioId, int $ticketActual): array
     {

@@ -5,9 +5,9 @@
     .as-pasos { counter-reset:paso; list-style:none; padding-left:0; }
     .as-pasos li { counter-increment:paso; position:relative; padding:0 0 .9rem 2.6rem; }
     .as-pasos li::before { content:counter(paso); position:absolute; left:0; top:-.1rem; width:1.8rem; height:1.8rem;
-                           border-radius:50%; background:#dbeafe; color:#1d4ed8; font-weight:700;
+                           border-radius:50%; background:var(--vti-marca-suave); color:var(--vti-marca-texto); font-weight:700;
                            display:flex; align-items:center; justify-content:center; font-size:.85rem; }
-    .as-ruta { background:#f1f5f9; border-radius:.3rem; padding:.05rem .35rem; font-weight:600; white-space:nowrap; }
+    .as-ruta { background:var(--vti-superficie-2, #f1f5f9); border-radius:.3rem; padding:.05rem .35rem; font-weight:600; white-space:nowrap; }
 </style>
 
 <div class="container-fluid vti-page">

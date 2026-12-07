@@ -2,24 +2,24 @@
 
 @section('content')
 <style>
-    .en-card { background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:1rem 1.1rem; margin-bottom:1rem; }
-    .en-host { border:1px solid #fecaca; border-radius:10px; background:#fff; margin-bottom:.9rem; overflow:hidden; }
-    .en-host > .cab { display:flex; align-items:center; gap:.6rem; padding:.7rem .9rem; background:#fef2f2; border-bottom:1px solid #fee2e2; flex-wrap:wrap; }
-    .en-host > .cab .nom { font-family:ui-monospace,monospace; font-size:.86rem; font-weight:700; color:#991b1b; }
+    .en-card { background:var(--vti-superficie, #fff); border:1px solid var(--vti-borde, #e2e8f0); border-radius:10px; padding:1rem 1.1rem; margin-bottom:1rem; }
+    .en-host { border:1px solid var(--vti-p-rojo-bd, #fecaca); border-radius:10px; background:var(--vti-superficie, #fff); margin-bottom:.9rem; overflow:hidden; }
+    .en-host > .cab { display:flex; align-items:center; gap:.6rem; padding:.7rem .9rem; background:var(--vti-p-rojo, #fef2f2); border-bottom:1px solid #fee2e2; flex-wrap:wrap; }
+    .en-host > .cab .nom { font-family:ui-monospace,monospace; font-size:.86rem; font-weight:700; color:var(--vti-p-rojo-tx, #991b1b); }
     .en-host > .cuerpo { padding:.85rem .9rem; }
     .en-usos { display:flex; flex-wrap:wrap; gap:.4rem; margin-bottom:.8rem; }
     .en-uso { display:inline-flex; align-items:center; gap:.35rem; font-size:.72rem; text-decoration:none;
-              border:1px solid #e2e8f0; border-radius:20px; padding:2px 10px; color:#475569; background:#f8fafc; }
-    .en-uso:hover { border-color:#94a3b8; color:#1e293b; }
+              border:1px solid var(--vti-borde, #e2e8f0); border-radius:20px; padding:2px 10px; color:var(--vti-texto, #475569); background:var(--vti-superficie-2, #f8fafc); }
+    .en-uso:hover { border-color:#94a3b8; color:var(--vti-tinta, #1e293b); }
     .en-sug { display:flex; flex-wrap:wrap; gap:.4rem; margin-bottom:.7rem; }
-    .en-sug button { border:1px solid #bbf7d0; background:#f0fdf4; color:#166534; border-radius:20px;
+    .en-sug button { border:1px solid var(--vti-p-verde-bd, #bbf7d0); background:var(--vti-p-verde, #f0fdf4); color:var(--vti-p-verde-tx, #166534); border-radius:20px;
                      font-size:.72rem; padding:3px 11px; font-family:ui-monospace,monospace; }
-    .en-sug button:hover { background:#dcfce7; }
+    .en-sug button:hover { background:var(--vti-p-verde, #dcfce7); }
     .en-sug button .pct { font-family:system-ui,sans-serif; opacity:.6; margin-left:5px; }
-    .en-sug button.ocupado { border-color:#fde68a; background:#fffbeb; color:#92400e; }
-    .en-vacio { text-align:center; padding:2.4rem 1rem; color:#64748b; }
+    .en-sug button.ocupado { border-color:var(--vti-p-ambar-bd, #fde68a); background:var(--vti-p-ambar, #fffbeb); color:var(--vti-p-ambar-tx, #92400e); }
+    .en-vacio { text-align:center; padding:2.4rem 1rem; color:var(--vti-suave, #64748b); }
     .en-vacio i { font-size:2.6rem; color:#86efac; display:block; margin-bottom:.6rem; }
-    .en-nota { font-size:.74rem; color:#64748b; }
+    .en-nota { font-size:.74rem; color:var(--vti-suave, #64748b); }
 </style>
 
 <div class="container-fluid vti-page">
@@ -46,7 +46,7 @@
     @elseif(empty($huerfanos))
         <div class="en-card en-vacio">
             <i class="bi bi-check-circle-fill"></i>
-            <div style="font-size:.92rem;font-weight:600;color:#166534">Todos los enlaces están sanos</div>
+            <div style="font-size:.92rem;font-weight:600;color:var(--vti-p-verde-tx, #166534)">Todos los enlaces están sanos</div>
             <div style="font-size:.8rem" class="mt-1">
                 Cada host enlazado en fichas, equipos y nodos del mapa existe en CheckMK
                 ({{ $total }} hosts monitoreados).

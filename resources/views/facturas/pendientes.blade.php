@@ -83,7 +83,7 @@
                                 <span class="badge bg-danger">Pendiente</span>
                                 <a href="{{ route('facturas.create', ['id_servicio' => $data['servicio']->id]) }}"
                                    class="vti-btn-view" title="Registrar factura"
-                                   style="background:#dcfce7;color:#166534;">
+                                   style="background:var(--vti-p-verde, #dcfce7);color:var(--vti-p-verde-tx, #166534);">
                                     <i class="bi bi-plus-lg"></i>
                                 </a>
                             </div>
@@ -155,7 +155,7 @@
                                 <span class="badge bg-danger">Pendiente</span>
                                 <a href="{{ route('facturas.create', ['id_servicio' => $data['servicio']->id]) }}"
                                    class="vti-btn-view" title="Registrar factura"
-                                   style="background:#dcfce7;color:#166534;">
+                                   style="background:var(--vti-p-verde, #dcfce7);color:var(--vti-p-verde-tx, #166534);">
                                     <i class="bi bi-plus-lg"></i>
                                 </a>
                             </div>

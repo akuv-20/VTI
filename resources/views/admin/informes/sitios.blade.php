@@ -2,14 +2,14 @@
 
 @section('content')
 <style>
-    .in-filtro { background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:.6rem .75rem; margin-bottom:.85rem; }
-    .in-filtro .tit { font-size:.66rem; font-weight:700; color:#94a3b8; text-transform:uppercase;
+    .in-filtro { background:var(--vti-superficie, #fff); border:1px solid var(--vti-borde, #e2e8f0); border-radius:10px; padding:.6rem .75rem; margin-bottom:.85rem; }
+    .in-filtro .tit { font-size:.66rem; font-weight:700; color:var(--vti-suave, #94a3b8); text-transform:uppercase;
                       letter-spacing:.04em; margin-bottom:.45rem; }
     .in-zonas { display:flex; gap:.4rem; flex-wrap:wrap; align-items:center; }
     .in-z { position:relative; }
     .in-z input { position:absolute; opacity:0; width:0; height:0; }
     .in-z span { display:inline-block; font-size:.75rem; padding:.25rem .7rem; border-radius:20px;
-                 border:1px solid #e2e8f0; background:#fff; color:#475569; cursor:pointer; user-select:none; }
+                 border:1px solid var(--vti-borde, #e2e8f0); background:var(--vti-superficie, #fff); color:var(--vti-texto, #475569); cursor:pointer; user-select:none; }
     .in-z span:hover { border-color:#94a3b8; }
     .in-z input:checked + span { background:#0f172a; border-color:#0f172a; color:#fff; font-weight:600; }
     .in-z input:focus-visible + span { outline:2px solid #7c3aed; outline-offset:2px; }
@@ -18,47 +18,47 @@
     /* La tabla puede tener 50 columnas: scroll horizontal propio y encabezado
        fijo, con las dos primeras columnas ancladas para no perder de vista de
        qué sitio es cada fila. */
-    .in-caja { background:#fff; border:1px solid #e2e8f0; border-radius:10px; overflow:auto;
+    .in-caja { background:var(--vti-superficie, #fff); border:1px solid var(--vti-borde, #e2e8f0); border-radius:10px; overflow:auto;
                max-height:calc(100vh - var(--topbar-h) - 210px); }
     .in-tabla { border-collapse:separate; border-spacing:0; font-size:.76rem; white-space:nowrap; }
-    .in-tabla th, .in-tabla td { padding:.4rem .6rem; border-bottom:1px solid #f1f5f9; text-align:left; }
-    .in-tabla thead th { position:sticky; top:0; z-index:3; background:#f8fafc; color:#475569;
+    .in-tabla th, .in-tabla td { padding:.4rem .6rem; border-bottom:1px solid var(--vti-borde, #f1f5f9); text-align:left; }
+    .in-tabla thead th { position:sticky; top:0; z-index:3; background:var(--vti-superficie-2, #f8fafc); color:var(--vti-texto, #475569);
                          font-size:.66rem; text-transform:uppercase; letter-spacing:.03em;
-                         border-bottom:1px solid #e2e8f0; }
-    .in-tabla thead tr.grupos th { top:0; z-index:4; font-size:.62rem; color:#94a3b8; background:#fff;
-                                   border-bottom:1px solid #f1f5f9; }
-    .in-tabla tbody tr:hover td { background:#f8fafc; }
+                         border-bottom:1px solid var(--vti-borde, #e2e8f0); }
+    .in-tabla thead tr.grupos th { top:0; z-index:4; font-size:.62rem; color:var(--vti-suave, #94a3b8); background:var(--vti-superficie, #fff);
+                                   border-bottom:1px solid var(--vti-borde, #f1f5f9); }
+    .in-tabla tbody tr:hover td { background:var(--vti-superficie-2, #f8fafc); }
     .in-tabla td.larga { max-width:280px; overflow:hidden; text-overflow:ellipsis; }
 
-    .in-tabla .fij1, .in-tabla .fij2 { position:sticky; z-index:2; background:#fff; }
+    .in-tabla .fij1, .in-tabla .fij2 { position:sticky; z-index:2; background:var(--vti-superficie, #fff); }
     .in-tabla .fij1 { left:0; }
-    .in-tabla .fij2 { left:var(--fij1, 190px); border-right:1px solid #e2e8f0; }
-    .in-tabla thead .fij1, .in-tabla thead .fij2 { z-index:5; background:#f8fafc; }
-    .in-tabla tbody tr:hover .fij1, .in-tabla tbody tr:hover .fij2 { background:#f8fafc; }
-    .in-tabla tbody .fij1 a { color:#1e293b; font-weight:600; text-decoration:none; }
+    .in-tabla .fij2 { left:var(--fij1, 190px); border-right:1px solid var(--vti-borde, #e2e8f0); }
+    .in-tabla thead .fij1, .in-tabla thead .fij2 { z-index:5; background:var(--vti-superficie-2, #f8fafc); }
+    .in-tabla tbody tr:hover .fij1, .in-tabla tbody tr:hover .fij2 { background:var(--vti-superficie-2, #f8fafc); }
+    .in-tabla tbody .fij1 a { color:var(--vti-tinta, #1e293b); font-weight:600; text-decoration:none; }
     .in-tabla tbody .fij1 a:hover { color:#7c3aed; }
 
     .in-vacio { color:#e2e8f0; }
 
     /* ── Configurador de columnas ────────────────────────────────────── */
-    .co-grupo { border:1px solid #e2e8f0; border-radius:9px; padding:.55rem .7rem; margin-bottom:.5rem; }
+    .co-grupo { border:1px solid var(--vti-borde, #e2e8f0); border-radius:9px; padding:.55rem .7rem; margin-bottom:.5rem; }
     .co-grupo > .cab { display:flex; align-items:center; justify-content:space-between; gap:.5rem;
                        margin-bottom:.4rem; }
-    .co-grupo > .cab .nom { font-size:.68rem; font-weight:700; color:#64748b; text-transform:uppercase;
+    .co-grupo > .cab .nom { font-size:.68rem; font-weight:700; color:var(--vti-suave, #64748b); text-transform:uppercase;
                             letter-spacing:.04em; }
     .co-campos { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:.15rem .6rem; }
-    .co-c { display:flex; align-items:center; gap:.4rem; font-size:.78rem; color:#334155;
+    .co-c { display:flex; align-items:center; gap:.4rem; font-size:.78rem; color:var(--vti-texto, #334155);
             padding:.15rem .1rem; cursor:pointer; border-radius:4px; }
-    .co-c:hover { background:#f8fafc; }
+    .co-c:hover { background:var(--vti-superficie-2, #f8fafc); }
     .co-c input { flex:0 0 auto; }
     .co-c .txt { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     /* Sin datos en la selección actual: se puede elegir igual, pero conviene
        saberlo antes de exportar una columna que va a salir entera vacía. */
-    .co-c.sindatos .txt { color:#94a3b8; }
+    .co-c.sindatos .txt { color:var(--vti-suave, #94a3b8); }
     .co-c.sindatos .txt::after { content:' · vacía'; font-size:.66rem; color:#cbd5e1; }
     .co-c.fija { opacity:.75; cursor:default; }
-    .co-c.fija .txt::after { content:' · fija'; font-size:.66rem; color:#94a3b8; }
-    .in-nota { font-size:.72rem; color:#94a3b8; margin-top:.5rem; }
+    .co-c.fija .txt::after { content:' · fija'; font-size:.66rem; color:var(--vti-suave, #94a3b8); }
+    .in-nota { font-size:.72rem; color:var(--vti-suave, #94a3b8); margin-top:.5rem; }
 </style>
 
 <div class="container-fluid vti-page">
@@ -291,13 +291,13 @@
             {{-- El aviso va SUPERPUESTO al iframe, no encima en el flujo: si los
                  dos ocupan alto, el modal muestra el spinner arriba y el informe
                  abajo, cada uno con la mitad. --}}
-            <div class="modal-body p-0" style="background:#f1f5f9;position:relative;overflow:hidden">
+            <div class="modal-body p-0" style="background:var(--vti-superficie-2, #f1f5f9);position:relative;overflow:hidden">
                 <iframe id="pdfMarco" title="Vista previa del informe"
                         style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>
                 <div id="pdfCargando"
-                     style="position:absolute;inset:0;z-index:2;background:#f1f5f9;
+                     style="position:absolute;inset:0;z-index:2;background:var(--vti-superficie-2, #f1f5f9);
                             display:flex;align-items:center;justify-content:center;
-                            font-size:.85rem;color:#94a3b8">
+                            font-size:.85rem;color:var(--vti-suave, #94a3b8)">
                     <span class="spinner-border spinner-border-sm me-2"></span>Generando el informe…
                 </div>
             </div>

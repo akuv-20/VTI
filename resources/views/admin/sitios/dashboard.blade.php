@@ -4,21 +4,21 @@
 
 @section('content')
 <style>
-    .sd-card { background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:1.1rem 1.25rem; margin-bottom:1.1rem; }
-    .sd-card h6 { font-size:.78rem; font-weight:700; color:#334155; text-transform:uppercase; letter-spacing:.05em; margin-bottom:.9rem; }
+    .sd-card { background:var(--vti-superficie, #fff); border:1px solid var(--vti-borde, #e2e8f0); border-radius:10px; padding:1.1rem 1.25rem; margin-bottom:1.1rem; }
+    .sd-card h6 { font-size:.78rem; font-weight:700; color:var(--vti-texto, #334155); text-transform:uppercase; letter-spacing:.05em; margin-bottom:.9rem; }
     .sd-kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:.85rem; margin-bottom:1.1rem; }
-    .sd-kpi { background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:.9rem 1rem; }
-    .sd-kpi .lb { font-size:.68rem; color:#94a3b8; text-transform:uppercase; letter-spacing:.04em; font-weight:600; }
+    .sd-kpi { background:var(--vti-superficie, #fff); border:1px solid var(--vti-borde, #e2e8f0); border-radius:10px; padding:.9rem 1rem; }
+    .sd-kpi .lb { font-size:.68rem; color:var(--vti-suave, #94a3b8); text-transform:uppercase; letter-spacing:.04em; font-weight:600; }
     .sd-kpi .vl { font-size:1.7rem; font-weight:800; line-height:1.15; }
-    .sd-kpi .sb { font-size:.7rem; color:#94a3b8; }
-    .sd-bar { display:flex; height:24px; border-radius:6px; overflow:hidden; background:#f1f5f9; }
+    .sd-kpi .sb { font-size:.7rem; color:var(--vti-suave, #94a3b8); }
+    .sd-bar { display:flex; height:24px; border-radius:6px; overflow:hidden; background:var(--vti-superficie-2, #f1f5f9); }
     .sd-bar div { display:flex; align-items:center; justify-content:center; font-size:.66rem; font-weight:700; color:#fff; }
-    .sd-leg { display:flex; gap:.9rem; flex-wrap:wrap; font-size:.72rem; color:#64748b; margin-top:.5rem; }
+    .sd-leg { display:flex; gap:.9rem; flex-wrap:wrap; font-size:.72rem; color:var(--vti-suave, #64748b); margin-top:.5rem; }
     .sd-leg span i { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:4px; }
     .sd-table { width:100%; border-collapse:collapse; font-size:.78rem; }
-    .sd-table th, .sd-table td { padding:.45rem .55rem; border-bottom:1px solid #f1f5f9; text-align:left; }
-    .sd-table th { font-size:.66rem; text-transform:uppercase; color:#94a3b8; letter-spacing:.04em; }
-    .sd-mini { height:5px; background:#f1f5f9; border-radius:3px; overflow:hidden; width:80px; display:inline-block; vertical-align:middle; }
+    .sd-table th, .sd-table td { padding:.45rem .55rem; border-bottom:1px solid var(--vti-borde, #f1f5f9); text-align:left; }
+    .sd-table th { font-size:.66rem; text-transform:uppercase; color:var(--vti-suave, #94a3b8); letter-spacing:.04em; }
+    .sd-mini { height:5px; background:var(--vti-superficie-2, #f1f5f9); border-radius:3px; overflow:hidden; width:80px; display:inline-block; vertical-align:middle; }
     .sd-mini span { display:block; height:100%; }
     {{-- El mapa se fue a su propio módulo (admin.mapa-geografico): acá vivía
          apretado en una tarjeta y no aportaba al avance. --}}
@@ -159,7 +159,7 @@
                 @if($sinMonitoreo->isEmpty())
                     <div class="text-muted text-center py-3" style="font-size:.82rem">Todos los sitios tienen al menos un host monitoreado.</div>
                 @else
-                <div style="font-size:.76rem;color:#64748b" class="mb-2">
+                <div style="font-size:.76rem;color:var(--vti-suave, #64748b)" class="mb-2">
                     Estos sitios existen en la ficha pero no hay ningún host de CheckMK asociado — no se ven en el mapa ni en disponibilidad.
                 </div>
                 <table class="sd-table">
@@ -202,9 +202,9 @@
                 </table>
                 @if($porMarca->isNotEmpty())
                 <div class="mt-3">
-                    <div style="font-size:.7rem;color:#94a3b8;text-transform:uppercase;font-weight:600;margin-bottom:.4rem">Por marca</div>
+                    <div style="font-size:.7rem;color:var(--vti-suave, #94a3b8);text-transform:uppercase;font-weight:600;margin-bottom:.4rem">Por marca</div>
                     @foreach($porMarca as $marca => $n)
-                        <span style="display:inline-block;font-size:.7rem;background:#f1f5f9;border-radius:20px;padding:2px 9px;margin:0 3px 3px 0">
+                        <span style="display:inline-block;font-size:.7rem;background:var(--vti-superficie-2, #f1f5f9);border-radius:20px;padding:2px 9px;margin:0 3px 3px 0">
                             {{ $marca }} <b>{{ $n }}</b>
                         </span>
                     @endforeach

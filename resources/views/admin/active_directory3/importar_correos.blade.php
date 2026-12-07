@@ -3,7 +3,7 @@
 <div class="container vti-page">
 
     <div class="vti-page-header">
-        <h4><i class="bi bi-envelope-arrow-up me-2" style="color:#6366f1"></i>Importar correos — Unifrutti</h4>
+        <h4><i class="bi bi-envelope-arrow-up me-2" style="color:var(--vti-marca)"></i>Importar correos — Unifrutti</h4>
         <a href="{{ route('admin.active_directory3.index') }}" class="btn btn-outline-secondary btn-sm">
             <i class="bi bi-arrow-left me-1"></i>Volver al listado
         </a>
@@ -61,9 +61,9 @@
                         @csrf
                         <div id="dropzone"
                              class="rounded-3 text-center p-5"
-                             style="border: 2px dashed #cbd5e1; background:#f8fafc; cursor:pointer; transition: all .2s;">
-                            <i class="bi bi-file-earmark-spreadsheet" style="font-size:2.8rem;color:#6366f1"></i>
-                            <p class="mt-2 mb-1 fw-semibold" style="color:#1e293b">Arrastra tu archivo aquí</p>
+                             style="border: 2px dashed var(--vti-borde, #cbd5e1); background:var(--vti-superficie-2, #f8fafc); cursor:pointer; transition: all .2s;">
+                            <i class="bi bi-file-earmark-spreadsheet" style="font-size:2.8rem;color:var(--vti-marca)"></i>
+                            <p class="mt-2 mb-1 fw-semibold" style="color:var(--vti-tinta, #1e293b)">Arrastra tu archivo aquí</p>
                             <p class="text-muted small mb-3">o haz clic para seleccionarlo</p>
                             <input type="file" name="archivo" id="archivo"
                                    accept=".xlsx,.xls,.csv" class="d-none" required>
@@ -112,7 +112,7 @@
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body text-center py-3">
-                    <div class="fw-bold" style="font-size:2rem;color:#64748b">{{ $noEncontrados }}</div>
+                    <div class="fw-bold" style="font-size:2rem;color:var(--vti-suave, #64748b)">{{ $noEncontrados }}</div>
                     <div class="small text-muted mt-1"><i class="bi bi-question-circle-fill text-secondary me-1"></i>No encontrados</div>
                 </div>
             </div>
@@ -224,7 +224,7 @@
         fileName.textContent = file.name;
         fileInfo.classList.remove('d-none');
         btnProcesar.removeAttribute('disabled');
-        dropzone.style.borderColor = '#6366f1';
+        dropzone.style.borderColor = 'var(--vti-marca)';
         dropzone.style.background  = '#eef2ff';
     }
 
@@ -237,7 +237,7 @@
     });
     dropzone.addEventListener('dragover', (e) => {
         e.preventDefault();
-        dropzone.style.borderColor = '#6366f1';
+        dropzone.style.borderColor = 'var(--vti-marca)';
         dropzone.style.background  = '#eef2ff';
     });
     dropzone.addEventListener('dragleave', () => {

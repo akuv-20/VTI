@@ -141,6 +141,24 @@ class SitioController extends Controller
         ]);
     }
 
+    /**
+     * Ficha 360° del sitio, de solo lectura. Lo de CheckMK (estado en vivo,
+     * caídas y la línea de tiempo) llega por bloques diferidos: ver bloque().
+     */
+    public function resumen(Sitio $sitio)
+    {
+        $sitio->load(['equipos', 'hosts', 'fotos', 'tecnico', 'levantadoPor', 'mapa', 'empresa', 'isp', 'zona']);
+
+        return view('admin.sitios.resumen', ['sitio' => $sitio]);
+    }
+
+    public function bloque(Sitio $sitio, string $bloque)
+    {
+        $datos = (new \App\Services\FichaSitio($this->puente))->datos($sitio);
+
+        return view("admin.sitios._resumen_{$bloque}", ['sitio' => $sitio, 'd' => $datos]);
+    }
+
     public function store(Request $request)
     {
         $data = $request->validate([

@@ -4,25 +4,25 @@
 
 @section('content')
 <style>
-    .dc-card { background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:1.1rem 1.25rem; margin-bottom:1.1rem; }
-    .dc-card h6 { font-size:.78rem; font-weight:700; color:#334155; text-transform:uppercase; letter-spacing:.05em; margin-bottom:.8rem; display:flex; align-items:center; gap:.4rem; }
-    .dc-card h6 .n { margin-left:auto; font-weight:400; text-transform:none; letter-spacing:0; color:#94a3b8; font-size:.72rem; }
-    .dc-row { display:flex; align-items:center; gap:.6rem; padding:.55rem .7rem; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:.5rem; flex-wrap:wrap; }
+    .dc-card { background:var(--vti-superficie, #fff); border:1px solid var(--vti-borde, #e2e8f0); border-radius:10px; padding:1.1rem 1.25rem; margin-bottom:1.1rem; }
+    .dc-card h6 { font-size:.78rem; font-weight:700; color:var(--vti-texto, #334155); text-transform:uppercase; letter-spacing:.05em; margin-bottom:.8rem; display:flex; align-items:center; gap:.4rem; }
+    .dc-card h6 .n { margin-left:auto; font-weight:400; text-transform:none; letter-spacing:0; color:var(--vti-suave, #94a3b8); font-size:.72rem; }
+    .dc-row { display:flex; align-items:center; gap:.6rem; padding:.55rem .7rem; border:1px solid var(--vti-borde, #e2e8f0); border-radius:8px; margin-bottom:.5rem; flex-wrap:wrap; }
     .dc-host { font-family:ui-monospace,monospace; font-size:.78rem; font-weight:600; }
     .dc-dot { width:9px; height:9px; border-radius:50%; flex:0 0 auto; }
-    .dc-sug { font-size:.66rem; background:#eef2ff; color:#4338ca; border-radius:5px; padding:1px 7px; font-weight:600; }
+    .dc-sug { font-size:.66rem; background:var(--vti-p-violeta, #eef2ff); color:var(--vti-p-violeta-tx, #4338ca); border-radius:5px; padding:1px 7px; font-weight:600; }
     .dc-row form { display:flex; gap:.35rem; align-items:center; margin-left:auto; flex-wrap:wrap; }
     .dc-row input, .dc-row select { font-size:.75rem; }
 
     /* La barra queda fija bajo el topbar: con muchos hosts se filtra sin volver arriba. */
-    .dc-buscar { position:sticky; top:var(--topbar-h); z-index:6; background:#f1f5f9; padding:.55rem 0 .7rem; }
+    .dc-buscar { position:sticky; top:var(--topbar-h); z-index:6; background:var(--vti-superficie-2, #f1f5f9); padding:.55rem 0 .7rem; }
     .dc-buscar .campo { position:relative; }
-    .dc-buscar .campo .bi-search { position:absolute; left:.7rem; top:50%; transform:translateY(-50%); color:#94a3b8; font-size:.85rem; }
+    .dc-buscar .campo .bi-search { position:absolute; left:.7rem; top:50%; transform:translateY(-50%); color:var(--vti-suave, #94a3b8); font-size:.85rem; }
     .dc-buscar input { padding-left:2.1rem; padding-right:2.1rem; }
     .dc-buscar .limpiar { position:absolute; right:.35rem; top:50%; transform:translateY(-50%);
-                          border:0; background:none; color:#94a3b8; line-height:1; padding:.25rem .4rem; }
-    .dc-buscar .limpiar:hover { color:#475569; }
-    .dc-buscar .cuenta { font-size:.74rem; color:#64748b; white-space:nowrap; }
+                          border:0; background:none; color:var(--vti-suave, #94a3b8); line-height:1; padding:.25rem .4rem; }
+    .dc-buscar .limpiar:hover { color:var(--vti-texto, #475569); }
+    .dc-buscar .cuenta { font-size:.74rem; color:var(--vti-suave, #64748b); white-space:nowrap; }
     [hidden] { display:none !important; }
 </style>
 
@@ -162,7 +162,7 @@
     @endif
 
     <div class="dc-card dc-sin-nada" hidden>
-        <div class="text-center py-3" style="font-size:.85rem;color:#64748b">
+        <div class="text-center py-3" style="font-size:.85rem;color:var(--vti-suave, #64748b)">
             <i class="bi bi-search d-block mb-2" style="font-size:1.6rem;color:#cbd5e1"></i>
             Ningún host coincide con <b id="dcEco"></b>.
         </div>

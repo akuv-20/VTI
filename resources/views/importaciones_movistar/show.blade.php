@@ -40,20 +40,20 @@
             <div class="fs-3 fw-bold text-dark">{{ number_format($importacion->total_lineas) }}</div>
             <small class="text-muted">Total en importación</small>
         </div>
-        <div class="card border-0 shadow-sm text-center px-4 py-3" style="min-width:130px;background:#f0fdf4">
+        <div class="card border-0 shadow-sm text-center px-4 py-3" style="min-width:130px;background:var(--vti-p-verde, #f0fdf4)">
             <div class="fs-3 fw-bold text-success">{{ number_format($totalEncontradas) }}</div>
             <small class="text-muted">Cruzadas con sistema</small>
         </div>
-        <div class="card border-0 shadow-sm text-center px-4 py-3" style="min-width:130px;background:#fef2f2">
+        <div class="card border-0 shadow-sm text-center px-4 py-3" style="min-width:130px;background:var(--vti-p-rojo, #fef2f2)">
             <div class="fs-3 fw-bold text-danger">{{ number_format($totalNoEncontradas) }}</div>
             <small class="text-muted">En importación, no en sistema</small>
         </div>
-        <div class="card border-0 shadow-sm text-center px-4 py-3" style="min-width:130px;background:#fff7ed">
+        <div class="card border-0 shadow-sm text-center px-4 py-3" style="min-width:130px;background:var(--vti-p-naranja, #fff7ed)">
             <div class="fs-3 fw-bold text-warning">{{ number_format($lineasSinImportar->count()) }}</div>
             <small class="text-muted">En sistema, no en importación</small>
         </div>
         @if($lineasInactivasFacturadas->count() > 0)
-        <div class="card border-0 shadow-sm text-center px-4 py-3" style="min-width:130px;background:#fff4ed">
+        <div class="card border-0 shadow-sm text-center px-4 py-3" style="min-width:130px;background:var(--vti-p-naranja, #fff4ed)">
             <div class="fs-3 fw-bold" style="color:#f97316">{{ number_format($lineasInactivasFacturadas->count()) }}</div>
             <small class="text-muted">Inactivas aún facturadas</small>
         </div>

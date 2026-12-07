@@ -8,6 +8,8 @@
         <link rel="icon" href="{{ $favicon }}">
         <link rel="shortcut icon" href="{{ $favicon }}">
     @endif
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700|inter-tight:600,700,800&display=swap" rel="stylesheet">
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <style>
@@ -16,7 +18,7 @@
         html, body {
             height: 100%;
             margin: 0;
-            font-family: 'Nunito', sans-serif;
+            font-family: 'Inter', system-ui, sans-serif;
         }
 
         .login-page {
@@ -44,7 +46,7 @@
         .login-overlay {
             position: absolute;
             inset: 0;
-            background: rgba(10, 20, 40, 0.35);
+            background: rgba(8, 28, 24, 0.35);
         }
 
         /* Tarjeta del formulario */
@@ -74,13 +76,13 @@
         .login-logo .app-icon {
             width: 56px;
             height: 56px;
-            background: linear-gradient(135deg, #1e3a5f, #2563eb);
+            background: linear-gradient(135deg, #00463c, #00695a);
             border-radius: 16px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             margin-bottom: .6rem;
-            box-shadow: 0 8px 24px rgba(37,99,235,.35);
+            box-shadow: 0 8px 24px rgba(0,105,90,.35);
         }
 
         .login-logo .app-icon i {
@@ -117,8 +119,8 @@
         }
 
         .login-card .form-control:focus {
-            border-color: #2563eb;
-            box-shadow: 0 0 0 3px rgba(37,99,235,.15);
+            border-color: #00695a;
+            box-shadow: 0 0 0 3px rgba(0,105,90,.15);
         }
 
         .login-card .form-control.is-invalid {
@@ -129,7 +131,7 @@
             width: 100%;
             padding: .75rem;
             border-radius: 10px;
-            background: linear-gradient(135deg, #1e40af, #2563eb);
+            background: linear-gradient(135deg, #00463c, #00695a);
             border: none;
             color: #fff;
             font-weight: 700;
@@ -137,13 +139,13 @@
             letter-spacing: .02em;
             cursor: pointer;
             transition: transform .1s, box-shadow .15s, opacity .15s;
-            box-shadow: 0 4px 16px rgba(37,99,235,.4);
+            box-shadow: 0 4px 16px rgba(0,105,90,.4);
         }
 
         .btn-login:hover {
             opacity: .93;
             transform: translateY(-1px);
-            box-shadow: 0 8px 24px rgba(37,99,235,.45);
+            box-shadow: 0 8px 24px rgba(0,105,90,.45);
         }
 
         .btn-login:active {
@@ -197,8 +199,8 @@
         }
         .btn-microsoft:hover {
             background: #f8fafc;
-            border-color: #2563eb;
-            box-shadow: 0 4px 14px rgba(37,99,235,.12);
+            border-color: #00695a;
+            box-shadow: 0 4px 14px rgba(0,105,90,.12);
             transform: translateY(-1px);
             color: #1e293b;
         }
@@ -246,7 +248,7 @@
         if (bg) {
             el.style.backgroundImage = 'url(' + bg + ')';
         } else {
-            el.style.background = 'linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #1d4ed8 100%)';
+            el.style.background = 'linear-gradient(135deg, #0f2a24 0%, #00463c 55%, #00695a 100%)';
         }
     })();
 </script>

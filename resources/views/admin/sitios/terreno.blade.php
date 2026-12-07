@@ -6,65 +6,65 @@
 
     /* ── Barra de estado: conexión y fichas guardadas ─────────────────── */
     .tr-estado { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap;
-                 background:#fff; border:1px solid #e2e8f0; border-radius:11px;
+                 background:var(--vti-superficie, #fff); border:1px solid var(--vti-borde, #e2e8f0); border-radius:11px;
                  padding:.55rem .7rem; margin-bottom:.6rem; }
     .tr-senal { display:inline-flex; align-items:center; gap:.4rem; font-size:.76rem;
                 font-weight:700; padding:.25rem .6rem; border-radius:20px; white-space:nowrap; }
     .tr-senal .punto { width:.5rem; height:.5rem; border-radius:50%; flex:0 0 auto; }
-    .tr-senal.probando { background:#f1f5f9; color:#64748b; }
+    .tr-senal.probando { background:var(--vti-superficie-2, #f1f5f9); color:var(--vti-suave, #64748b); }
     .tr-senal.probando .punto { background:#94a3b8; animation:trLatir 1.1s ease-in-out infinite; }
-    .tr-senal.online   { background:#dcfce7; color:#15803d; }
+    .tr-senal.online   { background:var(--vti-p-verde, #dcfce7); color:var(--vti-p-verde-tx, #15803d); }
     .tr-senal.online .punto { background:#22c55e; }
-    .tr-senal.offline  { background:#fee2e2; color:#b91c1c; }
+    .tr-senal.offline  { background:var(--vti-p-rojo, #fee2e2); color:var(--vti-p-rojo-tx, #b91c1c); }
     .tr-senal.offline .punto { background:#ef4444; animation:trLatir 1.6s ease-in-out infinite; }
-    .tr-senal.sesion   { background:#fef3c7; color:#b45309; }
+    .tr-senal.sesion   { background:var(--vti-p-ambar, #fef3c7); color:var(--vti-p-ambar-tx, #b45309); }
     .tr-senal.sesion .punto { background:#f59e0b; }
     @keyframes trLatir { 0%,100% { opacity:1 } 50% { opacity:.25 } }
     @media (prefers-reduced-motion: reduce) { .tr-senal .punto { animation:none !important } }
 
-    .tr-guardadas { font-size:.73rem; color:#64748b; flex:1 1 auto; line-height:1.3; }
-    .tr-guardadas b { color:#334155; }
-    .tr-guardadas.completo b { color:#15803d; }
-    .tr-guardadas.falta  b { color:#b45309; }
+    .tr-guardadas { font-size:.73rem; color:var(--vti-suave, #64748b); flex:1 1 auto; line-height:1.3; }
+    .tr-guardadas b { color:var(--vti-texto, #334155); }
+    .tr-guardadas.completo b { color:var(--vti-p-verde-tx, #15803d); }
+    .tr-guardadas.falta  b { color:var(--vti-p-ambar-tx, #b45309); }
 
     /* ── Filtros ──────────────────────────────────────────────────────── */
-    .tr-filtros { position:sticky; top:0; z-index:5; background:#e8ecf0;
+    .tr-filtros { position:sticky; top:0; z-index:5; background:var(--vti-fondo, #e8ecf0);
                   padding:.5rem 0 .55rem; margin-bottom:.15rem; }
     .tr-zonas { display:flex; gap:.35rem; overflow-x:auto; padding:.5rem 0 .15rem;
                 scrollbar-width:none; -webkit-overflow-scrolling:touch; }
     .tr-zonas::-webkit-scrollbar { display:none; }
-    .tr-zona { flex:0 0 auto; font-size:.76rem; font-weight:600; color:#475569;
-               background:#fff; border:1px solid #cbd5e1; border-radius:20px;
+    .tr-zona { flex:0 0 auto; font-size:.76rem; font-weight:600; color:var(--vti-texto, #475569);
+               background:var(--vti-superficie, #fff); border:1px solid var(--vti-borde, #cbd5e1); border-radius:20px;
                padding:.32rem .75rem; cursor:pointer; white-space:nowrap; }
     .tr-zona[aria-pressed="true"] { background:#7c3aed; border-color:#7c3aed; color:#fff; }
     .tr-zona .n { opacity:.65; font-weight:500; margin-left:.25rem; }
-    .tr-conteo { font-size:.72rem; color:#94a3b8; padding:.15rem .1rem 0; }
+    .tr-conteo { font-size:.72rem; color:var(--vti-suave, #94a3b8); padding:.15rem .1rem 0; }
 
     /* ── Ficha del listado ────────────────────────────────────────────── */
-    .tr-item { display:flex; align-items:center; gap:.75rem; background:#fff; border:1px solid #e2e8f0; border-radius:11px;
+    .tr-item { display:flex; align-items:center; gap:.75rem; background:var(--vti-superficie, #fff); border:1px solid var(--vti-borde, #e2e8f0); border-radius:11px;
                padding:.7rem .85rem; margin-bottom:.6rem; text-decoration:none; color:inherit; position:relative; }
-    .tr-item:active { background:#f8fafc; }
+    .tr-item:active { background:var(--vti-superficie-2, #f8fafc); }
     .tr-item[hidden] { display:none; }
-    .tr-foto { width:52px; height:52px; border-radius:9px; background:#f1f5f9; flex:0 0 auto; overflow:hidden;
+    .tr-foto { width:52px; height:52px; border-radius:9px; background:var(--vti-superficie-2, #f1f5f9); flex:0 0 auto; overflow:hidden;
                display:flex; align-items:center; justify-content:center; }
     .tr-foto img { width:100%; height:100%; object-fit:cover; }
     .tr-foto i { font-size:1.4rem; color:#cbd5e1; }
-    .tr-nom { font-size:.95rem; font-weight:700; color:#1e293b; line-height:1.25; }
-    .tr-sub { font-size:.75rem; color:#94a3b8; margin-top:1px; }
+    .tr-nom { font-size:.95rem; font-weight:700; color:var(--vti-tinta, #1e293b); line-height:1.25; }
+    .tr-sub { font-size:.75rem; color:var(--vti-suave, #94a3b8); margin-top:1px; }
     .tr-badge { font-size:.66rem; font-weight:700; padding:2px 9px; border-radius:20px; color:#fff; }
     .tr-zchip { font-size:.66rem; font-weight:700; padding:2px 9px; border-radius:20px;
-                background:#ede9fe; color:#6d28d9; }
-    .tr-zchip.vacia { background:#f8fafc; color:#94a3b8; border:1px dashed #cbd5e1; }
-    .tr-comp { font-size:.7rem; font-weight:700; color:#64748b; flex:0 0 auto; }
+                background:var(--vti-p-violeta, #ede9fe); color:var(--vti-p-violeta-tx, #6d28d9); }
+    .tr-zchip.vacia { background:var(--vti-superficie-2, #f8fafc); color:var(--vti-suave, #94a3b8); border:1px dashed var(--vti-borde, #cbd5e1); }
+    .tr-comp { font-size:.7rem; font-weight:700; color:var(--vti-suave, #64748b); flex:0 0 auto; }
 
     /* Punto que indica que la ficha está descargada en el teléfono. Se pinta
        solo cuando NO lo está: lo normal es que todo esté guardado, y marcar lo
        normal sería ruido. */
     .tr-item .tr-sinbajar { position:absolute; top:.5rem; right:.5rem; font-size:.6rem;
-                            font-weight:700; color:#b45309; background:#fffbeb;
-                            border:1px solid #fde68a; border-radius:20px; padding:1px 7px; }
+                            font-weight:700; color:var(--vti-p-ambar-tx, #b45309); background:var(--vti-p-ambar, #fffbeb);
+                            border:1px solid var(--vti-p-ambar-bd, #fde68a); border-radius:20px; padding:1px 7px; }
 
-    .tr-vacio { text-align:center; color:#94a3b8; font-size:.85rem; padding:2.5rem 1rem; }
+    .tr-vacio { text-align:center; color:var(--vti-suave, #94a3b8); font-size:.85rem; padding:2.5rem 1rem; }
 
     @media (max-width:576px) {
         .tr-item { padding:.85rem; }
@@ -95,13 +95,13 @@
 
         {{-- Cola de fichas escritas en el teléfono que aún no llegan al servidor. --}}
         <div id="trPendientes" class="align-items-center gap-2 mb-2"
-             style="display:none;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:.6rem .75rem">
-            <i class="bi bi-cloud-arrow-up-fill" style="color:#b45309"></i>
-            <div style="flex:1 1 auto;font-size:.8rem;color:#b45309" id="trPendTexto"></div>
+             style="display:none;background:var(--vti-p-ambar, #fffbeb);border:1px solid var(--vti-p-ambar-bd, #fde68a);border-radius:10px;padding:.6rem .75rem">
+            <i class="bi bi-cloud-arrow-up-fill" style="color:var(--vti-p-ambar-tx, #b45309)"></i>
+            <div style="flex:1 1 auto;font-size:.8rem;color:var(--vti-p-ambar-tx, #b45309)" id="trPendTexto"></div>
             <button type="button" class="btn btn-warning btn-sm" id="btnSincronizar">Sincronizar</button>
         </div>
 
-        <div id="trPrepMsg" class="mb-2" style="font-size:.74rem;color:#64748b"></div>
+        <div id="trPrepMsg" class="mb-2" style="font-size:.74rem;color:var(--vti-suave, #64748b)"></div>
 
         {{-- ── Filtros ─────────────────────────────────────────────────────
              Todo del lado del navegador: en terreno no hay red para pedirle
@@ -364,11 +364,11 @@
         await pintarPendientes();
 
         if (r.sesion) {
-            msg.innerHTML = '<span style="color:#b91c1c">Tu sesión caducó. Vuelve a entrar y sincroniza de nuevo; nada se perdió.</span>';
+            msg.innerHTML = '<span style="color:var(--vti-p-rojo-tx, #b91c1c)">Tu sesión caducó. Vuelve a entrar y sincroniza de nuevo; nada se perdió.</span>';
         } else if (r.quedan) {
-            msg.innerHTML = '<span style="color:#b45309">' + r.enviadas + ' enviada(s), quedan ' + r.quedan + '. Reintenta con mejor señal.</span>';
+            msg.innerHTML = '<span style="color:var(--vti-p-ambar-tx, #b45309)">' + r.enviadas + ' enviada(s), quedan ' + r.quedan + '. Reintenta con mejor señal.</span>';
         } else if (r.enviadas) {
-            msg.innerHTML = '<span style="color:#15803d">Listo: ' + r.enviadas + ' ficha(s) enviadas.</span>';
+            msg.innerHTML = '<span style="color:var(--vti-p-verde-tx, #15803d)">Listo: ' + r.enviadas + ' ficha(s) enviadas.</span>';
         }
     });
 
@@ -490,7 +490,7 @@
                 btnPreparar.disabled = false;
 
                 if (d.fallos) {
-                    msg.innerHTML = '<span style="color:#b45309">' + d.fallos +
+                    msg.innerHTML = '<span style="color:var(--vti-p-ambar-tx, #b45309)">' + d.fallos +
                         ' ficha(s) no se pudieron descargar. Reintenta con mejor señal antes de salir.</span>';
                 } else {
                     msg.textContent = '';
@@ -526,7 +526,7 @@
             // Sin HTTPS el navegador no permite service workers: la pantalla
             // sirve igual, pero conviene que se sepa que no habrá modo terreno.
             cajaGuardadas.innerHTML =
-                '<span style="color:#b45309">Este navegador no guarda las fichas ' +
+                '<span style="color:var(--vti-p-ambar-tx, #b45309)">Este navegador no guarda las fichas ' +
                 'para usarlas sin señal (requiere HTTPS).</span>';
             return;
         }

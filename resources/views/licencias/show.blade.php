@@ -3,16 +3,16 @@
 @section('content')
 <style>
     .ls-card { border:0; border-radius:.75rem; box-shadow:0 1px 3px rgba(15,23,42,.08); }
-    .ls-card .card-header { background:#fff; font-weight:600; border-bottom:1px solid #eef2f7; padding:.6rem 1rem; }
-    .ls-dato dt { font-size:.75rem; color:#64748b; font-weight:500; text-transform:uppercase; letter-spacing:.03em; }
-    .ls-dato dd { margin-bottom:.85rem; font-weight:500; color:#0f172a; word-break:break-word; }
+    .ls-card .card-header { background:var(--vti-superficie, #fff); font-weight:600; border-bottom:1px solid #eef2f7; padding:.6rem 1rem; }
+    .ls-dato dt { font-size:.75rem; color:var(--vti-suave, #64748b); font-weight:500; text-transform:uppercase; letter-spacing:.03em; }
+    .ls-dato dd { margin-bottom:.85rem; font-weight:500; color:var(--vti-tinta, #0f172a); word-break:break-word; }
     .ls-grande { font-size:2rem; font-weight:700; line-height:1; }
     .ls-barra { height:.5rem; background:#e2e8f0; border-radius:1rem; overflow:hidden; }
     .ls-barra > span { display:block; height:100%; }
-    .ls-doc { display:flex; align-items:center; gap:.6rem; padding:.5rem 0; border-bottom:1px solid #f1f5f9; }
+    .ls-doc { display:flex; align-items:center; gap:.6rem; padding:.5rem 0; border-bottom:1px solid var(--vti-borde, #f1f5f9); }
     .ls-doc:last-child { border-bottom:0; }
-    .ls-doc i { font-size:1.3rem; color:#64748b; }
-    .ls-clave { font-family:ui-monospace, SFMono-Regular, Consolas, monospace; background:#f1f5f9; padding:.1rem .4rem; border-radius:.3rem; }
+    .ls-doc i { font-size:1.3rem; color:var(--vti-suave, #64748b); }
+    .ls-clave { font-family:ui-monospace, SFMono-Regular, Consolas, monospace; background:var(--vti-superficie-2, #f1f5f9); padding:.1rem .4rem; border-radius:.3rem; }
 </style>
 
 @php

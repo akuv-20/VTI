@@ -8,8 +8,8 @@
         height: calc(100vh - var(--topbar-h) - 2.5rem);
         gap: 0;
         margin: -4px -4px 0;
-        background: #fff;
-        border: 1px solid #e2e8f0;
+        background: var(--vti-superficie, #fff);
+        border: 1px solid var(--vti-borde, #e2e8f0);
         border-radius: 10px;
         overflow: hidden;
         box-shadow: 0 1px 4px rgba(0,0,0,.06);
@@ -22,12 +22,12 @@
         flex-shrink: 0;
         display: flex;
         flex-direction: column;
-        border-right: 1px solid #e2e8f0;
-        background: #f8fafc;
+        border-right: 1px solid var(--vti-borde, #e2e8f0);
+        background: var(--vti-superficie-2, #f8fafc);
     }
     .eid-left-header {
         padding: .75rem .75rem .5rem;
-        border-bottom: 1px solid #e2e8f0;
+        border-bottom: 1px solid var(--vti-borde, #e2e8f0);
         flex-shrink: 0;
     }
     .eid-search-wrap {
@@ -37,7 +37,7 @@
         position: absolute;
         left: 9px; top: 50%;
         transform: translateY(-50%);
-        color: #94a3b8;
+        color: var(--vti-suave, #94a3b8);
         font-size: .85rem;
         pointer-events: none;
     }
@@ -45,25 +45,25 @@
         padding-left: 28px;
         padding-right: 28px;
         font-size: .82rem;
-        background: #fff;
-        border-color: #cbd5e1;
+        background: var(--vti-superficie, #fff);
+        border-color: var(--vti-borde, #cbd5e1);
         border-radius: 7px;
     }
     .eid-search-wrap input:focus {
-        border-color: #3b82f6;
-        box-shadow: 0 0 0 3px rgba(59,130,246,.15);
+        border-color: var(--vti-marca);
+        box-shadow: 0 0 0 3px rgba(0,105,90,.15);
     }
     .eid-search-clear {
         position: absolute;
         right: 6px; top: 50%;
         transform: translateY(-50%);
         border: none; background: none;
-        color: #94a3b8; cursor: pointer;
+        color: var(--vti-suave, #94a3b8); cursor: pointer;
         font-size: .9rem; line-height: 1;
         display: none;
         padding: 2px;
     }
-    .eid-search-clear:hover { color: #475569; }
+    .eid-search-clear:hover { color: var(--vti-texto, #475569); }
 
     .eid-filters {
         display: flex;
@@ -76,21 +76,21 @@
         font-weight: 600;
         padding: 3px 6px;
         border-radius: 6px;
-        border: 1px solid #e2e8f0;
-        background: #fff;
-        color: #64748b;
+        border: 1px solid var(--vti-borde, #e2e8f0);
+        background: var(--vti-superficie, #fff);
+        color: var(--vti-suave, #64748b);
         cursor: pointer;
         transition: all .12s;
         text-align: center;
     }
-    .eid-filter-btn:hover { border-color: #94a3b8; color: #334155; }
-    .eid-filter-btn.active-all    { background: #f1f5f9; border-color: #94a3b8; color: #334155; }
-    .eid-filter-btn.active-on     { background: #dcfce7; border-color: #86efac; color: #16a34a; }
-    .eid-filter-btn.active-off    { background: #fee2e2; border-color: #fca5a5; color: #dc2626; }
+    .eid-filter-btn:hover { border-color: #94a3b8; color: var(--vti-texto, #334155); }
+    .eid-filter-btn.active-all    { background: var(--vti-superficie-2, #f1f5f9); border-color: #94a3b8; color: var(--vti-texto, #334155); }
+    .eid-filter-btn.active-on     { background: var(--vti-p-verde, #dcfce7); border-color: var(--vti-p-verde-bd, #86efac); color: #16a34a; }
+    .eid-filter-btn.active-off    { background: var(--vti-p-rojo, #fee2e2); border-color: var(--vti-p-rojo-bd, #fca5a5); color: #dc2626; }
 
     .eid-counter {
         font-size: .7rem;
-        color: #94a3b8;
+        color: var(--vti-suave, #94a3b8);
         padding: .3rem .75rem .25rem;
         flex-shrink: 0;
     }
@@ -114,8 +114,8 @@
         border: 1px solid transparent;
         margin-bottom: 1px;
     }
-    .eid-item:hover  { background: #f1f5f9; }
-    .eid-item.active { background: #eff6ff; border-color: #bfdbfe; }
+    .eid-item:hover  { background: var(--vti-superficie-2, #f1f5f9); }
+    .eid-item.active { background: var(--vti-marca-suave); border-color: var(--vti-marca-borde); }
 
     .eid-avatar {
         width: 34px; height: 34px;
@@ -128,11 +128,11 @@
     .eid-item-info { flex: 1; min-width: 0; }
     .eid-item-name {
         font-size: .82rem; font-weight: 600;
-        color: #1e293b;
+        color: var(--vti-tinta, #1e293b);
         white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .eid-item-email {
-        font-size: .73rem; color: #94a3b8;
+        font-size: .73rem; color: var(--vti-suave, #94a3b8);
         white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .eid-dot {
@@ -157,7 +157,7 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        color: #94a3b8;
+        color: var(--vti-suave, #94a3b8);
         gap: .6rem;
         padding: 2rem;
     }
@@ -170,7 +170,7 @@
     /* Hero oscuro */
     .eid-hero {
         padding: 1.5rem 1.5rem 1.2rem;
-        background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+        background: linear-gradient(135deg, #0f2a24 0%, #00463c 100%);
         display: flex; align-items: center; gap: 1.1rem;
     }
     .eid-profile-avatar {
@@ -195,17 +195,17 @@
     /* Secciones */
     .eid-section {
         padding: .9rem 1.25rem .65rem;
-        border-bottom: 1px solid #f1f5f9;
+        border-bottom: 1px solid var(--vti-borde, #f1f5f9);
     }
     .eid-section:last-child { border-bottom: none; }
     .eid-section-title {
         font-size: .65rem; font-weight: 700;
         text-transform: uppercase; letter-spacing: .09em;
-        color: #94a3b8; margin-bottom: .65rem;
+        color: var(--vti-suave, #94a3b8); margin-bottom: .65rem;
         display: flex; align-items: center; gap: .4rem;
     }
     .eid-section-title::after {
-        content: ''; flex: 1; height: 1px; background: #f1f5f9;
+        content: ''; flex: 1; height: 1px; background: var(--vti-superficie-2, #f1f5f9);
     }
 
     /* Grid de tarjetas de campo */
@@ -217,27 +217,27 @@
     .eid-fields-grid.cols-1 { grid-template-columns: 1fr; }
 
     .eid-field {
-        background: #f8fafc; border: 1px solid #e9eef4;
+        background: var(--vti-superficie-2, #f8fafc); border: 1px solid #e9eef4;
         border-radius: 8px; padding: .5rem .7rem;
         display: flex; align-items: flex-start; gap: .55rem;
         min-width: 0; transition: border-color .12s, background .12s;
     }
-    .eid-field:hover { background: #f1f5f9; border-color: #cbd5e1; }
+    .eid-field:hover { background: var(--vti-superficie-2, #f1f5f9); border-color: var(--vti-borde, #cbd5e1); }
     .eid-field.span2 { grid-column: 1 / -1; }
 
     .eid-field-icon {
-        font-size: .9rem; color: #94a3b8; flex-shrink: 0; margin-top: 2px;
+        font-size: .9rem; color: var(--vti-suave, #94a3b8); flex-shrink: 0; margin-top: 2px;
     }
     .eid-field-body { flex: 1; min-width: 0; }
     .eid-field-val {
-        font-size: .84rem; font-weight: 600; color: #1e293b;
+        font-size: .84rem; font-weight: 600; color: var(--vti-tinta, #1e293b);
         white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .eid-field-val.empty {
         color: #d1d5db; font-weight: 400; font-style: italic; font-size: .76rem;
     }
     .eid-field-label-es {
-        font-size: .7rem; color: #64748b; margin-top: 1px;
+        font-size: .7rem; color: var(--vti-suave, #64748b); margin-top: 1px;
         white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .eid-field-key {
@@ -251,7 +251,7 @@
         font-size: .8rem; padding: 2px 5px; border-radius: 5px;
         transition: color .1s, background .1s; line-height: 1;
     }
-    .eid-copy-btn:hover { color: #3b82f6; background: #eff6ff; }
+    .eid-copy-btn:hover { color: var(--vti-marca); background: var(--vti-marca-suave); }
 
     /* Loading skeleton */
     .eid-skeleton {
@@ -266,7 +266,7 @@
     /* ── Responsive ──────────────────────────────────────────────────────── */
     @media (max-width: 640px) {
         .eid-split { flex-direction: column; height: auto; min-height: calc(100vh - var(--topbar-h) - 2.5rem); }
-        .eid-left  { width: 100%; border-right: none; border-bottom: 1px solid #e2e8f0; max-height: 45vh; }
+        .eid-left  { width: 100%; border-right: none; border-bottom: 1px solid var(--vti-borde, #e2e8f0); max-height: 45vh; }
         .eid-right { min-height: 55vh; }
     }
 </style>
@@ -278,7 +278,7 @@
         <div class="eid-left-header">
             {{-- Título --}}
             <div class="d-flex align-items-center justify-content-between mb-2">
-                <span class="fw-bold" style="font-size:.82rem;color:#334155">
+                <span class="fw-bold" style="font-size:.82rem;color:var(--vti-texto, #334155)">
                     <i class="bi bi-microsoft me-1" style="color:#0078d4"></i>Entra ID
                 </span>
                 <div class="d-flex gap-1">

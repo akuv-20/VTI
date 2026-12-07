@@ -133,14 +133,14 @@
     @keyframes spin { to { transform: rotate(360deg); } }
     .resultado-card {
         display:flex; align-items:center; gap:.75rem;
-        padding:.55rem .8rem; border:1px solid #e2e8f0; border-radius:8px;
-        margin-bottom:.4rem; background:#fff; cursor:pointer;
+        padding:.55rem .8rem; border:1px solid var(--vti-borde, #e2e8f0); border-radius:8px;
+        margin-bottom:.4rem; background:var(--vti-superficie, #fff); cursor:pointer;
         transition:border-color .12s,background .12s;
     }
-    .resultado-card:hover { border-color:#6f42c1; background:#faf5ff; }
+    .resultado-card:hover { border-color:#6f42c1; background:var(--vti-p-violeta, #faf5ff); }
     .resultado-card.ya-agregada { opacity:.5; cursor:default; pointer-events:none; }
     .resultado-card .linea-num { font-weight:700; font-size:.9rem; color:#6f42c1; min-width:100px; }
-    .resultado-card .linea-info { font-size:.8rem; color:#64748b; flex:1; }
+    .resultado-card .linea-info { font-size:.8rem; color:var(--vti-suave, #64748b); flex:1; }
     .monto-input { width:130px; text-align:right; }
 </style>
 @endpush

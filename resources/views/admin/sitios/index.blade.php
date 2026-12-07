@@ -4,31 +4,31 @@
 
 @section('content')
 <style>
-    .sit-card { background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:1.1rem 1.25rem; margin-bottom:1.25rem; }
+    .sit-card { background:var(--vti-superficie, #fff); border:1px solid var(--vti-borde, #e2e8f0); border-radius:10px; padding:1.1rem 1.25rem; margin-bottom:1.25rem; }
 
     /* ── Filtros: una sola barra, no una tarjeta con tres bloques ─────────── */
-    .sit-filtros { background:#fff; border:1px solid #e2e8f0; border-radius:10px;
+    .sit-filtros { background:var(--vti-superficie, #fff); border:1px solid var(--vti-borde, #e2e8f0); border-radius:10px;
                    padding:.5rem .6rem; margin-bottom:.85rem;
                    display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; }
     .sit-buscar { position:relative; flex:0 1 280px; min-width:200px; }
-    .sit-buscar .bi-search { position:absolute; left:.6rem; top:50%; transform:translateY(-50%); color:#94a3b8; font-size:.8rem; }
+    .sit-buscar .bi-search { position:absolute; left:.6rem; top:50%; transform:translateY(-50%); color:var(--vti-suave, #94a3b8); font-size:.8rem; }
     .sit-buscar input { padding-left:1.9rem; padding-right:1.8rem; font-size:.78rem; }
     .sit-buscar .limpiar { position:absolute; right:.2rem; top:50%; transform:translateY(-50%);
-                           color:#94a3b8; text-decoration:none; padding:.2rem .35rem; line-height:1; font-size:.75rem; }
-    .sit-buscar .limpiar:hover { color:#475569; }
+                           color:var(--vti-suave, #94a3b8); text-decoration:none; padding:.2rem .35rem; line-height:1; font-size:.75rem; }
+    .sit-buscar .limpiar:hover { color:var(--vti-texto, #475569); }
     .sit-sep { width:1px; align-self:stretch; background:#e2e8f0; margin:.1rem .15rem; }
     .sit-zona-sel { font-size:.72rem; padding:.2rem 1.4rem .2rem .5rem; height:auto; width:auto; max-width:190px; }
     .sit-pais-sel { width:auto; min-width:160px; font-size:.78rem; }
     .sit-zona { display:inline-block; font-size:.62rem; font-weight:600; padding:1px 7px;
-                border-radius:5px; background:#ede9fe; color:#5b21b6; max-width:100%;
+                border-radius:5px; background:var(--vti-p-violeta, #ede9fe); color:var(--vti-p-violeta-tx, #5b21b6); max-width:100%;
                 overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     /* Sin asignar se ve, pero apagado: con 52 campos por clasificar, el hueco
        hay que notarlo sin que grite en cada tarjeta. */
-    .sit-zona.vacia { background:#f8fafc; color:#cbd5e1; border:1px dashed #e2e8f0; font-weight:500; }
+    .sit-zona.vacia { background:var(--vti-superficie-2, #f8fafc); color:#cbd5e1; border:1px dashed var(--vti-borde, #e2e8f0); font-weight:500; }
     .sit-chips { display:flex; gap:.25rem; flex-wrap:wrap; }
-    .sit-tab { font-size:.72rem; padding:.2rem .6rem; border-radius:20px; border:1px solid #e2e8f0;
-               background:#fff; color:#475569; text-decoration:none; white-space:nowrap; line-height:1.5; }
-    .sit-tab:hover { border-color:#94a3b8; color:#1e293b; }
+    .sit-tab { font-size:.72rem; padding:.2rem .6rem; border-radius:20px; border:1px solid var(--vti-borde, #e2e8f0);
+               background:var(--vti-superficie, #fff); color:var(--vti-texto, #475569); text-decoration:none; white-space:nowrap; line-height:1.5; }
+    .sit-tab:hover { border-color:#94a3b8; color:var(--vti-tinta, #1e293b); }
     .sit-tab.on { background:#0f172a; border-color:#0f172a; color:#fff; font-weight:600; }
     .sit-tab .n { opacity:.6; margin-left:.25rem; font-size:.68rem; }
     .sit-tab .pt { display:inline-block; width:6px; height:6px; border-radius:50%; margin-right:4px; }
@@ -43,12 +43,12 @@
        de cada cinco tarjetas y no distingue nada. El número de al lado dice
        lo mismo con una cifra exacta y sin ocupar una fila. ───────────────── */
     .sit-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(252px,1fr)); gap:.45rem; }
-    .sit-item { border:1px solid #e2e8f0; border-radius:8px; overflow:hidden; background:#fff;
+    .sit-item { border:1px solid var(--vti-borde, #e2e8f0); border-radius:8px; overflow:hidden; background:var(--vti-superficie, #fff);
                 transition:border-color .15s, box-shadow .15s; }
     .sit-item:hover { border-color:#94a3b8; box-shadow:0 2px 8px rgba(15,23,42,.06); }
     .sit-item a.lnk { text-decoration:none; color:inherit;
                       display:flex; align-items:center; gap:.5rem; padding:.4rem .55rem; }
-    .sit-foto { flex:0 0 40px; width:40px; height:40px; border-radius:6px; background:#f1f5f9;
+    .sit-foto { flex:0 0 40px; width:40px; height:40px; border-radius:6px; background:var(--vti-superficie-2, #f1f5f9);
                 display:flex; align-items:center; justify-content:center; overflow:hidden; }
     .sit-foto img { width:100%; height:100%; object-fit:cover; }
     .sit-foto i { font-size:1.05rem; color:#cbd5e1; }
@@ -56,15 +56,15 @@
        estirar la tarjeta: un hijo flex no baja del ancho de su contenido sin
        esto, y hay nombres de 37 caracteres. */
     .sit-body { flex:1; min-width:0; }
-    .sit-body h5 { font-size:.81rem; font-weight:700; color:#1e293b; margin:0 0 .2rem;
+    .sit-body h5 { font-size:.81rem; font-weight:700; color:var(--vti-tinta, #1e293b); margin:0 0 .2rem;
                    display:flex; align-items:center; gap:.3rem; min-width:0; }
     .sit-body h5 .nom { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .sit-body h5 .bnd { flex:0 0 auto; font-size:.78rem; line-height:1; }
     .sit-tags { display:flex; align-items:center; gap:.3rem; min-width:0; white-space:nowrap; }
     .sit-punto { flex:0 0 auto; width:7px; height:7px; border-radius:50%; }
     .sit-tipo { flex:0 0 auto; font-size:.62rem; font-weight:600; padding:1px 6px;
-                border-radius:5px; background:#eef2ff; color:#4338ca; }
-    .sit-com { min-width:0; font-size:.66rem; color:#94a3b8;
+                border-radius:5px; background:var(--vti-p-violeta, #eef2ff); color:var(--vti-p-violeta-tx, #4338ca); }
+    .sit-com { min-width:0; font-size:.66rem; color:var(--vti-suave, #94a3b8);
                overflow:hidden; text-overflow:ellipsis; }
     .sit-pct { margin-left:auto; flex:0 0 auto; font-size:.65rem; font-weight:700; }
 
@@ -78,65 +78,65 @@
     .sit-live .txt { font-size:.68rem; font-weight:600; }
     /* Sin host enlazado no hay nada que medir, y es distinto de «no se pudo
        preguntar»: va en hueco, no en gris de error. */
-    .sit-live.vacio .pto { background:transparent; border:1px dashed #cbd5e1; }
-    .sit-live.vacio .txt { color:#64748b; font-weight:500; }
+    .sit-live.vacio .pto { background:transparent; border:1px dashed var(--vti-borde, #cbd5e1); }
+    .sit-live.vacio .txt { color:var(--vti-suave, #64748b); font-weight:500; }
     @keyframes sitLatido { 0%,100% { opacity:.25 } 50% { opacity:.8 } }
 
     /* Resumen que aparece cuando llegan los datos. Con cinco estados posibles
        hace falta decir que significa cada color, y de paso cuantos hay. */
     .sit-resumen { display:none; align-items:center; gap:.5rem; flex-wrap:wrap;
-                   margin-bottom:.6rem; font-size:.72rem; color:#64748b; }
+                   margin-bottom:.6rem; font-size:.72rem; color:var(--vti-suave, #64748b); }
     .sit-resumen.hay { display:flex; }
     .sit-resumen .it { display:inline-flex; align-items:center; gap:.3rem; }
     .sit-resumen .it .pto { width:8px; height:8px; border-radius:50%; }
-    .sit-resumen .it b { color:#334155; }
+    .sit-resumen .it b { color:var(--vti-texto, #334155); }
     .sit-resumen .aviso { color:#a855f7; }
     .sit-resumen .fallo { color:#dc2626; }
     /* La hora del dato: sin esto, un listado abierto desde la mañana se ve
        igual de fresco que uno recien cargado. */
-    .sit-resumen .sello { color:#94a3b8; font-variant-numeric:tabular-nums; }
-    .sit-resumen.viejo .sello { color:#b45309; font-weight:600; }
+    .sit-resumen .sello { color:var(--vti-suave, #94a3b8); font-variant-numeric:tabular-nums; }
+    .sit-resumen.viejo .sello { color:var(--vti-p-ambar-tx, #b45309); font-weight:600; }
 
     /* En la tarjeta el punto va junto al nombre: es lo primero que se busca. */
     .sit-body h5 .sit-live { flex:0 0 auto; }
 
     /* ── Vista de tabla ──────────────────────────────────────────────── */
-    .sit-vistas { display:flex; gap:0; border:1px solid #cbd5e1; border-radius:7px; overflow:hidden; }
+    .sit-vistas { display:flex; gap:0; border:1px solid var(--vti-borde, #cbd5e1); border-radius:7px; overflow:hidden; }
     .sit-vistas a { display:flex; align-items:center; gap:.3rem; font-size:.75rem; font-weight:600;
-                    padding:.25rem .6rem; color:#64748b; background:#fff; text-decoration:none; }
-    .sit-vistas a + a { border-left:1px solid #e2e8f0; }
-    .sit-vistas a:hover { background:#f8fafc; color:#334155; }
+                    padding:.25rem .6rem; color:var(--vti-suave, #64748b); background:var(--vti-superficie, #fff); text-decoration:none; }
+    .sit-vistas a + a { border-left:1px solid var(--vti-borde, #e2e8f0); }
+    .sit-vistas a:hover { background:var(--vti-superficie-2, #f8fafc); color:var(--vti-texto, #334155); }
     .sit-vistas a.on { background:#7c3aed; color:#fff; }
 
-    .sit-tabla-env { background:#fff; border:1px solid #e2e8f0; border-radius:10px; overflow:auto;
+    .sit-tabla-env { background:var(--vti-superficie, #fff); border:1px solid var(--vti-borde, #e2e8f0); border-radius:10px; overflow:auto;
                      max-height:calc(100vh - var(--topbar-h) - 230px); }
     .sit-tabla { border-collapse:separate; border-spacing:0; width:100%; font-size:.8rem; }
     .sit-tabla th { text-align:left; font-size:.65rem; letter-spacing:.06em; text-transform:uppercase;
-                    color:#94a3b8; font-weight:700; padding:.45rem .6rem; white-space:nowrap;
-                    background:#f8fafc; border-bottom:1px solid #e2e8f0; position:sticky; top:0; z-index:2; }
+                    color:var(--vti-suave, #94a3b8); font-weight:700; padding:.45rem .6rem; white-space:nowrap;
+                    background:var(--vti-superficie-2, #f8fafc); border-bottom:1px solid var(--vti-borde, #e2e8f0); position:sticky; top:0; z-index:2; }
     .sit-tabla th.orden { cursor:pointer; user-select:none; }
     .sit-tabla th.orden:hover { color:#7c3aed; }
     .sit-tabla th.orden::after { content:''; display:inline-block; width:.6em; }
     .sit-tabla th.asc::after  { content:'▲'; font-size:.55em; margin-left:.25em; color:#7c3aed; }
     .sit-tabla th.desc::after { content:'▼'; font-size:.55em; margin-left:.25em; color:#7c3aed; }
-    .sit-tabla td { padding:.3rem .6rem; border-bottom:1px solid #f1f5f9; vertical-align:middle; }
+    .sit-tabla td { padding:.3rem .6rem; border-bottom:1px solid var(--vti-borde, #f1f5f9); vertical-align:middle; }
     .sit-tabla tbody tr { cursor:pointer; }
-    .sit-tabla tbody tr:hover td { background:#f8fafc; }
+    .sit-tabla tbody tr:hover td { background:var(--vti-superficie-2, #f8fafc); }
     .sit-tabla tbody tr[hidden] { display:none; }
-    .sit-tabla .nom a { font-weight:600; color:#1e293b; text-decoration:none; white-space:nowrap; }
+    .sit-tabla .nom a { font-weight:600; color:var(--vti-tinta, #1e293b); text-decoration:none; white-space:nowrap; }
     .sit-tabla .nom a:hover { color:#7c3aed; }
-    .sit-tabla .mudo { color:#64748b; }
+    .sit-tabla .mudo { color:var(--vti-suave, #64748b); }
     .sit-tabla .num { text-align:right; font-variant-numeric:tabular-nums; }
     .sit-tabla .nowrap { white-space:nowrap; }
     .sit-tabla td.mini { width:34px; padding-left:.6rem; padding-right:0; }
-    .sit-mini { width:26px; height:26px; border-radius:5px; background:#f1f5f9; overflow:hidden;
+    .sit-mini { width:26px; height:26px; border-radius:5px; background:var(--vti-superficie-2, #f1f5f9); overflow:hidden;
                 display:flex; align-items:center; justify-content:center; }
     .sit-mini img { width:100%; height:100%; object-fit:cover; }
     .sit-mini i { font-size:.7rem; color:#cbd5e1; }
     .sit-tabla .pt { display:inline-block; width:.5rem; height:.5rem; border-radius:50%;
                      margin-right:.35rem; vertical-align:middle; }
     .sit-tabla .sit-zona { font-size:.66rem; font-weight:700; padding:1px 7px; border-radius:20px;
-                           background:#ede9fe; color:#6d28d9; white-space:nowrap; }
+                           background:var(--vti-p-violeta, #ede9fe); color:var(--vti-p-violeta-tx, #6d28d9); white-space:nowrap; }
 </style>
 
 <div class="container-fluid vti-page">
@@ -337,7 +337,7 @@
                         </span>
                     </td>
                     <td class="nom">
-                        <a href="{{ route('admin.sitios.show', $s) }}">{{ $s->titulo }}</a>
+                        <a href="{{ route('admin.sitios.resumen', $s) }}" data-vti-panel onclick="event.stopPropagation()" title="Ficha 360°">{{ $s->titulo }}</a>
                     </td>
                     <td>{{ $s->bandera }} <span class="mudo">{{ $s->pais_label }}</span></td>
                     <td>
@@ -616,7 +616,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 .filter(([k]) => cuenta[k])
                 .map(([k, par]) =>
                     `<span class="it"><span class="pto" style="background:${par[1]}"></span><b>${cuenta[k]}</b> ${par[0]}</span>`);
-            if (sinHost) trozos.push(`<span class="it" style="color:#64748b"><b>${sinHost}</b> sin host enlazado</span>`);
+            if (sinHost) trozos.push(`<span class="it" style="color:var(--vti-suave, #64748b)"><b>${sinHost}</b> sin host enlazado</span>`);
 
             // «Sin medir» merece una frase, no solo un numero: es un host que
             // CheckMK da por caido sin haberlo medido nunca, y quien lee el

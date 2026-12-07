@@ -56,7 +56,7 @@
                         <td><small>{{ $imp->created_at->format('d/m/Y H:i') }}</small></td>
                         <td>
                             <div class="vti-actions">
-                                <a href="{{ route('importaciones_entel.show', $imp) }}" class="vti-btn-view" title="Ver detalle">
+                                <a href="{{ route('importaciones_entel.show', $imp) }}" class="vti-btn-view" title="Ver detalle" data-vti-panel>
                                     <i class="bi bi-eye-fill"></i>
                                 </a>
                                 <form action="{{ route('importaciones_entel.destroy', $imp) }}" method="POST"

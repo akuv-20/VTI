@@ -115,12 +115,12 @@
 <style>
     .resultado-card {
         display:flex; align-items:center; gap:.6rem;
-        padding:.45rem .7rem; border:1px solid #e2e8f0; border-radius:8px;
-        margin-bottom:.35rem; background:#fff; cursor:pointer;
+        padding:.45rem .7rem; border:1px solid var(--vti-borde, #e2e8f0); border-radius:8px;
+        margin-bottom:.35rem; background:var(--vti-superficie, #fff); cursor:pointer;
         transition:border-color .12s, background .12s;
         font-size:.82rem;
     }
-    .resultado-card:hover  { border-color:#6f42c1; background:#faf5ff; }
+    .resultado-card:hover  { border-color:#6f42c1; background:var(--vti-p-violeta, #faf5ff); }
     .resultado-card.ya-en  { opacity:.5; cursor:default; pointer-events:none; }
     .resultado-card .lnum  { font-weight:700; color:#6f42c1; min-width:90px; }
     .monto-plantilla:focus { border-color:#6f42c1; box-shadow:0 0 0 2px rgba(111,66,193,.15); }

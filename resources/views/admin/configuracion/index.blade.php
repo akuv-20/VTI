@@ -4,15 +4,15 @@
 /* cfg- : pantalla Admin → Configuración */
 .cfg-nav            { position:sticky; top:1rem }
 .cfg-grupo          { font-size:.68rem; font-weight:700; letter-spacing:.06em;
-                      text-transform:uppercase; color:#94a3b8; padding:0 .25rem .35rem;
+                      text-transform:uppercase; color:var(--vti-suave, #94a3b8); padding:0 .25rem .35rem;
                       margin-top:1rem }
 .cfg-grupo:first-child { margin-top:0 }
 .cfg-nav .nav-link  { display:flex; align-items:center; gap:.5rem; width:100%;
-                      font-size:.84rem; font-weight:600; color:#475569;
+                      font-size:.84rem; font-weight:600; color:var(--vti-texto, #475569);
                       border:1px solid transparent; border-radius:.5rem;
                       padding:.5rem .65rem; margin-bottom:.15rem; text-align:left }
-.cfg-nav .nav-link:hover        { background:#f1f5f9; color:#1e293b }
-.cfg-nav .nav-link.active       { background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe }
+.cfg-nav .nav-link:hover        { background:var(--vti-superficie-2, #f1f5f9); color:var(--vti-tinta, #1e293b) }
+.cfg-nav .nav-link.active       { background:var(--vti-marca-suave); color:var(--vti-marca-texto); border-color:var(--vti-marca-borde) }
 .cfg-nav .nav-link .cfg-ico     { width:1.1rem; flex-shrink:0; text-align:center }
 .cfg-nav .nav-link .cfg-txt     { flex:1; min-width:0; overflow:hidden;
                                   text-overflow:ellipsis; white-space:nowrap }
@@ -25,12 +25,12 @@
 .cfg-dot[data-estado="probando"] { background:#f59e0b; animation:cfgLatido 1s ease-in-out infinite }
 @keyframes cfgLatido { 0%,100% { opacity:1 } 50% { opacity:.25 } }
 
-.cfg-resumen        { font-size:.75rem; color:#64748b; padding:.5rem .25rem 0 }
+.cfg-resumen        { font-size:.75rem; color:var(--vti-suave, #64748b); padding:.5rem .25rem 0 }
 .cfg-estado-pane    { font-size:.83rem; border-radius:.5rem; padding:.6rem .8rem;
                       margin-bottom:1rem; display:none; align-items:flex-start; gap:.5rem }
-.cfg-estado-pane.ok    { background:#f0fdf4; border:1px solid #bbf7d0; color:#15803d }
-.cfg-estado-pane.error { background:#fef2f2; border:1px solid #fecaca; color:#b91c1c }
-.cfg-estado-pane.info  { background:#f8fafc; border:1px solid #e2e8f0; color:#64748b }
+.cfg-estado-pane.ok    { background:var(--vti-p-verde, #f0fdf4); border:1px solid var(--vti-p-verde-bd, #bbf7d0); color:var(--vti-p-verde-tx, #15803d) }
+.cfg-estado-pane.error { background:var(--vti-p-rojo, #fef2f2); border:1px solid var(--vti-p-rojo-bd, #fecaca); color:var(--vti-p-rojo-tx, #b91c1c) }
+.cfg-estado-pane.info  { background:var(--vti-superficie-2, #f8fafc); border:1px solid var(--vti-borde, #e2e8f0); color:var(--vti-suave, #64748b) }
 </style>
 <div class="container-fluid vti-page">
 
@@ -45,7 +45,7 @@
         {{-- ── Navegación lateral ────────────────────────────────────── --}}
         <div class="col-lg-4">
         <div class="cfg-nav bg-white border rounded-3 shadow-sm p-3"
-             style="border-color:#e2e8f0 !important">
+             style="border-color:var(--vti-borde, #e2e8f0) !important">
 
             <div class="cfg-grupo">General</div>
             <ul class="nav flex-column mb-0" id="cfgTabs" role="tablist">
@@ -183,7 +183,7 @@
         {{-- ── Contenido ─────────────────────────────────────────────── --}}
         <div class="col-lg-8">
         <div class="tab-content bg-white border rounded-3 shadow-sm p-4"
-             style="border-color:#e2e8f0 !important">
+             style="border-color:var(--vti-borde, #e2e8f0) !important">
 
             {{-- ══════════════════════════════════════════════════════════
                  Tab: Apariencia
@@ -191,10 +191,10 @@
             <div class="tab-pane fade show active" id="pane-apariencia">
 
                 {{-- Nombre --}}
-                <div class="mb-4 pb-4" style="border-bottom:1px solid #f1f5f9">
+                <div class="mb-4 pb-4" style="border-bottom:1px solid var(--vti-borde, #f1f5f9)">
                     <div class="row align-items-start g-3">
                         <div class="col-md-4">
-                            <div class="fw-bold" style="font-size:.88rem;color:#1e293b">
+                            <div class="fw-bold" style="font-size:.88rem;color:var(--vti-tinta, #1e293b)">
                                 <i class="bi bi-fonts me-1 text-primary"></i>Nombre
                             </div>
                             <div class="text-muted" style="font-size:.78rem;margin-top:2px">
@@ -223,10 +223,10 @@
                 </div>
 
                 {{-- Logo --}}
-                <div class="mb-4 pb-4" style="border-bottom:1px solid #f1f5f9">
+                <div class="mb-4 pb-4" style="border-bottom:1px solid var(--vti-borde, #f1f5f9)">
                     <div class="row align-items-start g-3">
                         <div class="col-md-4">
-                            <div class="fw-bold" style="font-size:.88rem;color:#1e293b">
+                            <div class="fw-bold" style="font-size:.88rem;color:var(--vti-tinta, #1e293b)">
                                 <i class="bi bi-image-fill me-1 text-primary"></i>Logo
                             </div>
                             <div class="text-muted" style="font-size:.78rem;margin-top:2px">
@@ -237,7 +237,7 @@
                                 @if($appLogo)
                                     <img src="{{ $appLogo }}" alt="Logo"
                                          class="rounded-2 border"
-                                         style="height:52px;object-fit:contain;background:#f8fafc;padding:6px;max-width:140px">
+                                         style="height:52px;object-fit:contain;background:var(--vti-superficie-2, #f8fafc);padding:6px;max-width:140px">
                                     <div class="mt-1">
                                         <form action="{{ route('admin.configuracion.update') }}" method="POST"
                                               data-confirm="el logo de la aplicación">
@@ -250,7 +250,7 @@
                                     </div>
                                 @else
                                     <div class="rounded-2 d-inline-flex align-items-center justify-content-center"
-                                         style="height:52px;width:52px;background:linear-gradient(135deg,#1e3a5f,#2563eb)">
+                                         style="height:52px;width:52px;background:linear-gradient(135deg,#00463c,var(--vti-marca))">
                                         <i class="bi bi-building-check" style="font-size:1.4rem;color:#fff"></i>
                                     </div>
                                     <div class="text-muted mt-1" style="font-size:.74rem">Ícono por defecto</div>
@@ -277,10 +277,10 @@
                 </div>
 
                 {{-- Favicon --}}
-                <div class="mb-4 pb-4" style="border-bottom:1px solid #f1f5f9">
+                <div class="mb-4 pb-4" style="border-bottom:1px solid var(--vti-borde, #f1f5f9)">
                     <div class="row align-items-start g-3">
                         <div class="col-md-4">
-                            <div class="fw-bold" style="font-size:.88rem;color:#1e293b">
+                            <div class="fw-bold" style="font-size:.88rem;color:var(--vti-tinta, #1e293b)">
                                 <i class="bi bi-globe me-1 text-primary"></i>Favicon
                             </div>
                             <div class="text-muted" style="font-size:.78rem;margin-top:2px">
@@ -298,9 +298,9 @@
                                     <div class="d-flex align-items-center gap-2">
                                         <img src="{{ $faviconUrl }}" alt="Favicon"
                                              class="rounded border"
-                                             style="width:40px;height:40px;object-fit:contain;background:#f8fafc;padding:4px">
+                                             style="width:40px;height:40px;object-fit:contain;background:var(--vti-superficie-2, #f8fafc);padding:4px">
                                         <div class="rounded border d-flex align-items-center gap-1 px-2 py-1"
-                                             style="background:#f1f5f9;font-size:.72rem;color:#475569">
+                                             style="background:var(--vti-superficie-2, #f1f5f9);font-size:.72rem;color:var(--vti-texto, #475569)">
                                             <img src="{{ $faviconUrl }}" style="width:14px;height:14px;object-fit:contain">
                                             {{ $appNombre ?? config('app.name') }}
                                         </div>
@@ -318,8 +318,8 @@
                                 @else
                                     <div class="d-flex align-items-center gap-2">
                                         <div class="rounded border d-flex align-items-center justify-content-center"
-                                             style="width:40px;height:40px;background:#f8fafc">
-                                            <i class="bi bi-globe" style="font-size:1.1rem;color:#94a3b8"></i>
+                                             style="width:40px;height:40px;background:var(--vti-superficie-2, #f8fafc)">
+                                            <i class="bi bi-globe" style="font-size:1.1rem;color:var(--vti-suave, #94a3b8)"></i>
                                         </div>
                                         <div class="text-muted" style="font-size:.74rem">Sin favicon</div>
                                     </div>
@@ -349,7 +349,7 @@
                 <div>
                     <div class="row align-items-start g-3">
                         <div class="col-md-4">
-                            <div class="fw-bold" style="font-size:.88rem;color:#1e293b">
+                            <div class="fw-bold" style="font-size:.88rem;color:var(--vti-tinta, #1e293b)">
                                 <i class="bi bi-image me-1 text-primary"></i>Fondo del Login
                             </div>
                             <div class="text-muted" style="font-size:.78rem;margin-top:2px">
@@ -373,10 +373,10 @@
                                     </div>
                                 @else
                                     <div class="rounded-2 d-flex align-items-center justify-content-center"
-                                         style="height:72px;width:140px;background:linear-gradient(135deg,#1e3a5f,#2563eb)">
+                                         style="height:72px;width:140px;background:linear-gradient(135deg,#00463c,var(--vti-marca))">
                                         <div class="text-center text-white">
                                             <i class="bi bi-image" style="font-size:1.3rem;opacity:.6"></i>
-                                            <div style="font-size:.62rem;opacity:.75;margin-top:2px">Gradiente azul</div>
+                                            <div style="font-size:.62rem;opacity:.75;margin-top:2px">Gradiente verde</div>
                                         </div>
                                     </div>
                                 @endif
@@ -465,7 +465,7 @@
 
                     {{-- Info --}}
                     <div class="p-3 rounded-2 mb-3 d-flex align-items-start gap-2"
-                         style="background:#f0f9ff;border:1px solid #bae6fd;font-size:.8rem">
+                         style="background:var(--vti-p-azul, #f0f9ff);border:1px solid var(--vti-p-azul-bd, #bae6fd);font-size:.8rem">
                         <i class="bi bi-info-circle-fill flex-shrink-0 mt-1" style="color:#0284c7"></i>
                         <span>
                             Para <strong>resetear contraseñas</strong> de usuarios AD se requiere conexión
@@ -547,7 +547,7 @@
                     </div>
 
                     <div class="p-3 rounded-2 mb-3 d-flex align-items-start gap-2"
-                         style="background:#f0f9ff;border:1px solid #bae6fd;font-size:.8rem">
+                         style="background:var(--vti-p-azul, #f0f9ff);border:1px solid var(--vti-p-azul-bd, #bae6fd);font-size:.8rem">
                         <i class="bi bi-info-circle-fill flex-shrink-0 mt-1" style="color:#0284c7"></i>
                         <span>
                             Esta es la conexión secundaria para el dominio <strong>Grupo Verfrut (Perú)</strong>.
@@ -628,7 +628,7 @@
                     </div>
 
                     <div class="p-3 rounded-2 mb-3 d-flex align-items-start gap-2"
-                         style="background:#f0f9ff;border:1px solid #bae6fd;font-size:.8rem">
+                         style="background:var(--vti-p-azul, #f0f9ff);border:1px solid var(--vti-p-azul-bd, #bae6fd);font-size:.8rem">
                         <i class="bi bi-info-circle-fill flex-shrink-0 mt-1" style="color:#0284c7"></i>
                         <span>
                             Esta es la conexión terciaria para el dominio <strong>Unifrutti</strong>.
@@ -709,7 +709,7 @@
                     </div>
 
                     <div class="p-3 rounded-2 mb-3 d-flex align-items-start gap-2"
-                         style="background:#f0f9ff;border:1px solid #bae6fd;font-size:.8rem">
+                         style="background:var(--vti-p-azul, #f0f9ff);border:1px solid var(--vti-p-azul-bd, #bae6fd);font-size:.8rem">
                         <i class="bi bi-info-circle-fill flex-shrink-0 mt-1" style="color:#0284c7"></i>
                         <span>
                             Esta es la conexión cuaternaria para el dominio <strong>Unistgont</strong>.
@@ -902,9 +902,9 @@
 
                     {{-- Toggle activar --}}
                     <div class="d-flex align-items-center justify-content-between mb-4 pb-3"
-                         style="border-bottom:1px solid #f1f5f9">
+                         style="border-bottom:1px solid var(--vti-borde, #f1f5f9)">
                         <div>
-                            <div class="fw-bold" style="font-size:.88rem;color:#1e293b">Habilitar login con Microsoft 365</div>
+                            <div class="fw-bold" style="font-size:.88rem;color:var(--vti-tinta, #1e293b)">Habilitar login con Microsoft 365</div>
                             <div class="text-muted" style="font-size:.78rem">Muestra el botón "Continuar con Microsoft 365" en la pantalla de inicio de sesión.</div>
                         </div>
                         <div class="form-check form-switch ms-3 mb-0">
@@ -948,7 +948,7 @@
 
                     {{-- Info URI --}}
                     <div class="p-3 rounded-2 mb-3 d-flex align-items-center gap-2"
-                         style="background:#f0f9ff;border:1px solid #bae6fd;font-size:.8rem">
+                         style="background:var(--vti-p-azul, #f0f9ff);border:1px solid var(--vti-p-azul-bd, #bae6fd);font-size:.8rem">
                         <i class="bi bi-info-circle-fill flex-shrink-0" style="color:#0284c7"></i>
                         <span>
                             <strong>URI de redirección</strong> registrada en Azure:
@@ -1014,7 +1014,7 @@
                     </div>
 
                     <div class="p-3 rounded-2 mt-3 d-flex align-items-start gap-2"
-                         style="background:#f0f9ff;border:1px solid #bae6fd;font-size:.8rem">
+                         style="background:var(--vti-p-azul, #f0f9ff);border:1px solid var(--vti-p-azul-bd, #bae6fd);font-size:.8rem">
                         <i class="bi bi-info-circle-fill flex-shrink-0 mt-1" style="color:#0284c7"></i>
                         <span>
                             La API se consulta en
@@ -1087,7 +1087,7 @@
                     </div>
 
                     <div class="p-3 rounded-2 mt-3 d-flex align-items-start gap-2"
-                         style="background:#f0f9ff;border:1px solid #bae6fd;font-size:.8rem">
+                         style="background:var(--vti-p-azul, #f0f9ff);border:1px solid var(--vti-p-azul-bd, #bae6fd);font-size:.8rem">
                         <i class="bi bi-info-circle-fill flex-shrink-0 mt-1" style="color:#0284c7"></i>
                         <span>
                             La API se consulta en <code>{URL}/api/v1</code>.

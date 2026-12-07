@@ -1,7 +1,22 @@
+// Paleta del VTI: verde profundo como marca (la misma de los tokens --vti-*
+// del layout). Bootstrap deriva de aquí botones, enlaces, foco y el tema oscuro.
+$primary: #00695a;
+$danger: #d24a36;
+
 // Body
-$body-bg: #f8fafc;
+$body-bg: #f4f7f5;
+$body-color: #1f2d29;
 
 // Typography
-$font-family-sans-serif: 'Nunito', sans-serif;
+$font-family-sans-serif: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+$headings-font-family: 'Inter Tight', 'Inter', system-ui, sans-serif;
+$headings-font-weight: 700;
 $font-size-base: 0.9rem;
-$line-height-base: 1.6;
+$line-height-base: 1.55;
+
+// Bordes un poco más redondos
+$border-radius: .5rem;
+$border-radius-sm: .375rem;
+$border-radius-lg: .75rem;
+$card-border-color: #dfe7e3;
+$border-color: #dfe7e3;

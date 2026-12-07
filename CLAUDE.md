@@ -94,6 +94,16 @@ Todo lo que dependa de un sistema externo va **cacheado y dentro de `try/catch`*
 y el fallo se cachea igual que el éxito: un `null` no se distingue de una caché
 vacía y haría reintentar la consulta en cada carga. Ver `HomeController`.
 
+### Importaciones de facturas
+
+Entel y Movistar se importan con un asistente de tres pasos
+(`importaciones/_asistente`): el archivo se sube a `…/previsualizar`, queda
+en `storage/app/private/importaciones_tmp` con un token de la sesión, y al
+confirmar el servidor lo **vuelve a leer** con el mismo lector
+(`App\Services\Importaciones\LectorEntel`/`LectorMovistar`). El formato de
+cada proveedor vive solo en su lector. WOM no tiene archivo: se arma a mano
+desde una plantilla.
+
 ### Módulos funcionales
 
 Agrupados como en el menú lateral: Facturación y Telefonía (el núcleo original,
@@ -108,14 +118,85 @@ vista con prefijo corto por pantalla; no hay sistema de componentes. Vite compil
 `resources/sass/app.scss` y `resources/js/app.js`; Bootstrap Icons, Chart.js,
 select2 y tom-select se cargan por CDN donde se usan.
 
+**Paleta y letra.** Verde profundo como marca, lima para lo activo y coral para
+lo urgente; letra Inter (títulos en Inter Tight, por `<link>` en ambos layouts).
+En CSS usar los tokens del layout (`--vti-marca`, `--vti-marca-fuerte`,
+`--vti-marca-suave`, `--vti-marca-borde`, `--vti-coral`, `--vti-fondo`,
+`--vti-superficie`, `--vti-borde`, `--vti-tinta`, `--vti-texto`, `--vti-suave`)
+en vez de hex: se adaptan solos al tema oscuro. En Chart.js `var()` no sirve:
+ahí va `#00695a`. El primario de Bootstrap se define en
+`resources/sass/_variables.scss`; al tocar el SCSS hay que correr
+`npm run build` y versionar `public/build`: si el servidor no tiene npm,
+`deploy/update.sh` usa esos assets del repo.
+
+**Tema oscuro en las vistas.** Un `#fff` o un pastel dentro del `<style>` de
+una vista queda claro en oscuro (la red de seguridad del layout solo alcanza
+los `style="…"`). Escribirlos como token con respaldo:
+`background:var(--vti-superficie, #fff)`, `color:var(--vti-tinta, #1e293b)`.
+Para pasteles: `var(--vti-p-<familia>, #hex)` en el fondo, `-tx` en el texto y
+`-bd` en el borde (familias: verde, ambar, rojo, azul, violeta, naranja). Esas
+variables solo existen en oscuro, así que en claro manda el hex. Un fondo
+verde con letra blanca va en `#00695a` fijo, no en `--vti-marca`, que en oscuro
+se aclara.
+
 **Trampa de Blade que ya mordió varias veces:** `@json()` no admite funciones
 flecha ni closures dentro (`@json(collect(...)->map(fn(...)))` explota al
 compilar). Armar el arreglo en un bloque `@php` y pasar solo datos planos.
 Tampoco se reconoce `@if` pegado a una letra (`texto@if(...)`), pero sí se
 compila el `@endif`, lo que produce un error de sintaxis desconcertante.
+Y Blade compila `<x-algo>` **en cualquier parte**, también dentro de un
+comentario de JS o CSS: nombrar un componente ahí rompe la vista (en los
+comentarios `{{-- --}}` sí es seguro).
+
+### Componentes y tablas vivas
+
+`resources/views/components`: `x-encabezado`, `x-panel`, `x-datos`/`x-dato`,
+`x-kpi`, `x-vacio` y `x-vistas`, con estilos `vx-` en el layout (ya
+preparados para el tema oscuro). Usarlos al tocar una vista en vez de otro
+`<style>` propio; `equipos/show` es el ejemplo.
+
+Un formulario GET con `data-vti-vivo` filtra sin recargar (script «Tablas
+vivas» del layout): reemplaza solo la `.vti-page` (o el `[data-vti-vivo-zona]`
+que lo contenga), así que los scripts de esa zona deben ir delegados en el
+documento. `<x-vistas ruta="…">` agrega las vistas guardadas por usuario
+(tabla `vistas_guardadas`). Los enlaces con `data-vti-panel` abren el detalle
+en el panel lateral.
+
+Lo que depende de un sistema externo dentro de una página va en un bloque
+diferido: `<div data-vti-carga="URL">…esqueleto…</div>` se reemplaza por el
+HTML que devuelve URL (script del layout; funciona también en el panel lateral
+y en las tablas vivas, que avisan con el evento `vti:contenido`).
+
+### Fichas 360° e inicio personalizable
+
+- **Persona** (`usuarios_telefonicos.show`, servicio `FichaPersona`): líneas,
+  equipos y actas locales; AD, Entra ID, GLPI y la línea de tiempo por bloques
+  diferidos (`usuarios_telefonicos.bloque`), cada uno con su gate. La llave
+  hacia afuera es `usuarios_telefonicos.correo`: la cuenta de AD se vuelve a
+  buscar por ese correo en todos los dominios, así que sobrevive a la futura
+  unificación de los AD y los GLPI. `ad_sam` + `ad_conexion` es solo el
+  respaldo para quien no tiene correo. Sin vínculo, la ficha sugiere cuentas de
+  AD por nombre; `usuarios_telefonicos.vincular_lote` (servicio
+  `VinculoCuentas`) propone el correo de todos de una vez sobre `ConsolidadoAd`.
+  Las actas se cruzan por `nombre_receptor` (no guardan a la persona).
+- **Sitio** (`admin.sitios.resumen`, servicio `FichaSitio`): solo lectura; la
+  edición sigue en `admin.sitios.show`. La disponibilidad sale de las alertas
+  de CheckMK de 7 días (`eventosHost`, una consulta cacheada para todos).
+- **Inicio**: cada panel de `home` lleva `$pz('clave', 'Nombre')`; orden y
+  ocultos se guardan por usuario en `users.preferencias` (JSON) vía
+  `preferencias.inicio`. Un bloque oculto se sigue pidiendo: sus alertas suman.
+- Componente `<x-linea-tiempo :eventos>` para las líneas de tiempo.
 
 ### Tarea programada
 
 `kpi:capturar-disponibilidad` corre el día 1 de cada mes a las 03:00
 (America/Santiago) y congela el snapshot mensual del KPI de disponibilidad.
 Requiere que el scheduler de Laravel esté activo en el servidor.
+
+`notificaciones:revisar` corre cada minuto y alimenta la campana del topbar
+(`App\Services\Notificaciones`): hosts de CheckMK que caen o vuelven,
+licencias a 30/7/1 día de vencer y tickets de GLPI recién asignados (por
+correo). Las importaciones avisan solas al guardarse. Cada fuente compara con
+la vuelta anterior guardada en caché; la primera vuelta solo anota la base.
+Si el scheduler se detiene, la campana revisa sola cada 3 minutos. Las URLs
+internas se guardan relativas: en consola `route()` usa el APP_URL.

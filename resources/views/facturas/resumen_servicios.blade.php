@@ -84,7 +84,7 @@
                             @foreach(range(1,12) as $m)
                                 <th class="text-end" style="min-width:82px">{{ $meses[$m] }}</th>
                             @endforeach
-                            <th class="text-end" style="min-width:100px;background:rgba(59,130,246,.07)">Total</th>
+                            <th class="text-end" style="min-width:100px;background:rgba(0,105,90,.07)">Total</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -108,7 +108,7 @@
                                 <div>{{ $s->empresa->nombre ?? '—' }}</div>
                                 <div class="text-muted">{{ $s->compania->nombre ?? '—' }}</div>
                             </td>
-                            <td style="font-size:.76rem;color:#64748b">
+                            <td style="font-size:.76rem;color:var(--vti-suave, #64748b)">
                                 @if($cc)
                                     <span title="{{ $cc->nombre_cuenta }}">{{ $cc->numero_cuenta }}</span>
                                 @else
@@ -118,7 +118,7 @@
                             @foreach(range(1,12) as $m)
                             @php $val = $matriz[$id][$m] ?? 0; @endphp
                             <td class="text-end {{ $val > 0 ? 'fw-semibold' : 'text-muted' }}"
-                                style="{{ $val > 0 && $maxMes > 0 ? 'background:rgba(59,130,246,'.min(0.18, ($val/$maxMes)*0.18).')' : '' }}">
+                                style="{{ $val > 0 && $maxMes > 0 ? 'background:rgba(0,105,90,'.min(0.18, ($val/$maxMes)*0.18).')' : '' }}">
                                 @if($val > 0)
                                     $ {{ number_format($val, 0, ',', '.') }}
                                 @else
@@ -126,7 +126,7 @@
                                 @endif
                             </td>
                             @endforeach
-                            <td class="text-end fw-bold" style="background:rgba(59,130,246,.07)">
+                            <td class="text-end fw-bold" style="background:rgba(0,105,90,.07)">
                                 $ {{ number_format($totalFila, 0, ',', '.') }}
                             </td>
                         </tr>
@@ -138,7 +138,7 @@
                     </tbody>
                     @if(count($servicios) > 0)
                     <tfoot>
-                        <tr class="fw-bold" style="border-top:2px solid #dee2e6;background:rgba(59,130,246,.06)">
+                        <tr class="fw-bold" style="border-top:2px solid var(--vti-borde, #dee2e6);background:rgba(0,105,90,.06)">
                             <td colspan="3" class="text-end text-muted small pe-3">Total mes:</td>
                             @foreach(range(1,12) as $m)
                             @php $col = $totalesCol[$m] ?? 0; @endphp
@@ -150,7 +150,7 @@
                                 @endif
                             </td>
                             @endforeach
-                            <td class="text-end text-primary" style="background:rgba(59,130,246,.12)">
+                            <td class="text-end text-primary" style="background:rgba(0,105,90,.12)">
                                 $ {{ number_format($totalAnual, 0, ',', '.') }}
                             </td>
                         </tr>
@@ -186,7 +186,7 @@
             {{-- Card con stats + gráfico --}}
             <div class="card border-0 shadow-sm p-3 mb-2">
                 {{-- Mini stats --}}
-                <div class="row g-0 mb-3 text-center" style="border-bottom:1px solid #f1f5f9;padding-bottom:.8rem">
+                <div class="row g-0 mb-3 text-center" style="border-bottom:1px solid var(--vti-borde, #f1f5f9);padding-bottom:.8rem">
                     <div class="col-6 col-md-3">
                         <div class="text-muted" style="font-size:.72rem;text-transform:uppercase;letter-spacing:.04em">Total anual</div>
                         <div class="fw-bold text-primary fs-6" id="statTotal">—</div>
@@ -267,8 +267,8 @@
             datasets: [{
                 label: '',
                 data: [],
-                backgroundColor: 'rgba(59,130,246,0.72)',
-                borderColor:     'rgba(37,99,235,0.9)',
+                backgroundColor: 'rgba(0,105,90,0.72)',
+                borderColor:     'rgba(0,70,60,0.9)',
                 borderWidth:     1,
                 borderRadius:    5,
                 borderSkipped:   false,

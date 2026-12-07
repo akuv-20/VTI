@@ -4,14 +4,14 @@
 
 @section('content')
 <style>
-    .kpix-card { background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:1.1rem 1.25rem; margin-bottom:1.25rem; }
-    .kpix-card h6 { font-size:.82rem; font-weight:700; color:#334155; text-transform:uppercase; letter-spacing:.05em; margin-bottom:.9rem; }
+    .kpix-card { background:var(--vti-superficie, #fff); border:1px solid var(--vti-borde, #e2e8f0); border-radius:10px; padding:1.1rem 1.25rem; margin-bottom:1.25rem; }
+    .kpix-card h6 { font-size:.82rem; font-weight:700; color:var(--vti-texto, #334155); text-transform:uppercase; letter-spacing:.05em; margin-bottom:.9rem; }
     .kpix-table { width:100%; border-collapse:collapse; font-size:.82rem; }
-    .kpix-table th, .kpix-table td { padding:.5rem .6rem; border-bottom:1px solid #f1f5f9; text-align:left; vertical-align:top; }
-    .kpix-table th { font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; color:#94a3b8; font-weight:700; }
-    .kpix-obj { font-family:ui-monospace,monospace; font-size:.74rem; color:#64748b; }
-    .kpix-just { color:#475569; font-size:.78rem; max-width:320px; }
-    .kpix-cat { display:inline-block; background:#eef2ff; color:#4338ca; border-radius:5px; padding:1px 7px; font-size:.7rem; font-weight:600; }
+    .kpix-table th, .kpix-table td { padding:.5rem .6rem; border-bottom:1px solid var(--vti-borde, #f1f5f9); text-align:left; vertical-align:top; }
+    .kpix-table th { font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; color:var(--vti-suave, #94a3b8); font-weight:700; }
+    .kpix-obj { font-family:ui-monospace,monospace; font-size:.74rem; color:var(--vti-suave, #64748b); }
+    .kpix-just { color:var(--vti-texto, #475569); font-size:.78rem; max-width:320px; }
+    .kpix-cat { display:inline-block; background:var(--vti-p-violeta, #eef2ff); color:var(--vti-p-violeta-tx, #4338ca); border-radius:5px; padding:1px 7px; font-size:.7rem; font-weight:600; }
 </style>
 
 <div class="container-fluid vti-page">
@@ -135,7 +135,7 @@
                         </form>
                     </td>
                 </tr>
-                <tr id="edit-exc-{{ $x->id }}" style="display:none;background:#f8fafc">
+                <tr id="edit-exc-{{ $x->id }}" style="display:none;background:var(--vti-superficie-2, #f8fafc)">
                     <td colspan="7">
                         <form method="POST" action="{{ route('admin.kpi.disponibilidad.excepciones.update', $x) }}" class="row g-2 align-items-end">
                             @csrf @method('PUT')
