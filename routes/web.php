@@ -50,6 +50,8 @@ use App\Http\Controllers\Admin\MapaGeograficoController as AdminMapaGeograficoCo
 use App\Http\Controllers\Admin\ZonaController as AdminZonaController;
 use App\Http\Controllers\Auth\AzureController;
 use App\Http\Controllers\DhcpController;
+use App\Http\Controllers\Enlaces\IncidenciaController as EnlaceIncidenciaController;
+use App\Http\Controllers\Enlaces\ServicioController as EnlaceServicioController;
 use App\Http\Controllers\DhcpIngestController;
 use App\Http\Controllers\AsistenciaController;
 use App\Http\Controllers\AsignacionController;
@@ -211,6 +213,26 @@ Route::middleware(['auth', 'can:acceso_licencias'])->prefix('licencias')->name('
     Route::put('{licencia}',            [LicenciaController::class, 'update'])->whereNumber('licencia')->name('update');
     Route::post('{licencia}/documento', [LicenciaController::class, 'documento'])->whereNumber('licencia')->name('documento');
     Route::delete('{licencia}',         [LicenciaController::class, 'destroy'])->whereNumber('licencia')->name('destroy');
+});
+
+// ── Incidencias de enlaces (Red y monitoreo) ─────────────────────────────────
+// Reclamos al proveedor (Entel) por fallas de los servicios contratados, con el
+// mantenedor de esos servicios. Reemplaza al Excel «Servicios Entel».
+Route::middleware(['auth', 'can:acceso_enlaces'])->prefix('enlaces')->name('enlaces.')->group(function () {
+    Route::controller(EnlaceIncidenciaController::class)->prefix('incidencias')->name('incidencias.')->group(function () {
+        Route::get('/',                       'index')->name('index');
+        Route::get('nueva',                   'create')->name('create');
+        Route::post('/',                      'store')->name('store');
+        Route::get('{incidencia}',            'show')->whereNumber('incidencia')->name('show');
+        Route::get('{incidencia}/editar',     'edit')->whereNumber('incidencia')->name('edit');
+        Route::put('{incidencia}',            'update')->whereNumber('incidencia')->name('update');
+        Route::post('{incidencia}/cerrar',    'cerrar')->whereNumber('incidencia')->name('cerrar');
+        Route::post('{incidencia}/reabrir',   'reabrir')->whereNumber('incidencia')->name('reabrir');
+        Route::post('{incidencia}/seguimiento', 'seguimiento')->whereNumber('incidencia')->name('seguimiento');
+        Route::delete('{incidencia}',         'destroy')->whereNumber('incidencia')->name('destroy');
+    });
+    Route::resource('servicios', EnlaceServicioController::class)->except('show')
+        ->parameters(['servicios' => 'servicio'])->names('servicios');
 });
 
 // ── Inventario (multidominio) ────────────────────────────────────────────────

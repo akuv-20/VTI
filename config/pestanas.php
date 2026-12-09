@@ -97,6 +97,15 @@ return [
         ],
     ],
 
+    'enlaces' => [
+        'nombre' => 'Red y monitoreo · Incidencias de enlaces',
+        'menu' => ['enlaces.*'],
+        'tabs' => [
+            ['ruta' => 'enlaces.incidencias.index', 'texto' => 'Incidencias', 'icono' => 'bi-exclamation-triangle', 'activo' => ['enlaces.incidencias.*'], 'gate' => 'acceso_enlaces'],
+            ['ruta' => 'enlaces.servicios.index',   'texto' => 'Servicios',   'icono' => 'bi-hdd-network',          'activo' => ['enlaces.servicios.*'],   'gate' => 'acceso_enlaces'],
+        ],
+    ],
+
     'dhcp' => [
         'nombre' => 'Red y monitoreo · DHCP',
         'menu' => ['dhcp.*'],

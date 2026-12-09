@@ -112,6 +112,17 @@ confirmar el servidor lo **vuelve a leer** con el mismo lector
 cada proveedor vive solo en su lector. WOM no tiene archivo: se arma a mano
 desde una plantilla.
 
+### Incidencias de enlaces (Entel)
+
+Reclamos al proveedor por fallas de los servicios contratados (`enlaces.*`,
+gate `acceso_enlaces`): `enlaces_servicios` es el mantenedor, cada
+`enlaces_incidencias` tiene seguimientos y se cierra con la solución.
+«Reiterada» no se guarda: se calcula (`scopeConReiterada`, otra del mismo
+servicio en 30 días). El código de servicio y el N° de ticket **no son
+únicos** (servicios que comparten código, fallas masivas con un solo ticket).
+El histórico vino del Excel con `enlaces:importar-excel` (`--simular`,
+`--reemplazar`); lo importado lleva `origen = excel`.
+
 ### Módulos funcionales
 
 Agrupados como en el menú lateral: Facturación y Telefonía (el núcleo original,

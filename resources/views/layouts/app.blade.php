@@ -1182,7 +1182,7 @@
             @endif
 
             {{-- ── Red y monitoreo ── (antes también «Redes / DHCP» e «Informes») --}}
-            @if($u->can('acceso_monitoreo') || $u->can('acceso_sitios') || $u->can('acceso_mapa_geografico') || $u->can('acceso_informes') || $sec('dhcp'))
+            @if($u->can('acceso_monitoreo') || $u->can('acceso_sitios') || $u->can('acceso_mapa_geografico') || $u->can('acceso_informes') || $sec('dhcp') || $sec('enlaces'))
             <div class="vti-nav-group" data-group="monitoreo">
                 <button type="button" class="vti-nav-group-toggle">
                     <i class="bi bi-broadcast-pin"></i><span class="sb-text">Red y monitoreo</span>
@@ -1214,6 +1214,11 @@
                         <i class="bi bi-phone"></i>Terreno
                     </a>
                     @endcan
+                    @if($sec('enlaces'))
+                    <a href="{{ $sec('enlaces') }}" class="vti-nav-link {{ $secOn('enlaces') }}">
+                        <i class="bi bi-exclamation-triangle"></i>Incidencias Entel
+                    </a>
+                    @endif
                     @can('acceso_informes')
                     <a href="{{ route('admin.informes.sitios') }}" class="vti-nav-link {{ request()->routeIs('admin.informes.sitios*') ? 'active' : '' }}">
                         <i class="bi bi-table"></i>Informe de sitios
@@ -1371,6 +1376,8 @@
             'admin.sitios.importar'       => ['Red y monitoreo', 'Importar sitios'],
             'admin.sitios'                => ['Red y monitoreo', 'Sitios'],
             'dhcp'                        => ['Red y monitoreo', 'DHCP'],
+            'enlaces.servicios'           => ['Red y monitoreo', 'Incidencias Entel · Servicios'],
+            'enlaces'                     => ['Red y monitoreo', 'Incidencias Entel'],
             'asistencia.ranking'          => ['Asistencia GLPI', 'Ranking técnicos'],
             'asistencia.asignacion'       => ['Asistencia GLPI', 'Asignación'],
             'admin.kpi.disponibilidad.servicios'   => ['KPIs', 'Servicios críticos'],
