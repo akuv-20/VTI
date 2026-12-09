@@ -205,6 +205,27 @@
             color: #1e293b;
         }
         .btn-microsoft:active { transform: translateY(0); }
+        .btn-microsoft-grande { padding: .9rem 1rem; font-size: 1rem; font-weight: 700; border-width: 2px; }
+
+        .lg-nota { text-align: center; font-size: .8rem; color: #64748b; margin: .7rem 0 0; }
+
+        /* Acceso de emergencia: discreto, para cuando Microsoft 365 no responde. */
+        .lg-emergencia {
+            display: flex; align-items: center; justify-content: center; gap: .35rem;
+            margin: 1.6rem auto 0; padding: .25rem .6rem;
+            background: none; border: none; border-radius: 6px;
+            color: #94a3b8; font-size: .76rem; font-weight: 600; cursor: pointer;
+            transition: color .15s, background .15s;
+        }
+        .lg-emergencia:hover { color: #475569; background: #f1f5f9; }
+        .lg-aviso {
+            display: flex; align-items: center; gap: .65rem;
+            padding: .6rem .8rem; margin-bottom: 1rem; border-radius: 10px;
+            background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; font-size: .8rem;
+        }
+        .lg-aviso > i { font-size: 1.15rem; }
+        .lg-aviso b { display: block; font-size: .83rem; }
+        .lg-aviso span { color: #c2410c; }
 
         .login-divider {
             display: flex;
