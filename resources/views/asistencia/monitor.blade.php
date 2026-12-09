@@ -4,7 +4,6 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Helpdesk Unifrutti · Monitor en vivo</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap">
     <style>
@@ -75,31 +74,30 @@
 
         /* ── Grilla principal ─────────────────────────────────────────────── */
         .grilla { flex:1; min-height:0; display:grid; gap:.5rem; padding:.5rem;
-                  grid-template-columns:52fr 44fr 50fr; grid-template-rows:1fr 1fr 21rem;
-                  grid-template-areas:"hoy tec cola" "tend tec act" "abajo1 calor abajo3"; }
+                  grid-template-columns:54fr 36fr 50fr; grid-template-rows:1fr 1fr 21rem;
+                  grid-template-areas:"res tec cola" "coh tec act" "abajo1 temas abajo3"; }
         .panel { background:var(--panel); border:1px solid var(--line); display:flex; flex-direction:column; min-height:0; min-width:0; position:relative; }
         .panel > h2 { flex:none; display:flex; align-items:center; gap:.6rem; font-family:var(--f-display); font-size:1.1rem; font-weight:700;
                       text-transform:uppercase; letter-spacing:.06em; padding:.45rem .8rem; background:var(--panel-2); white-space:nowrap; }
         .panel > h2 .extra { margin-left:auto; font-family:Roboto,system-ui,sans-serif; font-size:.9rem; font-weight:400; letter-spacing:0; text-transform:none; color:var(--muted); }
         .panel > .cuerpo { flex:1; min-height:0; padding:.6rem .8rem; position:relative; overflow:hidden; }
         .doble { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; min-height:0; }
-        .lienzo { position:absolute; inset:.5rem .7rem .4rem; }
         .leyenda { display:flex; gap:1rem; font-size:.85rem; color:var(--muted); font-weight:400; text-transform:none; letter-spacing:0; font-family:Roboto,system-ui,sans-serif; }
         .leyenda i { display:inline-block; width:.8rem; height:.8rem; border-radius:2px; margin-right:.35rem; vertical-align:-.1rem; }
         .leyenda i.linea { height:.18rem; vertical-align:.2rem; border-radius:0; }
         .vacio { color:var(--tenue); font-size:1.05rem; text-align:center; padding:2rem 0; }
 
         /* ── Carga por técnico ────────────────────────────────────────────── */
-        .tec-cols { display:grid; grid-template-columns:1fr 1fr; gap:1.2rem; height:100%; }
+        .tec-cols { display:grid; grid-template-columns:1fr 1fr; gap:.9rem; height:100%; }
         .tec-col h4 { font-family:var(--f-display); font-size:1rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted);
                       display:flex; justify-content:space-between; border-bottom:1px solid var(--line); padding-bottom:.25rem; margin-bottom:.35rem; }
         .tec-col h4 b { color:var(--txt); font-family:var(--f-mono); }
         .tec-col h4.otro { margin-top:.9rem; }
-        .tec { display:grid; grid-template-columns:10.5rem 1fr 2.8rem; gap:.5rem; align-items:center; height:2.05rem; font-size:1rem; }
+        .tec { display:grid; grid-template-columns:8.6rem 1fr 2.4rem; gap:.45rem; align-items:center; height:1.8rem; font-size:.95rem; }
         .tec .n { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
         .tec .barra { display:flex; height:1.15rem; background:rgba(255,255,255,.04); border-radius:2px; overflow:hidden; }
         .tec .barra > u { display:block; height:100%; transition:width .8s ease; }
-        .tec .t { text-align:right; font-family:var(--f-mono); font-weight:700; font-size:1.15rem; }
+        .tec .t { text-align:right; font-family:var(--f-mono); font-weight:700; font-size:1.05rem; }
         .tec.cargado .t { color:var(--naranjo); }
         .t-d1 { background:var(--t-d1); } .t-d3 { background:var(--t-d3); } .t-d7 { background:var(--t-d7); } .t-d30 { background:var(--t-d30); } .t-mas { background:var(--t-mas); }
 
@@ -135,6 +133,12 @@
         .area-f .cab-a span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
         .area-f .cab-a b { font-family:var(--f-mono); }
         .area-f .cab-a em { font-style:normal; color:var(--ok); font-family:var(--f-mono); font-size:.9rem; margin-left:.4rem; }
+        /* Cuántos incidentes y solicitudes, no solo el total. */
+        .area-f .cab-a .nums { flex:none; display:flex; align-items:baseline; gap:.55rem; font-family:var(--f-mono); }
+        .area-f .cab-a .ni, .area-f .cab-a .ns { font-size:.9rem; font-weight:700; }
+        .area-f .cab-a .ni { color:#ff8a88; } .area-f .cab-a .ns { color:var(--azul); }
+        .area-f .cab-a .ni small, .area-f .cab-a .ns small { font-family:Roboto,system-ui,sans-serif; font-weight:400; font-size:.72rem; margin-left:.12rem; opacity:.85; }
+        .area-f .cab-a .nums b { font-size:1.05rem; min-width:2.4rem; text-align:right; }
         .area-f .barra { display:flex; height:.9rem; background:rgba(255,255,255,.04); border-radius:2px; overflow:hidden; }
         .area-f .barra u { display:block; height:100%; transition:width .8s ease; }
         .u-inc { background:#e0413f; } .u-sol { background:var(--azul); }
@@ -146,13 +150,62 @@
         .pie-antig { font-size:.9rem; color:var(--muted); margin-top:.5rem; display:flex; justify-content:space-between; }
         .pie-antig b { color:var(--naranjo); font-family:var(--f-mono); }
 
-        /* ── Mapa de calor ────────────────────────────────────────────────── */
-        .calor { display:grid; grid-template-columns:2.4rem repeat(var(--horas), 1fr); gap:3px; height:calc(100% - 1.6rem); grid-auto-rows:1fr; }
-        .calor .dia { font-size:.85rem; color:var(--muted); display:flex; align-items:center; }
-        .calor .c { border-radius:2px; background:rgba(var(--hud-rgb), var(--a)); display:grid; place-items:center; font-size:.72rem; font-family:var(--f-mono); color:rgba(255,255,255,.75); }
-        .calor .c.ahora { outline:2px solid var(--warn); outline-offset:-1px; }
-        .calor .h { font-size:.72rem; color:var(--muted); text-align:center; font-family:var(--f-mono); }
-        .calor .dia.hoy { color:var(--warn); font-weight:700; }
+        /* ── Resolución: mes contra mes anterior ───────────────────────────
+           Cada tarjeta: el valor del mes, la diferencia y dos barras (este mes
+           y el anterior) en la misma escala. En las tasas, una marca en 100 %. */
+        .cmp { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); grid-template-rows:1fr 1fr; gap:.6rem; height:100%; }
+        .cm { background:rgba(255,255,255,.025); border:1px solid rgba(255,255,255,.06); border-radius:.35rem; padding:.55rem .75rem .5rem;
+              display:flex; flex-direction:column; min-width:0; min-height:0; }
+        .cm h5 { font-size:.95rem; font-weight:600; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .cm .cm-v { display:flex; align-items:baseline; gap:.7rem; margin:.1rem 0 .35rem; }
+        .cm .cm-v b { font-family:var(--f-mono); font-size:2.6rem; font-weight:700; line-height:1; }
+        .cm .cm-v b small { font-size:1.1rem; color:var(--muted); margin-left:.15rem; }
+        .cm .cm-v .dl { font-family:var(--f-mono); font-size:1rem; font-weight:700; white-space:nowrap; }
+        .dl.bien { color:var(--ok); } .dl.mal { color:var(--naranjo); } .dl.igual { color:var(--muted); }
+        .cm-b { display:grid; grid-template-columns:2.6rem 1fr 4.4rem; gap:.45rem; align-items:center; height:1.25rem; font-size:.82rem; }
+        .cm-b span { color:var(--muted); text-transform:uppercase; letter-spacing:.04em; font-size:.72rem; }
+        .cm-b i { position:relative; height:.7rem; background:rgba(255,255,255,.05); border-radius:1rem; overflow:visible; }
+        .cm-b i u { position:absolute; inset:0 auto 0 0; border-radius:1rem; background:var(--azul); transition:width .9s cubic-bezier(.2,.8,.2,1); }
+        .cm-b.ant i u { background:#55616c; }
+        .cm-b i s { position:absolute; top:-.25rem; bottom:-.25rem; width:2px; margin-left:-1px; background:rgba(255,255,255,.55); }
+        .cm-b em { font-style:normal; font-family:var(--f-mono); text-align:right; white-space:nowrap; }
+        .cm-b.ant em { color:var(--muted); }
+        .cm p { margin-top:auto; padding-top:.3rem; font-size:.8rem; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .cm p b { color:var(--txt); font-family:var(--f-mono); font-weight:600; }
+
+        /* ── ¿Lo que entró ya se resolvió? ────────────────────────────────── */
+        .coh-res { display:flex; align-items:baseline; gap:1.4rem; flex-wrap:nowrap; white-space:nowrap; overflow:hidden;
+                   padding-bottom:.45rem; margin-bottom:.4rem; border-bottom:1px solid rgba(255,255,255,.06); font-size:.95rem; color:var(--muted); }
+        .coh-res b { font-family:var(--f-mono); color:var(--txt); font-size:1.25rem; }
+        .coh-res .ok b { color:var(--ok); } .coh-res .pe b { color:var(--naranjo); }
+        .coh-res .tipo { margin-left:auto; display:flex; gap:1rem; font-size:.85rem; }
+        .coh-res .tipo b { font-size:1rem; }
+        .coh { display:grid; grid-template-columns:repeat(var(--n, 8), minmax(0, 1fr)); gap:.6rem; height:calc(100% - 3rem); }
+        .coh .sem { display:flex; flex-direction:column; align-items:center; min-height:0; }
+        .coh .pct { font-family:var(--f-mono); font-size:1.2rem; font-weight:700; line-height:1.2; }
+        .coh .pct.bajo { color:var(--naranjo); }
+        .coh .pila { flex:1; width:72%; display:flex; flex-direction:column; justify-content:flex-end; min-height:0; margin:.2rem 0 .3rem; }
+        .coh .pila > u { display:flex; align-items:center; justify-content:center; font-family:var(--f-mono); font-size:.85rem; font-weight:700;
+                         color:#0d1a14; text-decoration:none; overflow:hidden; transition:height .9s cubic-bezier(.2,.8,.2,1); }
+        .coh .pila .pe { background:var(--naranjo); border-radius:3px 3px 0 0; }
+        .coh .pila .ok { background:var(--ok); }
+        .coh .pila .pe + .ok { border-radius:0; }
+        .coh .pila .ok:first-child { border-radius:3px 3px 0 0; }
+        .coh .et { font-size:.78rem; color:var(--muted); white-space:nowrap; }
+        .coh .tot { font-size:.75rem; color:var(--tenue); font-family:var(--f-mono); }
+        .coh .sem.actual .et { color:var(--warn); font-weight:700; }
+        .coh .sem.actual .pila { outline:1px dashed rgba(255,215,3,.5); outline-offset:3px; }
+
+        /* ── Temas del mes ────────────────────────────────────────────────── */
+        .tm { display:grid; grid-template-columns:minmax(0, 1fr) 2.6rem 5.4rem; gap:.6rem; align-items:center; padding:.3rem 0;
+              border-bottom:1px solid rgba(255,255,255,.05); }
+        .tm .ti { font-size:.98rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .tm .me { font-size:.78rem; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:.05rem; }
+        .tm .me b { color:var(--naranjo); font-weight:600; }
+        .tm .n { font-family:var(--f-mono); font-size:1.35rem; font-weight:700; text-align:right; }
+        .tm .dl { text-align:right; font-size:.9rem; }
+        .tm .dl small { display:block; font-family:Roboto,system-ui,sans-serif; font-weight:400; font-size:.72rem; color:var(--muted); }
+        .tm .dl.nuevo { color:var(--warn); }
 
         /* ── Mes y podio ──────────────────────────────────────────────────── */
         .mes { display:grid; grid-template-columns:repeat(3, 1fr); gap:1.1rem 1rem; }
@@ -305,12 +358,12 @@
         .inicio .antig .col:last-child u { animation:crece-y 1.2s cubic-bezier(.2,.8,.2,1) .32s both, brillo-rojo 2.4s ease-in-out 1.6s infinite; }
         @keyframes brillo-rojo { 50% { box-shadow:0 0 2.4rem rgba(224,65,63,.9); filter:brightness(1.2); } }
 
-        /* Mapa de calor: celdas que se encienden en ola y la hora actual que late. */
-        .inicio .calor .c { animation:celda .5s ease-out both; animation-delay:calc(var(--i, 0) * 9ms); }
-        @keyframes celda { from { opacity:0; transform:scale(.4); } }
-        .calor .c.ahora { animation:hora-actual 1.6s ease-in-out infinite; position:relative; z-index:1; }
-        .inicio .calor .c.ahora { animation:celda .5s ease-out both, hora-actual 1.6s ease-in-out .6s infinite; }
-        @keyframes hora-actual { 50% { box-shadow:0 0 1rem .2rem rgba(255,215,3,.7); transform:scale(1.12); } }
+        /* Análisis: las tarjetas y las columnas entran en cascada; las barras crecen. */
+        .inicio .cm, .inicio .tm { animation:aparece .7s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--i, 0) * 70ms); }
+        .inicio .cm-b i u { animation:crece-x 1.1s cubic-bezier(.2,.8,.2,1) both; transform-origin:left; animation-delay:calc(var(--i, 0) * 70ms + 200ms); }
+        .inicio .coh .pila { animation:crece-y 1.1s cubic-bezier(.2,.8,.2,1) both; transform-origin:bottom; animation-delay:calc(var(--i, 0) * 60ms); }
+        .coh .sem.actual .pe { animation:pendiente-late 2.4s ease-in-out infinite; }
+        @keyframes pendiente-late { 50% { opacity:.6; } }
 
         /* Podio: el primer lugar con aro dorado que gira. */
         .inicio .esc .bloque { animation:sube .8s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--i, 0) * 120ms); }
@@ -341,18 +394,6 @@
         /* Confeti sobrio cuando el balance del día se pone positivo. */
         .chispa { position:fixed; width:.5rem; height:.9rem; z-index:60; pointer-events:none; border-radius:1px; animation:chispa 1.8s cubic-bezier(.2,.6,.4,1) forwards; }
         @keyframes chispa { to { transform:translate(var(--dx), var(--dy)) rotate(var(--r)); opacity:0; } }
-
-        /* Gráficos: franja de la hora actual y punto vivo al final de la cola. */
-        .franja-ahora { position:absolute; pointer-events:none; border-radius:4px;
-            background:linear-gradient(180deg, rgba(255,215,3,.0), rgba(255,215,3,.14));
-            border-bottom:2px solid var(--warn); animation:franja 2s ease-in-out infinite; }
-        .franja-ahora::before { content:'AHORA'; position:absolute; top:-.1rem; left:50%; transform:translateX(-50%);
-            font-family:var(--f-display); font-size:.7rem; font-weight:700; letter-spacing:.12em; color:var(--warn); }
-        @keyframes franja { 50% { opacity:.45; } }
-        .punto-vivo { position:absolute; width:.9rem; height:.9rem; margin:-.45rem 0 0 -.45rem; border-radius:50%; background:var(--naranjo);
-            box-shadow:0 0 .8rem var(--naranjo); pointer-events:none; transition:left .6s, top .6s; }
-        .punto-vivo::before, .punto-vivo::after { content:''; position:absolute; inset:0; border-radius:50%; border:2px solid var(--naranjo); animation:radar 2s ease-out infinite; }
-        .punto-vivo::after { animation-delay:1s; }
 
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
     </style>
@@ -395,26 +436,20 @@
     </section>
 
     <main class="grilla">
-        <section class="panel" style="grid-area:hoy">
-            <h2>Hoy, hora a hora
-                <span class="extra leyenda">
-                    <span><i style="background:var(--azul)"></i>Entran</span>
-                    <span><i style="background:var(--ok)"></i>Se solucionan</span>
-                    <span><i class="linea" style="background:var(--warn)"></i><span id="ley-normal">Un día normal</span></span>
-                </span>
-            </h2>
-            <div class="cuerpo"><div class="lienzo"><canvas id="g-hoy"></canvas></div></div>
+        <section class="panel" style="grid-area:res">
+            <h2>Resolución · <span id="res-mes">mes</span> <span class="extra" id="res-extra">vs. mismo tramo del mes anterior</span></h2>
+            <div class="cuerpo"><div class="cmp" id="cmp"></div></div>
         </section>
 
-        <section class="panel" style="grid-area:tend">
-            <h2>Últimos 30 días
+        <section class="panel" style="grid-area:coh">
+            <h2>¿Lo que entró ya se resolvió?
                 <span class="extra leyenda">
-                    <span><i style="background:var(--azul)"></i>Entran</span>
-                    <span><i style="background:var(--ok)"></i>Se solucionan</span>
-                    <span><i class="linea" style="background:var(--naranjo)"></i>Cola al cierre</span>
+                    <span>por semana de llegada</span>
+                    <span><i style="background:var(--ok)"></i>Resueltos</span>
+                    <span><i style="background:var(--naranjo)"></i>Pendientes</span>
                 </span>
             </h2>
-            <div class="cuerpo"><div class="lienzo"><canvas id="g-tend"></canvas></div></div>
+            <div class="cuerpo"><div class="coh-res" id="coh-res"></div><div class="coh" id="coh"></div></div>
         </section>
 
         <section class="panel" style="grid-area:tec">
@@ -450,9 +485,9 @@
             </section>
         </div>
 
-        <section class="panel" style="grid-area:calor">
-            <h2>¿Cuándo llegan? <span class="extra">promedio por hora · últimas 4 semanas</span></h2>
-            <div class="cuerpo"><div class="calor" id="calor"></div></div>
+        <section class="panel" style="grid-area:temas">
+            <h2>Temas del mes <span class="extra">vs. mismo tramo del mes anterior</span></h2>
+            <div class="cuerpo" id="temas"></div>
         </section>
 
         <div class="doble mes-podio" style="grid-area:abajo3">
@@ -612,92 +647,104 @@
         }
     }
 
-    /* ── Gráficos ─────────────────────────────────────────────────────────── */
-    Chart.defaults.color = '#8a96a1';
-    Chart.defaults.borderColor = 'rgba(255,255,255,.06)';
-    Chart.defaults.font.family = "'JetBrains Mono', Consolas, monospace";
-    const tamLetra = () => parseFloat(getComputedStyle(document.documentElement).fontSize) * .95;
-
-    // Al aparecer, las barras crecen en cascada; en las actualizaciones, sin retraso.
-    const cascada = { duration:900, easing:'easeOutQuart',
-        delay: ctx => ctx.type === 'data' && ctx.mode === 'default' ? ctx.dataIndex * 35 + ctx.datasetIndex * 120 : 0 };
-
-    // Marcas HTML sobre el gráfico (no se redibuja el canvas para animarlas).
-    function marca(chart, clase) {
-        const padre = chart.canvas.parentNode;
-        let m = padre.querySelector('.' + clase);
-        if (!m) { m = document.createElement('div'); m.className = clase; padre.appendChild(m); }
-        return m;
+    /* ── Análisis ─────────────────────────────────────────────────────────── */
+    // Horas → «18 h» o, desde 48 h, «6,1 d».
+    const tiempo = x => x == null ? { v:'–', u:'' } : x >= 48 ? { v:(x / 24).toFixed(1).replace('.', ','), u:'d' } : { v:String(Math.round(x)), u:'h' };
+    const pct = (a, b) => b ? Math.round(a * 100 / b) : null;
+    // Diferencia entre este mes y el anterior: verde si mejora, naranjo si empeora.
+    function diferencia(x, y, mayorEsBueno, unidad) {
+        if (x == null || y == null) return '<span class="dl igual">sin comparación</span>';
+        const dif = Math.round((x - y) * 10) / 10;
+        if (!dif) return '<span class="dl igual">= mes anterior</span>';
+        const bien = (dif > 0) === mayorEsBueno;
+        return `<span class="dl ${bien ? 'bien' : 'mal'}">${dif > 0 ? '▲' : '▼'} ${Math.abs(dif).toLocaleString('es-CL')}${unidad}</span>`;
     }
-    const marcaAhora = { id:'marcaAhora', afterDraw(chart) {
-        const i = chart.$horaActual;
-        const m = marca(chart, 'franja-ahora');
-        if (i == null || i < 0) { m.style.display = 'none'; return; }
-        const x = chart.scales.x, ancho = (x.right - x.left) / chart.data.labels.length;
-        Object.assign(m.style, { display:'block', left:`${x.getPixelForValue(i) - ancho / 2}px`, width:`${ancho}px`,
-                                 top:`${chart.chartArea.top}px`, height:`${chart.chartArea.bottom - chart.chartArea.top}px` });
-    } };
-    const puntoCola = { id:'puntoCola', afterDraw(chart) {
-        const ds = chart.data.datasets[0], ult = ds.data.length - 1;
-        if (ult < 0) return;
-        const m = marca(chart, 'punto-vivo');
-        Object.assign(m.style, { left:`${chart.scales.x.getPixelForValue(ult)}px`, top:`${chart.scales.y2.getPixelForValue(ds.data[ult])}px` });
-        m.dataset.valor = ds.data[ult];
-    } };
-
-    let gHoy, gTend;
-    function grafHoy(v, h) {
-        const ahora = new Date().getHours();
-        const cre = v.hoy.creados_hora, sol = v.hoy.solucionados_hora, normal = h && h.ok ? h.hora_normal : null;
-        // Ventana de la jornada (7 a 21 h), ampliada si hubo movimiento fuera de ella.
-        let ini = 7, fin = 21;
-        for (let i = 0; i < 24; i++) if (cre[i] || sol[i]) { ini = Math.min(ini, i); fin = Math.max(fin, i); }
-        const horas = []; for (let i = ini; i <= fin; i++) horas.push(i);
-        const datos = {
-            labels: horas.map(i => `${String(i).padStart(2, '0')}h`),
-            datasets: [
-                { type:'line', label:'Normal', data: horas.map(i => normal ? normal[i] : null), borderColor:'#ffd703', borderDash:[6, 5], borderWidth:2,
-                  pointRadius:0, tension:.35, order:0 },
-                { label:'Entran', data: horas.map(i => i > ahora ? null : cre[i]), backgroundColor: horas.map(i => i === ahora ? '#7fd8ff' : '#3cc2ff'), borderRadius:3, order:1 },
-                { label:'Solucionados', data: horas.map(i => i > ahora ? null : sol[i]), backgroundColor: horas.map(i => i === ahora ? '#6ff0bb' : '#13d389'), borderRadius:3, order:1 },
-            ],
-        };
-        const idxAhora = horas.indexOf(ahora);
-        if (gHoy) { gHoy.$horaActual = idxAhora; gHoy.data = datos; gHoy.update(); return; }
-        gHoy = new Chart($('g-hoy'), {
-            type:'bar', data:datos, plugins:[marcaAhora],
-            options: { responsive:true, maintainAspectRatio:false, animation:cascada,
-                plugins:{ legend:{ display:false }, tooltip:{ enabled:false } },
-                scales:{ x:{ grid:{ display:false }, ticks:{ font:{ size:tamLetra() } } },
-                         y:{ beginAtZero:true, ticks:{ precision:0, font:{ size:tamLetra() } } } },
-                datasets:{ bar:{ categoryPercentage:.7, barPercentage:.9 } } },
-        });
-        gHoy.$horaActual = idxAhora;
+    // Lo mismo para tiempos (menos es mejor), en horas o días según el tamaño.
+    function diferenciaTiempo(x, y) {
+        if (x == null || y == null) return '<span class="dl igual">sin comparación</span>';
+        const dif = x - y, t = tiempo(Math.abs(dif));
+        if (Math.abs(dif) < 1) return '<span class="dl igual">= mes anterior</span>';
+        return `<span class="dl ${dif < 0 ? 'bien' : 'mal'}">${dif > 0 ? '▲' : '▼'} ${t.v} ${t.u}</span>`;
     }
-    function grafTend(h) {
+
+    /* Resolución: el mes contra el mismo tramo del anterior, en seis tarjetas. */
+    function pintarResolucion(h) {
         if (!h || !h.ok) return;
-        const t = h.tendencia;
-        const datos = {
-            labels: t.map(x => { const d = new Date(x.dia + 'T12:00:00'); return `${DIAS[(d.getDay() + 6) % 7]} ${d.getDate()}`; }),
-            datasets: [
-                { type:'line', label:'Cola', data: t.map(x => x.cola), yAxisID:'y2', borderColor:'#ff8400', backgroundColor:'rgba(255,132,0,.08)', fill:true,
-                  borderWidth:2.5, pointRadius:0, tension:.3, order:0 },
-                { label:'Entran', data: t.map(x => x.creados), backgroundColor:'#3cc2ff', borderRadius:2, order:1 },
-                { label:'Solucionados', data: t.map(x => x.solucionados), backgroundColor:'#13d389', borderRadius:2, order:1 },
-            ],
+        const M = h.mes, a = M.actual, b = M.anterior;
+        const ab = s => s.slice(0, 3);
+        $('res-mes').textContent = `${M.nombre} vs. ${M.nombre_anterior}`;
+        $('res-extra').textContent = `del 1 al ${M.dia} de cada mes`;
+        let n = 0;
+        // tipo 'pct': tasa con marca en 100 %; tipo 'h': tiempo, menos es mejor.
+        const tarjeta = (titulo, x, y, tipo, pie) => {
+            const esPct = tipo === 'pct';
+            const tope = Math.max(esPct ? 100 : 1, x ?? 0, y ?? 0) * (esPct ? 1.08 : 1.05);
+            const ancho = v => v == null ? 0 : Math.max(1.5, v * 100 / tope);
+            const valor = v => esPct ? (v == null ? '–' : `${v} %`) : (t => `${t.v} ${t.u}`)(tiempo(v));
+            const marca = esPct ? `<s style="left:${100 * 100 / tope}%"></s>` : '';
+            const grande = esPct ? (x == null ? '–' : `${x}<small>%</small>`) : (t => `${t.v}<small>${t.u}</small>`)(tiempo(x));
+            const dif = esPct ? diferencia(x, y, true, ' pts') : diferenciaTiempo(x, y);
+            return `<div class="cm" style="--i:${n++}">
+                <h5>${titulo}</h5>
+                <div class="cm-v"><b>${grande}</b>${dif}</div>
+                <div class="cm-b" style="--i:${n}"><span>${ab(M.nombre)}</span><i><u style="width:${ancho(x)}%"></u>${marca}</i><em>${valor(x)}</em></div>
+                <div class="cm-b ant" style="--i:${n}"><span>${ab(M.nombre_anterior)}</span><i><u style="width:${ancho(y)}%"></u>${marca}</i><em>${valor(y)}</em></div>
+                <p>${pie}</p></div>`;
         };
-        if (gTend) { gTend.data = datos; gTend.update('none'); return; }
-        gTend = new Chart($('g-tend'), {
-            type:'bar', data:datos, plugins:[puntoCola],
-            options: { responsive:true, maintainAspectRatio:false, animation:cascada,
-                plugins:{ legend:{ display:false }, tooltip:{ enabled:false } },
-                scales:{ x:{ grid:{ display:false }, ticks:{ maxRotation:0, autoSkip:true, autoSkipPadding:8, font:{ size:tamLetra() * .9 } } },
-                         y:{ beginAtZero:true, ticks:{ precision:0, font:{ size:tamLetra() } } },
-                         y2:{ position:'right', grid:{ display:false }, ticks:{ precision:0, color:'#ff8400', font:{ size:tamLetra() } } } },
-                datasets:{ bar:{ categoryPercentage:.75, barPercentage:.9 } } },
-        });
+        $('cmp').innerHTML =
+            tarjeta('Tasa de resolución', a.tasa, b.tasa, 'pct', `<b>${fmt(a.solucionados)}</b> resueltos · <b>${fmt(a.creados)}</b> entraron`) +
+            tarjeta('Incidentes resueltos', a.tasa_inc, b.tasa_inc, 'pct', `<b>${fmt(a.sol_incidentes)}</b> de <b>${fmt(a.incidentes)}</b> que entraron`) +
+            tarjeta('Solicitudes resueltas', a.tasa_sol, b.tasa_sol, 'pct', `<b>${fmt(a.sol_solicitudes)}</b> de <b>${fmt(a.solicitudes)}</b> que entraron`) +
+            tarjeta('Dentro de plazo', a.pct_plazo, b.pct_plazo, 'pct', 'de los solucionados con fecha límite') +
+            tarjeta('Tiempo de resolución · incidentes', a.horas_inc, b.horas_inc, 'h', 'promedio, de la apertura a la solución') +
+            tarjeta('Tiempo de resolución · solicitudes', a.horas_sol, b.horas_sol, 'h', 'promedio, de la apertura a la solución');
     }
 
+    /* ¿Lo que entró ya se resolvió? Cada semana de llegada, resueltos y pendientes. */
+    function pintarCohortes(h) {
+        if (!h || !h.ok) return;
+        const C = h.cohortes, m = C.mes;
+        const pend = m.total - m.resueltos;
+        $('coh-res').innerHTML = `<span>${esc(h.mes.nombre)}: entraron <b>${fmt(m.total)}</b></span>
+            <span class="ok">resueltos <b>${fmt(m.resueltos)}</b> (${pct(m.resueltos, m.total) ?? 0} %)</span>
+            <span class="pe">pendientes <b>${fmt(pend)}</b></span>
+            <span class="tipo"><span>Incidentes <b>${pct(m.incidentes.resueltos, m.incidentes.total) ?? '–'} %</b></span>
+                               <span>Solicitudes <b>${pct(m.solicitudes.resueltos, m.solicitudes.total) ?? '–'} %</b></span></span>`;
+        const max = Math.max(1, ...C.semanas.map(s => s.total));
+        const cont = $('coh');
+        cont.style.setProperty('--n', C.semanas.length);
+        cont.innerHTML = C.semanas.map((s, i) => {
+            const p = s.total - s.resueltos, porc = pct(s.resueltos, s.total);
+            const alto = v => v * 100 / max;
+            // El número va dentro del tramo solo si cabe.
+            const dentro = (v, cls) => v ? `<u class="${cls}" style="height:${alto(v)}%">${alto(v) >= 9 ? v : ''}</u>` : '';
+            return `<div class="sem ${s.actual ? 'actual' : ''}" style="--i:${i}" title="${s.total} entraron · ${s.resueltos} resueltos · ${p} pendientes">
+                <span class="pct ${porc != null && porc < 70 && !s.actual ? 'bajo' : ''}">${porc == null ? '–' : porc + ' %'}</span>
+                <div class="pila">${dentro(p, 'pe')}${dentro(s.resueltos, 'ok')}</div>
+                <span class="et">${s.actual ? 'esta semana' : esc(s.etiqueta)}</span>
+                <span class="tot">${s.total} entraron</span></div>`;
+        }).join('');
+    }
+
+    /* Temas del mes: las categorías que más traen, contra el mes anterior. */
+    function pintarTemas(h) {
+        if (!h || !h.ok) return;
+        const lista = h.temas || [];
+        if (!lista.length) { $('temas').innerHTML = '<div class="vacio">Sin tickets este mes</div>'; return; }
+        $('temas').innerHTML = lista.map((t, i) => {
+            const tipo = t.incidentes * 2 >= t.actual ? 'incidente' : 'solicitud';
+            const dif = t.actual - t.anterior;
+            // Más tickets que el mes anterior es más demanda: en naranjo.
+            const dl = !t.anterior ? `<span class="dl nuevo">nuevo<small>antes 0</small></span>`
+                : !dif ? `<span class="dl igual">=<small>antes ${t.anterior}</small></span>`
+                : `<span class="dl ${dif > 0 ? 'mal' : 'bien'}">${dif > 0 ? '▲' : '▼'} ${Math.abs(dif)}<small>antes ${t.anterior}</small></span>`;
+            return `<div class="tm" style="--i:${i}" title="${esc(t.completa)}">
+                <div style="min-width:0"><div class="ti"><span class="chip ${tipo}">${tipo === 'incidente' ? 'Inc' : 'Sol'}</span>${esc(t.categoria)}</div>
+                     <div class="me">${t.abiertos ? `<b>${t.abiertos} abiertos</b>` : 'todos resueltos'}</div></div>
+                <span class="n">${t.actual}</span>${dl}</div>`;
+        }).join('');
+        recortar($('temas'));
+    }
     /* ── Carga por técnico ────────────────────────────────────────────────── */
     function pintarTecnicos(lista) {
         const max = Math.max(1, ...lista.map(t => t.total));
@@ -792,7 +839,8 @@
     function pintarAreas(areas) {
         const max = Math.max(1, ...areas.map(a => a.total));
         $('areas').innerHTML = areas.map((a, i) => `<div class="area-f" style="--i:${i}">
-            <div class="cab-a"><span>${esc(a.area)}</span><span><b>${a.total}</b>${a.hoy ? `<em>+${a.hoy} hoy</em>` : ''}</span></div>
+            <div class="cab-a"><span>${esc(a.area)}${a.hoy ? `<em>+${a.hoy} hoy</em>` : ''}</span>
+                <span class="nums"><span class="ni">${a.incidentes}<small>inc</small></span><span class="ns">${a.solicitudes}<small>sol</small></span><b>${a.total}</b></span></div>
             <div class="barra"><u class="u-inc" style="width:${a.incidentes * 100 / max}%"></u><u class="u-sol" style="width:${a.solicitudes * 100 / max}%"></u></div></div>`).join('')
             || '<div class="vacio">Cola vacía</div>';
     }
@@ -802,29 +850,6 @@
             <b>${c.tramos[k]}</b><u class="t-${k}" style="height:${c.tramos[k] * 78 / max}%"></u><span>${txt}</span></div>`).join('');
         const viejos = c.tramos.mas + c.tramos.d30;
         $('pie-antig').innerHTML = `<span>Más de 7 días: <b>${viejos}</b></span><span>${c.total ? Math.round(viejos * 100 / c.total) : 0} % de la cola</span>`;
-    }
-
-    /* ── Mapa de calor ────────────────────────────────────────────────────── */
-    function pintarCalor(h) {
-        if (!h || !h.ok) return;
-        const H0 = 7, H1 = 20, d = new Date(), hoy = (d.getDay() + 6) % 7, hora = d.getHours();
-        const max = Math.max(1, ...h.calor.flatMap(f => f.slice(H0, H1 + 1)));
-        const cont = $('calor');
-        cont.style.setProperty('--horas', H1 - H0 + 1);
-        let html = '';
-        // Solo días hábiles y el sábado; el domingo casi no tiene movimiento.
-        for (let dia = 0; dia < 6; dia++) {
-            html += `<span class="dia ${dia === hoy ? 'hoy' : ''}">${DIAS[dia]}</span>`;
-            for (let i = H0; i <= H1; i++) {
-                const n = h.calor[dia][i];
-                const a = n ? (.1 + .85 * n / max).toFixed(2) : .03;
-                html += `<span class="c ${dia === hoy && i === hora ? 'ahora' : ''}" style="--a:${a};--i:${dia + (i - H0)}">${n >= 1 ? Math.round(n) : ''}</span>`;
-            }
-        }
-        html += '<span></span>';
-        for (let i = H0; i <= H1; i++) html += `<span class="h">${i}</span>`;
-        cont.innerHTML = html;
-        $('ley-normal').textContent = `Un ${['lunes','martes','miércoles','jueves','viernes','sábado','domingo'][hoy]} normal`;
     }
 
     /* ── Mes y podio ──────────────────────────────────────────────────────── */
@@ -962,14 +987,14 @@
             if (!v.ok) throw new Error(v.error || 'GLPI no responde');
 
             pintarKpis(v, historico);
-            grafHoy(v, historico);
-            grafTend(historico);
+            pintarResolucion(historico);
+            pintarCohortes(historico);
             pintarTecnicos(v.tecnicos);
             pintarSinAsignar(v);
             pintarActividad(v.actividad);
             pintarAreas(v.areas);
             pintarAntiguedad(v.cola);
-            pintarCalor(historico);
+            pintarTemas(historico);
             pintarMes(historico);
             pintarPodio(historico);
             detectar(v);

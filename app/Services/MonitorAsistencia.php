@@ -10,14 +10,15 @@ use Illuminate\Support\Str;
 /**
  * Monitor en vivo de la mesa de ayuda, para la TV de asistencia: la cola y
  * su antigüedad, la carga de cada técnico, lo que entra y se resuelve hoy, la
- * actividad reciente y la tendencia de las últimas semanas.
+ * actividad reciente y el análisis del mes contra el anterior.
  *
  * Lee el GLPI de Unifrutti con los mismos criterios que RankingTickets (la
  * sesión de MySQL en hora de Chile, el país del técnico por su ubicación).
  *
  * Dos lecturas con caché distinta, para no castigar a GLPI:
  *   - vivo():      la cola, el día y la actividad. Se refresca cada 20 s.
- *   - historico(): tendencias, mapa de calor, mes y podio. Cada 5 min.
+ *   - historico(): el mes contra el anterior, lo resuelto de cada semana,
+ *                  los temas del mes y el podio. Cada 5 min.
  * Como en el resto de las integraciones, el fallo se cachea igual que el éxito.
  *
  * Estados de GLPI: 1 nuevo · 2 en curso (asignado) · 3 en curso
@@ -294,58 +295,26 @@ class MonitorAsistencia
     private function leerHistorico(): array
     {
         $db    = $this->db();
-        $z     = RankingTickets::ZONA;
-        $ahora = now($z);
-        $hoy   = $ahora->copy()->startOfDay();
+        $ahora = now(RankingTickets::ZONA);
         $base  = fn() => $db->table('glpi_tickets as t')->where('t.is_deleted', 0);
 
-        // Últimos 30 días: entradas, soluciones y la cola al cierre de cada día.
-        $inicio = $hoy->copy()->subDays(29);
-        $creados = $base()->where('t.date', '>=', $inicio->toDateTimeString())
-            ->selectRaw('date(t.date) as d, count(*) as n')->groupBy('d')->pluck('n', 'd');
-        $solucionados = $base()->where('t.solvedate', '>=', $inicio->toDateTimeString())
-            ->selectRaw('date(t.solvedate) as d, count(*) as n')->groupBy('d')->pluck('n', 'd');
-
-        $dias = [];
-        $colaSql = [];
-        $binds = [];
-        for ($d = $inicio->copy(); $d->lte($hoy); $d->addDay()) {
-            $fin = $d->isSameDay($hoy) ? $ahora->toDateTimeString() : $d->copy()->endOfDay()->toDateTimeString();
-            $dias[] = $d->toDateString();
-            // Abierto al cierre del día: ya existía y no se había resuelto.
-            $colaSql[] = 'sum(t.date <= ? and coalesce(t.solvedate, t.closedate) is null or t.date <= ? and coalesce(t.solvedate, t.closedate) > ?)';
-            array_push($binds, $fin, $fin, $fin);
-        }
-        $cola = (array) $base()->where('t.date', '<=', $ahora->toDateTimeString())
-            ->where(fn($q) => $q->whereRaw('coalesce(t.solvedate, t.closedate) is null')
-                ->orWhereRaw('coalesce(t.solvedate, t.closedate) >= ?', [$inicio->toDateTimeString()]))
-            ->selectRaw(implode(', ', array_map(fn($s, $i) => "{$s} as c{$i}", $colaSql, array_keys($colaSql))), $binds)
-            ->first();
-
-        $tendencia = array_map(fn($d, $i) => [
-            'dia'          => $d,
-            'creados'      => (int) ($creados[$d] ?? 0),
-            'solucionados' => (int) ($solucionados[$d] ?? 0),
-            'cola'         => (int) ($cola["c{$i}"] ?? 0),
-        ], $dias, array_keys($dias));
-
-        // Mapa de calor de entradas: día de la semana × hora, últimas 4 semanas.
-        $calor = $base()->where('t.date', '>=', $hoy->copy()->subWeeks(4)->toDateTimeString())->where('t.date', '<', $hoy->toDateTimeString())
-            ->selectRaw('weekday(t.date) as dia, hour(t.date) as h, count(*) as n')->groupBy('dia', 'h')->get();
-        $mapa = array_fill(0, 7, array_fill(0, 24, 0));
-        foreach ($calor as $c) $mapa[(int) $c->dia][(int) $c->h] = round($c->n / 4, 1);
-
         return [
-            'tendencia'  => $tendencia,
-            'calor'      => $mapa,
-            // La curva «normal» de hoy: el promedio por hora de este mismo día de la semana.
-            'hora_normal' => $mapa[$ahora->dayOfWeekIso - 1],
-            'mes'        => $this->mes($base, $ahora),
-            'podio'      => $this->podio($ahora),
+            'mes'       => $this->mes($base, $ahora),
+            'cohortes'  => $this->cohortes($base, $ahora),
+            'temas'     => $this->temas($base, $ahora),
+            'podio'     => $this->podio($ahora),
         ];
     }
 
-    /** El mes en curso contra el mismo tramo del mes anterior (del 1 al día de hoy). */
+    /**
+     * El mes en curso contra el mismo tramo del mes anterior (del 1 al día de
+     * hoy): volumen, tasa de resolución por tipo, cumplimiento del plazo y
+     * tiempo de resolución por tipo.
+     *
+     * La tasa de resolución es solucionados ÷ entrados en el tramo: sobre
+     * 100 % la mesa resuelve más de lo que entra y la cola baja. «Dentro de
+     * plazo» mira los solucionados que tenían fecha límite (time_to_resolve).
+     */
     private function mes(\Closure $base, Carbon $ahora): array
     {
         $medir = function (Carbon $desde, Carbon $hasta) use ($base) {
@@ -354,26 +323,132 @@ class MonitorAsistencia
             $c = $base()->whereBetween('t.date', [$d, $h])
                 ->selectRaw('count(*) as creados, coalesce(sum(t.type = 1), 0) as incidentes, coalesce(sum(t.type = 2), 0) as solicitudes')->first();
             $s = $base()->whereBetween('t.solvedate', [$d, $h])
-                ->selectRaw('count(*) as solucionados, avg(nullif(t.solve_delay_stat, 0)) as seg')
-                ->selectRaw('sum(t.solve_delay_stat > 0 and t.solve_delay_stat <= 86400) as en_24h, sum(t.solve_delay_stat > 0) as con_tiempo')->first();
+                ->selectRaw('count(*) as solucionados, coalesce(sum(t.type = 1), 0) as sol_inc, coalesce(sum(t.type = 2), 0) as sol_sol')
+                ->selectRaw('avg(nullif(t.solve_delay_stat, 0)) as seg')
+                ->selectRaw('avg(case when t.type = 1 then nullif(t.solve_delay_stat, 0) end) as seg_inc')
+                ->selectRaw('avg(case when t.type = 2 then nullif(t.solve_delay_stat, 0) end) as seg_sol')
+                ->selectRaw('sum(t.solve_delay_stat > 0 and t.solve_delay_stat <= 86400) as en_24h, sum(t.solve_delay_stat > 0) as con_tiempo')
+                ->selectRaw('sum(t.time_to_resolve is not null and t.solvedate <= t.time_to_resolve) as en_plazo, sum(t.time_to_resolve is not null) as con_plazo')
+                ->first();
+
+            $pct   = fn($a, $b) => (int) $b > 0 ? (int) round($a * 100 / $b) : null;
+            $horas = fn($seg) => $seg !== null ? round($seg / 3600, 1) : null;
 
             return [
                 'creados'      => (int) $c->creados,
                 'incidentes'   => (int) $c->incidentes,
                 'solicitudes'  => (int) $c->solicitudes,
                 'solucionados' => (int) $s->solucionados,
-                'horas_resolucion' => $s->seg !== null ? round($s->seg / 3600, 1) : null,
-                'pct_24h'      => (int) $s->con_tiempo > 0 ? round($s->en_24h * 100 / $s->con_tiempo) : null,
+                'sol_incidentes'  => (int) $s->sol_inc,
+                'sol_solicitudes' => (int) $s->sol_sol,
+                'tasa'         => $pct($s->solucionados, $c->creados),
+                'tasa_inc'     => $pct($s->sol_inc, $c->incidentes),
+                'tasa_sol'     => $pct($s->sol_sol, $c->solicitudes),
+                'pct_plazo'    => $pct($s->en_plazo, $s->con_plazo),
+                'horas_resolucion' => $horas($s->seg),
+                'horas_inc'    => $horas($s->seg_inc),
+                'horas_sol'    => $horas($s->seg_sol),
+                'pct_24h'      => $pct($s->en_24h, $s->con_tiempo),
             ];
         };
 
         $antes = $ahora->copy()->subMonthNoOverflow();
 
         return [
-            'nombre'   => ucfirst($ahora->copy()->locale('es')->isoFormat('MMMM')),
-            'actual'   => $medir($ahora->copy()->startOfMonth(), $ahora),
-            'anterior' => $medir($antes->copy()->startOfMonth(), $antes),
+            'nombre'          => ucfirst($ahora->copy()->locale('es')->isoFormat('MMMM')),
+            'nombre_anterior' => ucfirst($antes->copy()->locale('es')->isoFormat('MMMM')),
+            'dia'             => $ahora->day,
+            'actual'          => $medir($ahora->copy()->startOfMonth(), $ahora),
+            'anterior'        => $medir($antes->copy()->startOfMonth(), $antes),
         ];
+    }
+
+    private const SEMANAS = 8;
+
+    /**
+     * ¿Lo que entró ya se resolvió? Los tickets de cada una de las últimas
+     * semanas (de lunes a domingo, por fecha de apertura), partidos entre los
+     * ya solucionados o cerrados y los que siguen abiertos. Más la misma
+     * cuenta para lo que entró en el mes, por tipo.
+     */
+    private function cohortes(\Closure $base, Carbon $ahora): array
+    {
+        $lunes = $ahora->copy()->startOfWeek(Carbon::MONDAY);
+        $desde = $lunes->copy()->subWeeks(self::SEMANAS - 1);
+
+        $filas = $base()->where('t.date', '>=', $desde->toDateTimeString())
+            ->selectRaw('date(t.date - interval weekday(t.date) day) as semana, count(*) as total')
+            ->selectRaw('sum(t.status in (5, 6)) as resueltos, sum(t.status = 4) as en_espera')
+            ->groupBy('semana')->get()->keyBy('semana');
+
+        $mes = fn(Carbon $f) => rtrim($f->locale('es')->isoFormat('MMM'), '.');   // «oct.» → «oct»
+        $semanas = [];
+        for ($s = $desde->copy(); $s->lte($lunes); $s->addWeek()) {
+            $f = $filas[$s->toDateString()] ?? null;
+            $fin = $s->copy()->addDays(6);
+            $semanas[] = [
+                'desde'     => $s->toDateString(),
+                'etiqueta'  => $s->month === $fin->month
+                    ? "{$s->day}–{$fin->day} " . $mes($fin)
+                    : "{$s->day} " . $mes($s) . "–{$fin->day} " . $mes($fin),
+                'actual'    => $s->equalTo($lunes),
+                'total'     => (int) ($f->total ?? 0),
+                'resueltos' => (int) ($f->resueltos ?? 0),
+                'en_espera' => (int) ($f->en_espera ?? 0),
+            ];
+        }
+
+        $m = $base()->where('t.date', '>=', $ahora->copy()->startOfMonth()->toDateTimeString())
+            ->selectRaw('count(*) as total, coalesce(sum(t.status in (5, 6)), 0) as resueltos')
+            ->selectRaw('coalesce(sum(t.type = 1), 0) as inc, coalesce(sum(t.type = 1 and t.status in (5, 6)), 0) as inc_res')
+            ->selectRaw('coalesce(sum(t.type = 2), 0) as sol, coalesce(sum(t.type = 2 and t.status in (5, 6)), 0) as sol_res')
+            ->first();
+
+        return [
+            'semanas' => $semanas,
+            'mes'     => [
+                'total' => (int) $m->total, 'resueltos' => (int) $m->resueltos,
+                'incidentes'  => ['total' => (int) $m->inc, 'resueltos' => (int) $m->inc_res],
+                'solicitudes' => ['total' => (int) $m->sol, 'resueltos' => (int) $m->sol_res],
+            ],
+        ];
+    }
+
+    private const TEMAS = 7;
+
+    /**
+     * Las categorías que más tickets traen en el mes, contra el mismo tramo
+     * del mes anterior: dónde crece la demanda. Por categoría completa, con
+     * cuántos siguen abiertos.
+     */
+    private function temas(\Closure $base, Carbon $ahora): array
+    {
+        $antes = $ahora->copy()->subMonthNoOverflow();
+        $rA = [$ahora->copy()->startOfMonth()->toDateTimeString(), $ahora->toDateTimeString()];
+        $rB = [$antes->copy()->startOfMonth()->toDateTimeString(), $antes->toDateTimeString()];
+
+        return $base()
+            ->leftJoin('glpi_itilcategories as c', 'c.id', '=', 't.itilcategories_id')
+            ->where(fn($q) => $q->whereBetween('t.date', $rA)->orWhereBetween('t.date', $rB))
+            ->selectRaw("coalesce(c.completename, '') as categoria")
+            ->selectRaw('sum(t.date between ? and ?) as actual', $rA)
+            ->selectRaw('sum(t.date between ? and ?) as anterior', $rB)
+            ->selectRaw('sum(t.date between ? and ? and t.status in (1, 2, 3, 4)) as abiertos', $rA)
+            ->selectRaw('sum(t.date between ? and ? and t.type = 1) as incidentes', $rA)
+            ->groupBy('categoria')
+            ->havingRaw('actual > 0')
+            ->orderByDesc('actual')->limit(self::TEMAS)->get()
+            ->map(fn($r) => [
+                // Sin el nivel «Incidente»/«Solicitud»: el tipo va aparte, en su chip.
+                'categoria'  => self::categoriaCorta(implode(' > ', array_filter(array_map('trim', explode('>', $r->categoria)),
+                                    fn($p) => !in_array(mb_strtolower($p), ['incidente', 'incidentes', 'solicitud', 'solicitudes'], true))))
+                                ?? 'Sin categoría',
+                'completa'   => $r->categoria !== '' ? $r->categoria : 'Sin categoría',
+                'actual'     => (int) $r->actual,
+                'anterior'   => (int) $r->anterior,
+                'abiertos'   => (int) $r->abiertos,
+                'incidentes' => (int) $r->incidentes,
+            ])->values()->all();
     }
 
     /** Los tres primeros del ranking del mes por país (RankingTickets ya cachea). */
