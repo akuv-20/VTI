@@ -309,6 +309,11 @@ Route::middleware(['auth', 'can:admin'])->prefix('admin')->name('admin.')->group
     Route::post('configuracion/test-azure',   [AdminConfiguracionController::class, 'testAzure'])->name('configuracion.test-azure');
 });
 
+// ── Active Directory: entrada del menú que elige el dominio ──────────────────
+// Sin gate en la ruta: el controlador muestra solo los dominios permitidos
+// (y da 403 si no hay ninguno).
+Route::middleware('auth')->get('admin/active-directory/elegir', \App\Http\Controllers\Admin\SelectorAdController::class)->name('admin.ad.elegir');
+
 // ── Active Directory (admins + usuarios con permiso AD) ───────────────────────
 Route::middleware(['auth', 'can:acceso_ad'])->prefix('admin')->name('admin.')->group(function () {
     Route::prefix('active-directory')->name('active_directory.')->group(function () {

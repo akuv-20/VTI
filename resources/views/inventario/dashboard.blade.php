@@ -13,7 +13,7 @@
             @include('inventario._dominio', ['seccion' => 'dashboard'])
         </h4>
         <small class="text-muted">
-            Datos en tiempo real desde el GLPI de {{ $dom->label() }} &nbsp;·&nbsp; {{ now()->format('d/m/Y H:i') }}
+            Datos en tiempo real desde el GLPI de {{ $dom->label() }} &nbsp;·&nbsp; {{ now(\App\Support\ZonaHoraria::actual())->format('d/m/Y H:i') }}
         </small>
     </div>
 

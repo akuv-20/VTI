@@ -3,7 +3,7 @@
 <div class="container-fluid vti-page">
 
     <div class="vti-page-header">
-        <h4>Aparatos</h4>
+        <h4>Modelos de celular</h4>
         <a href="{{ route('aparatos.create') }}" class="btn btn-success btn-sm">
             <i class="bi bi-plus-lg"></i> Nuevo Aparato
         </a>

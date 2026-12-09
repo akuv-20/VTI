@@ -6,7 +6,7 @@
         <h4>
             <i class="bi bi-microsoft me-1" style="color:#0078d4"></i>Entra ID
             <span class="text-muted fw-normal mx-1">/</span>
-            <i class="bi bi-clipboard2-data me-1"></i>Value Inspector
+            <i class="bi bi-clipboard2-data me-1"></i>Inspector de valores
         </h4>
         <div class="d-flex gap-2">
             <a href="{{ route('admin.entra_id.dashboard') }}" class="btn btn-outline-success btn-sm">

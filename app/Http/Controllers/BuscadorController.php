@@ -56,7 +56,7 @@ class BuscadorController extends Controller
                 ->where('nombre', 'like', $like)->orderBy('nombre')->limit(self::POR_GRUPO)->get();
             foreach ($usuarios as $u) {
                 $n = $u->lineas_telefonicas_count;
-                $res[] = $this->item('Usuario', $u->nombre, $n ? "{$n} " . ($n === 1 ? 'línea' : 'líneas') : 'Sin líneas',
+                $res[] = $this->item('Persona', $u->nombre, $n ? "{$n} " . ($n === 1 ? 'línea' : 'líneas') : 'Sin líneas',
                     route('usuarios_telefonicos.show', $u), 'bi-person');
             }
         }
@@ -73,7 +73,7 @@ class BuscadorController extends Controller
                 ->limit(self::POR_GRUPO)->get();
             foreach ($equipos as $e) {
                 $modelo = $this->unir([$e->aparato?->marca?->nombre, $e->aparato?->modelo], ' ') ?: 'Equipo';
-                $res[] = $this->item('Equipo', $modelo, $this->unir([$e->imei ? "IMEI {$e->imei}" : null, $e->usuario?->nombre]),
+                $res[] = $this->item('Celular', $modelo, $this->unir([$e->imei ? "IMEI {$e->imei}" : null, $e->usuario?->nombre]),
                     route('equipos.show', $e), 'bi-phone');
             }
         }

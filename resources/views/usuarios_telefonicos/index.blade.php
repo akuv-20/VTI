@@ -3,7 +3,7 @@
 <div class="container-fluid vti-page">
 
     <div class="vti-page-header">
-        <h4>Usuarios Telefónicos</h4>
+        <h4>Personas</h4>
         <div class="d-flex gap-2 align-items-center flex-wrap">
             <form method="GET" action="{{ route('usuarios_telefonicos.index') }}">
                 <div class="vti-search">

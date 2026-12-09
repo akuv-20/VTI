@@ -161,14 +161,31 @@
         .mes .m b small { font-size:.95rem; color:var(--muted); }
         .mes .m span { font-size:.8rem; color:var(--muted); font-family:var(--f-mono); }
         .mes .m span.bien { color:var(--ok); } .mes .m span.mal { color:var(--naranjo); }
-        .podio { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
-        .podio h4 { font-family:var(--f-display); font-size:.9rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:.3rem; }
-        .pd { display:grid; grid-template-columns:1.4rem 2.2rem 1fr 2.6rem; gap:.45rem; align-items:center; height:2.45rem; font-size:1rem; }
-        .pd .p { font-family:var(--f-mono); font-weight:700; color:var(--muted); }
-        .pd .p.oro { color:#ffd54a; } .pd .p.plata { color:#cfd8dc; } .pd .p.bronce { color:#d7925a; }
-        .pd .av { width:2.1rem; height:2.1rem; border-radius:50%; display:grid; place-items:center; font-size:.8rem; font-weight:700; }
-        .pd .n { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-        .pd .t { text-align:right; font-family:var(--f-mono); font-weight:700; }
+        /* Podio de escalones por país: 2º · 1º · 3º, como en una premiación.
+           Llena el alto del panel; el ancho lo gana quitándoselo al resumen del mes. */
+        .doble.mes-podio { grid-template-columns:1fr 1.3fr; }
+        .podio { display:grid; grid-template-columns:1fr 1fr; gap:1rem; height:100%; }
+        .podio .pais { display:flex; flex-direction:column; min-width:0; }
+        .podio h4 { font-family:var(--f-display); font-size:1rem; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:.2rem; }
+        .escalones { flex:1; display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:.35rem; align-items:end; min-height:0; }
+        .esc { display:flex; flex-direction:column; align-items:center; min-width:0; }
+        .esc .av { width:3.6rem; height:3.6rem; border-radius:50%; display:grid; place-items:center; font-size:1.25rem; font-weight:700;
+                   color:#fff; position:relative; box-shadow:0 .3rem .8rem rgba(0,0,0,.45); }
+        .esc .n { margin:.35rem 0 .3rem; max-width:100%; font-size:1.05rem; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .esc .bloque { width:100%; border-radius:.35rem .35rem 0 0; display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
+                       padding-top:.45rem; gap:.1rem; border:1px solid var(--m-bd); border-bottom:0;
+                       background:linear-gradient(180deg, var(--m-bg), rgba(255,255,255,.02)); transform-origin:bottom; }
+        .esc .bloque .p { font-family:var(--f-display); font-size:1.35rem; font-weight:700; color:var(--m); line-height:1; }
+        .esc .bloque .t { font-family:var(--f-mono); font-size:2.1rem; font-weight:700; line-height:1.05; }
+        .esc .bloque small { font-size:.75rem; color:var(--muted); }
+        .esc.s1 .bloque { height:7.6rem; } .esc.s2 .bloque { height:5.6rem; } .esc.s3 .bloque { height:4.2rem; }
+        .esc.s1 .av { width:4.4rem; height:4.4rem; font-size:1.5rem; }
+        .esc.oro    { --m:#ffd54a; --m-bg:rgba(255,213,74,.22);  --m-bd:rgba(255,213,74,.55); }
+        .esc.plata  { --m:#cfd8dc; --m-bg:rgba(207,216,220,.16); --m-bd:rgba(207,216,220,.4); }
+        .esc.bronce { --m:#d7925a; --m-bg:rgba(215,146,90,.18);  --m-bd:rgba(215,146,90,.45); }
+        .esc.libre .bloque { --m-bd:var(--line); --m-bg:rgba(255,255,255,.03); }
+        .esc.s3 .bloque .t { font-size:1.7rem; }
+        .esc.s3 .bloque small { display:none; }
 
         /* ── Aviso de ticket nuevo ────────────────────────────────────────── */
         .aviso { position:fixed; left:50%; top:9rem; transform:translate(-50%, -150%); opacity:0; z-index:50; width:min(92vw, 78rem);
@@ -296,12 +313,13 @@
         @keyframes hora-actual { 50% { box-shadow:0 0 1rem .2rem rgba(255,215,3,.7); transform:scale(1.12); } }
 
         /* Podio: el primer lugar con aro dorado que gira. */
-        .inicio .pd { animation:aparece .7s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--i, 0) * 90ms); }
-        .pd .av { position:relative; }
-        .pd.primero .av::before { content:''; position:absolute; inset:-.22rem; border-radius:50%; z-index:-1;
+        .inicio .esc .bloque { animation:sube .8s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--i, 0) * 120ms); }
+        .inicio .esc .av, .inicio .esc .n { animation:aparece .7s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--i, 0) * 120ms + 350ms); }
+        @keyframes sube { from { transform:scaleY(0); opacity:0; } to { transform:none; opacity:1; } }
+        .esc.primero .av::before { content:''; position:absolute; inset:-.3rem; border-radius:50%; z-index:-1;
             background:conic-gradient(#ffd54a, transparent 30%, #ffd54a 50%, transparent 80%, #ffd54a); animation:gira 3s linear infinite; }
         @keyframes gira { to { transform:rotate(360deg); } }
-        .pd.primero .t { color:#ffd54a; text-shadow:0 0 .8rem rgba(255,213,74,.5); }
+        .esc.primero .bloque .t { color:#ffd54a; text-shadow:0 0 .8rem rgba(255,213,74,.5); }
 
         /* Mes: los números entran contando. */
         .inicio .mes .m { animation:aparece .7s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--i, 0) * 80ms); }
@@ -437,7 +455,7 @@
             <div class="cuerpo"><div class="calor" id="calor"></div></div>
         </section>
 
-        <div class="doble" style="grid-area:abajo3">
+        <div class="doble mes-podio" style="grid-area:abajo3">
             <section class="panel">
                 <h2><span id="mes-nombre">Mes</span> <span class="extra">vs. mismo tramo mes anterior</span></h2>
                 <div class="cuerpo"><div class="mes" id="mes"></div></div>
@@ -834,12 +852,20 @@
     function pintarPodio(h) {
         if (!h || !h.ok) return;
         const clases = ['', 'oro', 'plata', 'bronce'];
-        // «Orlando Tobar» → «Orlando T.»: la columna del podio es angosta.
-        const nombrePodio = n => { const p = String(n).split(' '); return p.length > 1 ? `${p[0]} ${p[1].charAt(0)}.` : n; };
-        let n = 0;
-        const col = (titulo, ts) => `<div><h4>${titulo}</h4>${ts.length ? ts.map(t => `<div class="pd ${t.puesto === 1 ? 'primero' : ''}" style="--i:${n++}">
-            <span class="p ${clases[t.puesto] || ''}">${t.puesto}º</span><span class="av" style="background:${t.color}">${esc(t.iniciales)}</span>
-            <span class="n">${esc(nombrePodio(t.nombre))}</span><span class="t">${t.total}</span></div>`).join('') : '<div class="vacio">Sin datos</div>'}</div>`;
+        // Cada escalón es angosto: solo el nombre de pila. Las iniciales del
+        // avatar distinguen a dos con el mismo nombre; el completo va en el title.
+        const nombrePodio = n => String(n).split(' ')[0];
+        // Escalones en orden de premiación: 2º a la izquierda, 1º al centro, 3º a la derecha.
+        // La altura sale de la posición (s1, s2, s3); el color, del puesto, que respeta los empates.
+        const escalon = (t, slot, i) => t
+            ? `<div class="esc s${slot} ${clases[t.puesto] || ''} ${t.puesto === 1 ? 'primero' : ''}" style="--i:${i}">
+                <span class="av" style="background:${t.color}">${esc(t.iniciales)}</span>
+                <span class="n" title="${esc(t.nombre)}">${esc(nombrePodio(t.nombre))}</span>
+                <div class="bloque"><span class="p">${t.puesto}º</span><span class="t">${t.total}</span><small>tickets</small></div></div>`
+            : `<div class="esc s${slot} libre"><div class="bloque"></div></div>`;
+        const col = (titulo, ts) => `<div class="pais"><h4>${titulo}</h4>${ts.length
+            ? `<div class="escalones">${escalon(ts[1], 2, 1)}${escalon(ts[0], 1, 0)}${escalon(ts[2], 3, 2)}</div>`
+            : '<div class="vacio">Sin datos</div>'}</div>`;
         $('podio').innerHTML = col('Chile', h.podio.chile || []) + col('Perú', h.podio.peru || []);
     }
 

@@ -81,6 +81,14 @@ Las rutas nuevas se protegen con `middleware(['auth', 'can:...'])`, y el menú d
 cada entrada. Un módulo nuevo necesita: migración que lo inserte en `modulos`,
 Gate, rutas con middleware y entrada en el menú.
 
+**Menú con pestañas.** Las pantallas hermanas son una sola entrada del menú y
+adentro se recorren con pestañas, definidas en `config/pestanas.php` (clase
+`App\Support\Pestanas`). Antes de agregar otra entrada al menú, ver si encaja
+como pestaña de una sección existente: basta con sumarla ahí. Cada pestaña se
+ve solo si el usuario tiene acceso (gate o `tieneAcceso`), la barra aparece con
+dos o más, y Ctrl+K las encuentra aunque el menú no las nombre. Active
+Directory entra por `admin.ad.elegir`, que muestra solo los dominios permitidos.
+
 ### Integraciones externas
 
 | Servicio | Dónde | Nota |

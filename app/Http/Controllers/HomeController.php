@@ -46,7 +46,9 @@ class HomeController extends Controller
 
     public function index()
     {
-        $hoy  = Carbon::now();
+        // En la zona de la persona, no en la del servidor (UTC): de ella salen
+        // el saludo, la fecha del encabezado y el mes de facturación.
+        $hoy  = Carbon::now(\App\Support\ZonaHoraria::actual());
         $user = auth()->user();
 
         $panel = [

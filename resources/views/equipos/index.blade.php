@@ -5,7 +5,7 @@
 
     {{-- ── Cabecera ────────────────────────────────────────────────────────── --}}
     <div class="vti-page-header">
-        <h4><i class="bi bi-phone-fill me-2"></i>Equipos</h4>
+        <h4><i class="bi bi-phone-fill me-2"></i>Celulares</h4>
         <a href="{{ route('equipos.create') }}" class="btn btn-success btn-sm">
             <i class="bi bi-plus-lg"></i> Nuevo Equipo
         </a>

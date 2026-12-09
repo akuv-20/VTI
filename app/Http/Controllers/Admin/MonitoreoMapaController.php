@@ -381,7 +381,7 @@ class MonitoreoMapaController extends Controller
             'nodos'  => $out,
             'caidos' => $caidos,
             'total'  => count($out),
-            'ts'     => now()->format('H:i:s'),
+            'ts'     => now(\App\Support\ZonaHoraria::actual())->format('H:i:s'),
         ];
     }
 

@@ -17,14 +17,21 @@
         ['Nueva factura',              'facturas.create',              'bi-receipt'],
         ['Nueva entrega de facturas',  'entregas_facturas.create',     'bi-box-arrow-up-right'],
         ['Nueva línea telefónica',     'lineas_telefonicas.create',    'bi-telephone-plus'],
-        ['Nuevo equipo',               'equipos.create',               'bi-phone'],
-        ['Nuevo usuario telefónico',   'usuarios_telefonicos.create',  'bi-person-plus'],
+        ['Nuevo celular',              'equipos.create',               'bi-phone'],
+        ['Nueva persona',              'usuarios_telefonicos.create',  'bi-person-plus'],
         ['Nueva importación Entel',    'importaciones_entel.create',   'bi-upload'],
         ['Nueva importación Movistar', 'importaciones_movistar.create','bi-upload'],
         ['Nueva importación WOM',      'importaciones_wom.create',     'bi-upload'],
     ])->filter(fn($a) => \Illuminate\Support\Facades\Route::has($a[1]) && $cpUser->tieneAcceso($a[1]))
       ->map(fn($a) => ['titulo' => $a[0], 'url' => route($a[1]), 'icono' => $a[2]])
       ->values()->all();
+    // Pantallas que en el menú son pestañas de una sección (config/pestanas.php):
+    // el menú ya no las nombra, pero se tienen que poder buscar igual.
+    $cpPestanas = collect(array_keys(config('pestanas', [])))
+        ->flatMap(fn($k) => \App\Support\Pestanas::permitidas($k)->map(fn($t) => [
+            'titulo' => $t['texto'], 'detalle' => config("pestanas.{$k}.nombre", ''),
+            'url' => route($t['ruta']), 'icono' => $t['icono'], 'tipo' => 'Página',
+        ]))->values()->all();
 @endphp
 <style>
     .cp-fondo { position:fixed; inset:0; z-index:2000; background:rgba(15,23,42,.45); backdrop-filter:blur(2px);
@@ -93,6 +100,7 @@
 (() => {
     const URL_BUSCAR = @json(route('buscar'));
     const ACCIONES   = @json($cpAcciones);
+    const PESTANAS   = @json($cpPestanas);
     const CLAVE_RECIENTES = 'vti_paleta_recientes';
     const fondo = document.getElementById('cpFondo'), q = document.getElementById('cpQ');
     const lista = document.getElementById('cpLista'), carga = document.getElementById('cpCarga');
@@ -122,6 +130,8 @@
             const icono  = [...(a.querySelector('i.bi')?.classList || [])].find(c => c.startsWith('bi-')) || 'bi-file-earmark';
             return { titulo, detalle: grupo, url: a.href, icono, tipo: 'Página' };
         }).filter(p => p.titulo && p.url && !p.url.endsWith('#') && !vistos.has(p.url) && vistos.add(p.url));
+        // Las pestañas que no son ya un enlace del menú, con su sección como detalle.
+        paginas = paginas.concat(PESTANAS.filter(p => !vistos.has(p.url) && vistos.add(p.url)));
     }
 
     function recientes() {

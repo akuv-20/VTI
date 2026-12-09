@@ -425,6 +425,37 @@
             html.sb-collapsed .vti-fijar .ico-fijo   { display: none; }
             html.sb-collapsed .vti-fijar .ico-suelto { display: inline; }
         }
+        /* Pestañas de sección (config/pestanas.php): pantallas hermanas que en el
+           menú son una sola entrada. Quedan fuera de .vti-page, así que ni las
+           tablas vivas ni el panel lateral las arrastran. */
+        .vti-pestanas {
+            display: flex;
+            gap: 2px;
+            margin: -.25rem 0 1rem;
+            border-bottom: 1px solid var(--vti-borde);
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .vti-pestanas::-webkit-scrollbar { display: none; }
+        .vti-pestanas a {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 14px 10px;
+            color: var(--vti-suave);
+            font-size: .85rem;
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1px;
+            border-radius: 8px 8px 0 0;
+            transition: color .12s, background .12s, border-color .12s;
+        }
+        .vti-pestanas a i { font-size: .85rem; }
+        .vti-pestanas a:hover { color: var(--vti-tinta); background: var(--vti-marca-suave); }
+        .vti-pestanas a.activa { color: var(--vti-marca); border-bottom-color: var(--vti-marca); }
+
         /* Backdrop móvil */
         .vti-sidebar-backdrop {
             display: none;
@@ -1020,59 +1051,35 @@
 
             <div class="vti-nav-divider"></div>
 
+            @php
+                // Entradas del menú que agrupan pantallas hermanas: el destino es la
+                // primera pestaña que el usuario puede abrir (config/pestanas.php).
+                $sec    = fn(string $k) => \App\Support\Pestanas::url($k);
+                $secOn  = fn(string $k) => \App\Support\Pestanas::activa($k) ? 'active' : '';
+                $u      = auth()->user();
+            @endphp
+
             {{-- ── Facturación ── --}}
-            @if($ta('facturas.index') || $ta('entregas_facturas.index') || $ta('servicios.index') || $ta('familias.index') || $ta('empresas.index') || $ta('companias.index') || $ta('cuentas_contables.index'))
+            @if($sec('facturas') || $ta('entregas_facturas.index') || $sec('catalogos_facturacion'))
             <div class="vti-nav-group" data-group="facturacion">
                 <button type="button" class="vti-nav-group-toggle">
                     <i class="bi bi-receipt-cutoff"></i><span class="sb-text">Facturación</span>
                     <i class="bi bi-chevron-down"></i>
                 </button>
                 <div class="vti-nav-group-items">
-                    @if($ta('facturas.index'))
-                    <a href="{{ route('facturas.pendientes') }}" class="vti-nav-link {{ request()->routeIs('facturas.pendientes') ? 'active' : '' }}">
-                        <i class="bi bi-hourglass-split"></i>Facturas Pendientes
-                    </a>
-                    <a href="{{ route('facturas.index') }}" class="vti-nav-link {{ request()->routeIs('facturas.index', 'facturas.create', 'facturas.edit', 'facturas.show') ? 'active' : '' }}">
+                    @if($sec('facturas'))
+                    <a href="{{ $sec('facturas') }}" class="vti-nav-link {{ $secOn('facturas') }}">
                         <i class="bi bi-receipt"></i>Facturas
-                    </a>
-                    <a href="{{ route('facturas.resumen') }}" class="vti-nav-link {{ request()->routeIs('facturas.resumen') ? 'active' : '' }}">
-                        <i class="bi bi-bar-chart-line"></i>Resumen por Cuenta
-                    </a>
-                    <a href="{{ route('facturas.resumen_servicios') }}" class="vti-nav-link {{ request()->routeIs('facturas.resumen_servicios') ? 'active' : '' }}">
-                        <i class="bi bi-grid-3x3-gap"></i>Resumen por Servicio
                     </a>
                     @endif
                     @if($ta('entregas_facturas.index'))
                     <a href="{{ route('entregas_facturas.index') }}" class="vti-nav-link {{ request()->routeIs('entregas_facturas.*') ? 'active' : '' }}">
-                        <i class="bi bi-box-arrow-up-right"></i>Entregas de Facturas
+                        <i class="bi bi-box-arrow-up-right"></i>Entregas de facturas
                     </a>
                     @endif
-                    @if($ta('servicios.index') || $ta('familias.index') || $ta('empresas.index') || $ta('companias.index') || $ta('cuentas_contables.index'))
-                    <div class="vti-nav-divider"></div>
-                    @endif
-                    @if($ta('servicios.index'))
-                    <a href="{{ route('servicios.index') }}" class="vti-nav-link {{ request()->routeIs('servicios.*') ? 'active' : '' }}">
-                        <i class="bi bi-grid"></i>Servicios
-                    </a>
-                    @endif
-                    @if($ta('familias.index'))
-                    <a href="{{ route('familias.index') }}" class="vti-nav-link {{ request()->routeIs('familias.*') ? 'active' : '' }}">
-                        <i class="bi bi-collection"></i>Familias
-                    </a>
-                    @endif
-                    @if($ta('empresas.index'))
-                    <a href="{{ route('empresas.index') }}" class="vti-nav-link {{ request()->routeIs('empresas.*') ? 'active' : '' }}">
-                        <i class="bi bi-building"></i>Empresas
-                    </a>
-                    @endif
-                    @if($ta('companias.index'))
-                    <a href="{{ route('companias.index') }}" class="vti-nav-link {{ request()->routeIs('companias.*') ? 'active' : '' }}">
-                        <i class="bi bi-buildings"></i>Compañías
-                    </a>
-                    @endif
-                    @if($ta('cuentas_contables.index'))
-                    <a href="{{ route('cuentas_contables.index') }}" class="vti-nav-link {{ request()->routeIs('cuentas_contables.*') ? 'active' : '' }}">
-                        <i class="bi bi-journal-bookmark"></i>Cuentas Contables
+                    @if($sec('catalogos_facturacion'))
+                    <a href="{{ $sec('catalogos_facturacion') }}" class="vti-nav-link {{ $secOn('catalogos_facturacion') }}">
+                        <i class="bi bi-journal-bookmark"></i>Catálogos
                     </a>
                     @endif
                 </div>
@@ -1080,95 +1087,46 @@
             @endif
 
             {{-- ── Telefonía ── --}}
-            @if($ta('lineas_telefonicas.index') || $ta('roamings.index') || $ta('equipos.index') || $ta('emisores.index') || $ta('usuarios_telefonicos.index') || $ta('ubicaciones.index') || $ta('marcas.index') || $ta('aparatos.index') || $ta('centros_costo.index') || $ta('importaciones_movistar.index') || $ta('importaciones_entel.index') || $ta('importaciones_wom.index') || $ta('informes.telefonia') || $ta('actas_entrega_telefono.index') || $ta('actas_devolucion_telefono.index'))
+            @if($sec('lineas') || $ta('equipos.index') || $ta('usuarios_telefonicos.index') || $sec('importaciones') || $sec('actas_telefonia') || $ta('informes.telefonia') || $sec('catalogos_telefonia'))
             <div class="vti-nav-group" data-group="telefonia">
                 <button type="button" class="vti-nav-group-toggle">
                     <i class="bi bi-phone"></i><span class="sb-text">Telefonía</span>
                     <i class="bi bi-chevron-down"></i>
                 </button>
                 <div class="vti-nav-group-items">
-                    @if($ta('lineas_telefonicas.index'))
-                    <a href="{{ route('lineas_telefonicas.index') }}" class="vti-nav-link {{ request()->routeIs('lineas_telefonicas.*') ? 'active' : '' }}">
-                        <i class="bi bi-telephone-fill"></i>Líneas Telefónicas
-                    </a>
-                    @endif
-                    @if($ta('roamings.index'))
-                    <a href="{{ route('roamings.index') }}" class="vti-nav-link {{ request()->routeIs('roamings.*') ? 'active' : '' }}">
-                        <i class="bi bi-globe-americas"></i>Roamings
+                    @if($sec('lineas'))
+                    <a href="{{ $sec('lineas') }}" class="vti-nav-link {{ $secOn('lineas') }}">
+                        <i class="bi bi-telephone-fill"></i>Líneas
                     </a>
                     @endif
                     @if($ta('equipos.index'))
                     <a href="{{ route('equipos.index') }}" class="vti-nav-link {{ request()->routeIs('equipos.*') ? 'active' : '' }}">
-                        <i class="bi bi-phone-fill"></i>Equipos
-                    </a>
-                    @endif
-                    @if($ta('lineas_telefonicas.index') || $ta('roamings.index'))
-                    <div class="vti-nav-divider"></div>
-                    @endif
-                    @if($ta('emisores.index'))
-                    <a href="{{ route('emisores.index') }}" class="vti-nav-link {{ request()->routeIs('emisores.*') ? 'active' : '' }}">
-                        <i class="bi bi-broadcast"></i>Emisores
+                        <i class="bi bi-phone-fill"></i>Celulares
                     </a>
                     @endif
                     @if($ta('usuarios_telefonicos.index'))
                     <a href="{{ route('usuarios_telefonicos.index') }}" class="vti-nav-link {{ request()->routeIs('usuarios_telefonicos.*') ? 'active' : '' }}">
-                        <i class="bi bi-person-fill"></i>Usuarios
+                        <i class="bi bi-person-vcard"></i>Personas
                     </a>
                     @endif
-                    @if($ta('ubicaciones.index'))
-                    <a href="{{ route('ubicaciones.index') }}" class="vti-nav-link {{ request()->routeIs('ubicaciones.*') ? 'active' : '' }}">
-                        <i class="bi bi-geo-alt-fill"></i>Ubicaciones
+                    @if($sec('importaciones'))
+                    <a href="{{ $sec('importaciones') }}" class="vti-nav-link {{ $secOn('importaciones') }}">
+                        <i class="bi bi-cloud-upload"></i>Importaciones
                     </a>
                     @endif
-                    @if($ta('marcas.index'))
-                    <a href="{{ route('marcas.index') }}" class="vti-nav-link {{ request()->routeIs('marcas.*') ? 'active' : '' }}">
-                        <i class="bi bi-tag-fill"></i>Marcas
+                    @if($sec('actas_telefonia'))
+                    <a href="{{ $sec('actas_telefonia') }}" class="vti-nav-link {{ $secOn('actas_telefonia') }}">
+                        <i class="bi bi-file-earmark-text-fill"></i>Actas de celulares
                     </a>
-                    @endif
-                    @if($ta('aparatos.index'))
-                    <a href="{{ route('aparatos.index') }}" class="vti-nav-link {{ request()->routeIs('aparatos.*') ? 'active' : '' }}">
-                        <i class="bi bi-phone-fill"></i>Aparatos
-                    </a>
-                    @endif
-                    @if($ta('centros_costo.index'))
-                    <a href="{{ route('centros_costo.index') }}" class="vti-nav-link {{ request()->routeIs('centros_costo.*') ? 'active' : '' }}">
-                        <i class="bi bi-diagram-2-fill"></i>Centros de Costo
-                    </a>
-                    @endif
-                    @if($ta('importaciones_movistar.index') || $ta('importaciones_entel.index') || $ta('importaciones_wom.index'))
-                    <div class="vti-nav-divider"></div>
-                    @endif
-                    @if($ta('importaciones_movistar.index'))
-                    <a href="{{ route('importaciones_movistar.index') }}" class="vti-nav-link {{ request()->routeIs('importaciones_movistar.*') ? 'active' : '' }}">
-                        <i class="bi bi-cloud-upload"></i>Imp. Movistar
-                    </a>
-                    @endif
-                    @if($ta('importaciones_entel.index'))
-                    <a href="{{ route('importaciones_entel.index') }}" class="vti-nav-link {{ request()->routeIs('importaciones_entel.*') ? 'active' : '' }}">
-                        <i class="bi bi-cloud-upload"></i>Imp. Entel
-                    </a>
-                    @endif
-                    @if($ta('importaciones_wom.index'))
-                    <a href="{{ route('importaciones_wom.index') }}" class="vti-nav-link {{ request()->routeIs('importaciones_wom.*') ? 'active' : '' }}">
-                        <i class="bi bi-cloud-upload" style="color:#a78bfa"></i>Imp. WOM
-                    </a>
-                    @endif
-                    @if($ta('informes.telefonia') || $ta('actas_entrega_telefono.index') || $ta('actas_devolucion_telefono.index'))
-                    <div class="vti-nav-divider"></div>
                     @endif
                     @if($ta('informes.telefonia'))
                     <a href="{{ route('informes.telefonia') }}" class="vti-nav-link {{ request()->routeIs('informes.telefonia') ? 'active' : '' }}">
-                        <i class="bi bi-bar-chart-fill"></i>Informe Telefonía
+                        <i class="bi bi-bar-chart-fill"></i>Informe de telefonía
                     </a>
                     @endif
-                    @if($ta('actas_entrega_telefono.index'))
-                    <a href="{{ route('actas_entrega_telefono.index') }}" class="vti-nav-link {{ request()->routeIs('actas_entrega_telefono.*') ? 'active' : '' }}">
-                        <i class="bi bi-file-earmark-text-fill"></i>Actas de Entrega
-                    </a>
-                    @endif
-                    @if($ta('actas_devolucion_telefono.index'))
-                    <a href="{{ route('actas_devolucion_telefono.index') }}" class="vti-nav-link {{ request()->routeIs('actas_devolucion_telefono.*') ? 'active' : '' }}">
-                        <i class="bi bi-box-arrow-in-left"></i>Actas de Devolución
+                    @if($sec('catalogos_telefonia'))
+                    <a href="{{ $sec('catalogos_telefonia') }}" class="vti-nav-link {{ $secOn('catalogos_telefonia') }}">
+                        <i class="bi bi-journal-bookmark"></i>Catálogos
                     </a>
                     @endif
                 </div>
@@ -1178,7 +1136,7 @@
             {{-- ── Inventario TI ── --}}
             {{-- Un solo módulo para los dos dominios: el dominio se elige
                  dentro de cada sección, no en el menú. --}}
-            @if(auth()->user()->can('acceso_inventario') || auth()->user()->can('acceso_licencias'))
+            @if($u->can('acceso_inventario') || $u->can('acceso_licencias'))
             <div class="vti-nav-group" data-group="inventario">
                 <button type="button" class="vti-nav-group-toggle">
                     <i class="bi bi-pc-display"></i><span class="sb-text">Inventario TI</span>
@@ -1196,7 +1154,7 @@
                         <i class="bi bi-diagram-3"></i>Cruce AD ↔ GLPI
                     </a>
                     <a href="{{ route('inventario.elegir.actas') }}" class="vti-nav-link {{ request()->routeIs('inventario.*.actas*') ? 'active' : '' }}">
-                        <i class="bi bi-file-earmark-text-fill"></i>Actas de Entrega
+                        <i class="bi bi-file-earmark-text-fill"></i>Actas de equipos
                     </a>
                     @endcan
                     @can('acceso_licencias')
@@ -1208,23 +1166,49 @@
             </div>
             @endif
 
-            {{-- ── Redes / DHCP ── --}}
-            @if($ta('dhcp.dashboard'))
-            <div class="vti-nav-group" data-group="dhcp">
+            {{-- ── Red y monitoreo ── (antes también «Redes / DHCP» e «Informes») --}}
+            @if($u->can('acceso_monitoreo') || $u->can('acceso_sitios') || $u->can('acceso_mapa_geografico') || $u->can('acceso_informes') || $sec('dhcp'))
+            <div class="vti-nav-group" data-group="monitoreo">
                 <button type="button" class="vti-nav-group-toggle">
-                    <i class="bi bi-hdd-network"></i><span class="sb-text">Redes / DHCP</span>
+                    <i class="bi bi-broadcast-pin"></i><span class="sb-text">Red y monitoreo</span>
                     <i class="bi bi-chevron-down"></i>
                 </button>
                 <div class="vti-nav-group-items">
-                    <a href="{{ route('dhcp.dashboard') }}" class="vti-nav-link {{ request()->routeIs('dhcp.dashboard') ? 'active' : '' }}">
-                        <i class="bi bi-speedometer2"></i>Panel
+                    @can('acceso_monitoreo')
+                    <a href="{{ route('admin.monitoreo.mapas.index') }}" class="vti-nav-link {{ request()->routeIs('admin.monitoreo.mapas.*') ? 'active' : '' }}">
+                        <i class="bi bi-diagram-2"></i>Mapa de red
                     </a>
-                    <a href="{{ route('dhcp.reservas') }}" class="vti-nav-link {{ request()->routeIs('dhcp.reservas') ? 'active' : '' }}">
-                        <i class="bi bi-list-ul"></i>Reservas
+                    @endcan
+                    @can('acceso_mapa_geografico')
+                    <a href="{{ route('admin.mapa-geografico') }}" class="vti-nav-link {{ request()->routeIs('admin.mapa-geografico') ? 'active' : '' }}">
+                        <i class="bi bi-geo-alt-fill"></i>Mapa geográfico
                     </a>
-                    <a href="{{ route('dhcp.configuracion') }}" class="vti-nav-link {{ request()->routeIs('dhcp.configuracion') ? 'active' : '' }}">
-                        <i class="bi bi-gear"></i>Configuración
+                    @endcan
+                    @can('acceso_monitoreo')
+                    <a href="{{ route('admin.monitoreo.muro') }}" class="vti-nav-link {{ request()->routeIs('admin.monitoreo.muro*') ? 'active' : '' }}">
+                        <i class="bi bi-tv"></i>Muro de monitoreo
                     </a>
+                    @endcan
+                    @if($sec('sitios'))
+                    <a href="{{ $sec('sitios') }}" class="vti-nav-link {{ $secOn('sitios') }}">
+                        <i class="bi bi-pin-map-fill"></i>Sitios
+                    </a>
+                    @endif
+                    @can('acceso_sitios')
+                    <a href="{{ route('admin.sitios.terreno') }}" class="vti-nav-link {{ request()->routeIs('admin.sitios.terreno*') ? 'active' : '' }}">
+                        <i class="bi bi-phone"></i>Terreno
+                    </a>
+                    @endcan
+                    @can('acceso_informes')
+                    <a href="{{ route('admin.informes.sitios') }}" class="vti-nav-link {{ request()->routeIs('admin.informes.sitios*') ? 'active' : '' }}">
+                        <i class="bi bi-table"></i>Informe de sitios
+                    </a>
+                    @endcan
+                    @if($sec('dhcp'))
+                    <a href="{{ $sec('dhcp') }}" class="vti-nav-link {{ $secOn('dhcp') }}">
+                        <i class="bi bi-hdd-network"></i>DHCP
+                    </a>
+                    @endif
                 </div>
             </div>
             @endif
@@ -1250,140 +1234,34 @@
             </div>
             @endcan
 
-            {{-- ── Active Directory ── --}}
-            @if(auth()->user()->can('acceso_ad') || auth()->user()->can('acceso_ad2') || auth()->user()->can('acceso_ad3') || auth()->user()->can('acceso_ad4') || auth()->user()->can('acceso_ad_consolidado') || auth()->user()->can('acceso_entra'))
+            {{-- ── AD | Entra ID ── --}}
+            @if($sec('ad') || $sec('entra'))
             <div class="vti-nav-group" data-group="ad">
                 <button type="button" class="vti-nav-group-toggle">
-                    <i class="bi bi-diagram-3-fill"></i><span class="sb-text">AD | EntraID</span>
+                    <i class="bi bi-diagram-3-fill"></i><span class="sb-text">AD | Entra ID</span>
                     <i class="bi bi-chevron-down"></i>
                 </button>
                 <div class="vti-nav-group-items">
-                    @can('acceso_ad')
-                    <a href="{{ route('admin.active_directory.index') }}" class="vti-nav-link {{ request()->routeIs('admin.active_directory.*') ? 'active' : '' }}">
-                        <i class="bi bi-diagram-3"></i>AD Verfrut
+                    @if($sec('ad'))
+                    <a href="{{ route('admin.ad.elegir') }}" class="vti-nav-link {{ $secOn('ad') }}">
+                        <i class="bi bi-diagram-3"></i>Active Directory
                     </a>
-                    @endcan
-                    @can('acceso_ad2')
-                    <a href="{{ route('admin.active_directory2.index') }}" class="vti-nav-link {{ request()->routeIs('admin.active_directory2.*') ? 'active' : '' }}">
-                        <i class="bi bi-diagram-3"></i>AD Grupo Verfrut (Perú)
-                    </a>
-                    @endcan
-                    @can('acceso_ad3')
-                    <a href="{{ route('admin.active_directory3.index') }}" class="vti-nav-link {{ request()->routeIs('admin.active_directory3.*') ? 'active' : '' }}">
-                        <i class="bi bi-diagram-3"></i>AD Unifrutti
-                    </a>
-                    @endcan
-                    @can('acceso_ad4')
-                    <a href="{{ route('admin.active_directory4.index') }}" class="vti-nav-link {{ request()->routeIs('admin.active_directory4.*') ? 'active' : '' }}">
-                        <i class="bi bi-diagram-3"></i>AD Unistgont
-                    </a>
-                    @endcan
-                    @can('acceso_ad_consolidado')
-                    <a href="{{ route('admin.ad_consolidado.index') }}" class="vti-nav-link {{ request()->routeIs('admin.ad_consolidado.*') ? 'active' : '' }}">
-                        <i class="bi bi-table"></i>Consolidado AD
-                    </a>
-                    @endcan
-                    @can('acceso_entra')
-                    <a href="{{ route('admin.entra_id.index') }}" class="vti-nav-link {{ request()->routeIs('admin.entra_id.index') ? 'active' : '' }}">
+                    @endif
+                    @if($sec('entra'))
+                    <a href="{{ $sec('entra') }}" class="vti-nav-link {{ $secOn('entra') }}">
                         <i class="bi bi-microsoft"></i>Entra ID
                     </a>
-                    <a href="{{ route('admin.entra_id.dashboard') }}" class="vti-nav-link {{ request()->routeIs('admin.entra_id.dashboard') ? 'active' : '' }}">
-                        <i class="bi bi-heart-pulse"></i>Salud de datos
-                    </a>
-                    <a href="{{ route('admin.entra_id.inspector') }}" class="vti-nav-link {{ request()->routeIs('admin.entra_id.inspector*') ? 'active' : '' }}">
-                        <i class="bi bi-clipboard2-data"></i>Value Inspector
-                    </a>
-                    <a href="{{ route('admin.buzones.dashboard') }}" class="vti-nav-link {{ request()->routeIs('admin.buzones.*') ? 'active' : '' }}">
-                        <i class="bi bi-envelope-exclamation"></i>Actividad de buzones
-                    </a>
-                    <a href="{{ route('admin.entra_id.mfa.dashboard') }}" class="vti-nav-link {{ request()->routeIs('admin.entra_id.mfa.*') ? 'active' : '' }}">
-                        <i class="bi bi-shield-lock"></i>MFA
-                    </a>
-                    @endcan
+                    @endif
                 </div>
             </div>
             @endif
 
-            {{-- ── Monitoreo ── --}}
-            @if(auth()->user()->can('acceso_monitoreo') || auth()->user()->can('acceso_sitios') || auth()->user()->can('acceso_mapa_geografico'))
-            <div class="vti-nav-group" data-group="monitoreo">
-                <button type="button" class="vti-nav-group-toggle">
-                    <i class="bi bi-broadcast-pin"></i><span class="sb-text">Monitoreo</span>
-                    <i class="bi bi-chevron-down"></i>
-                </button>
-                <div class="vti-nav-group-items">
-                    @can('acceso_monitoreo')
-                    <a href="{{ route('admin.monitoreo.mapas.index') }}" class="vti-nav-link {{ request()->routeIs('admin.monitoreo.mapas.*') ? 'active' : '' }}">
-                        <i class="bi bi-diagram-2"></i>Mapa de red
-                    </a>
-                    <a href="{{ route('admin.monitoreo.muro') }}" class="vti-nav-link {{ request()->routeIs('admin.monitoreo.muro*') ? 'active' : '' }}">
-                        <i class="bi bi-tv"></i>Muro de monitoreo
-                    </a>
-                    @endcan
-                    @can('acceso_sitios')
-                    <a href="{{ route('admin.sitios.index') }}" class="vti-nav-link {{ request()->routeIs('admin.sitios.index') || request()->routeIs('admin.sitios.show') ? 'active' : '' }}">
-                        <i class="bi bi-pin-map-fill"></i>Sitios
-                    </a>
-                    <a href="{{ route('admin.sitios.dashboard') }}" class="vti-nav-link {{ request()->routeIs('admin.sitios.dashboard') ? 'active' : '' }}">
-                        <i class="bi bi-graph-up"></i>Avance de enlazamiento
-                    </a>
-                    <a href="{{ route('admin.sitios.descubrimiento') }}" class="vti-nav-link {{ request()->routeIs('admin.sitios.descubrimiento') ? 'active' : '' }}">
-                        <i class="bi bi-search"></i>Descubrir hosts
-                    </a>
-                    <a href="{{ route('admin.sitios.enlaces') }}" class="vti-nav-link {{ request()->routeIs('admin.sitios.enlaces*') ? 'active' : '' }}">
-                        <i class="bi bi-link-45deg"></i>Enlaces con CheckMK
-                    </a>
-                    <a href="{{ route('admin.sitios.terreno') }}" class="vti-nav-link {{ request()->routeIs('admin.sitios.terreno*') ? 'active' : '' }}">
-                        <i class="bi bi-phone"></i>Terreno
-                    </a>
-                    @endcan
-                    @can('acceso_mapa_geografico')
-                    <a href="{{ route('admin.mapa-geografico') }}" class="vti-nav-link {{ request()->routeIs('admin.mapa-geografico') ? 'active' : '' }}">
-                        <i class="bi bi-geo-alt-fill"></i>Mapa geográfico
-                    </a>
-                    @endcan
-                </div>
-            </div>
+            {{-- ── KPIs ── (una entrada; vuelve a ser grupo cuando haya más de un KPI) --}}
+            @if($sec('kpi'))
+            <a href="{{ $sec('kpi') }}" class="vti-nav-link top-level {{ $secOn('kpi') }}">
+                <i class="bi bi-graph-up-arrow"></i><span class="sb-text">KPIs</span>
+            </a>
             @endif
-
-            {{-- ── Informes ── --}}
-            @can('acceso_informes')
-            <div class="vti-nav-group" data-group="informes">
-                <button type="button" class="vti-nav-group-toggle">
-                    <i class="bi bi-table"></i><span class="sb-text">Informes</span>
-                    <i class="bi bi-chevron-down"></i>
-                </button>
-                <div class="vti-nav-group-items">
-                    <a href="{{ route('admin.informes.sitios') }}" class="vti-nav-link {{ request()->routeIs('admin.informes.sitios*') ? 'active' : '' }}">
-                        <i class="bi bi-pin-map-fill"></i>Sitios
-                    </a>
-                </div>
-            </div>
-            @endcan
-
-            {{-- ── KPIs ── --}}
-            @can('acceso_kpi')
-            <div class="vti-nav-group" data-group="kpi">
-                <button type="button" class="vti-nav-group-toggle">
-                    <i class="bi bi-graph-up-arrow"></i><span class="sb-text">KPIs</span>
-                    <i class="bi bi-chevron-down"></i>
-                </button>
-                <div class="vti-nav-group-items">
-                    <a href="{{ route('admin.kpi.disponibilidad.dashboard') }}" class="vti-nav-link {{ request()->routeIs('admin.kpi.disponibilidad.dashboard') ? 'active' : '' }}">
-                        <i class="bi bi-activity"></i>Disponibilidad
-                    </a>
-                    <a href="{{ route('admin.kpi.disponibilidad.servicios') }}" class="vti-nav-link {{ request()->routeIs('admin.kpi.disponibilidad.servicios') ? 'active' : '' }}">
-                        <i class="bi bi-hdd-stack"></i>Servicios críticos
-                    </a>
-                    <a href="{{ route('admin.kpi.disponibilidad.excepciones') }}" class="vti-nav-link {{ request()->routeIs('admin.kpi.disponibilidad.excepciones') ? 'active' : '' }}">
-                        <i class="bi bi-shield-check"></i>Excepciones
-                    </a>
-                    <a href="{{ route('admin.kpi.disponibilidad.informe') }}" class="vti-nav-link {{ request()->routeIs('admin.kpi.disponibilidad.informe') ? 'active' : '' }}">
-                        <i class="bi bi-file-earmark-bar-graph"></i>Informe anual
-                    </a>
-                </div>
-            </div>
-            @endcan
 
             {{-- ── Admin ── --}}
             @can('admin')
@@ -1414,32 +1292,32 @@
 
         // [prefijo de ruta => [Grupo, Página]]
         $mapaBread = [
-            'facturas.pendientes'         => ['Facturación', 'Facturas Pendientes'],
-            'facturas.resumen_servicios'  => ['Facturación', 'Resumen por Servicio'],
-            'facturas.resumen'            => ['Facturación', 'Resumen por Cuenta Contable'],
+            'facturas.pendientes'         => ['Facturación', 'Facturas pendientes'],
+            'facturas.resumen_servicios'  => ['Facturación', 'Resumen por servicio'],
+            'facturas.resumen'            => ['Facturación', 'Resumen por cuenta contable'],
             'facturas'                    => ['Facturación', 'Facturas'],
-            'entregas_facturas'           => ['Facturación', 'Entregas de Facturas'],
-            'servicios'                   => ['Facturación', 'Servicios'],
-            'familias'                    => ['Facturación', 'Familias'],
-            'empresas'                    => ['Facturación', 'Empresas'],
-            'companias'                   => ['Facturación', 'Compañías'],
-            'cuentas_contables'           => ['Facturación', 'Cuentas Contables'],
-            'lineas_telefonicas'          => ['Telefonía', 'Líneas Telefónicas'],
-            'emisores'                    => ['Telefonía', 'Emisores'],
-            'usuarios_telefonicos'        => ['Telefonía', 'Usuarios'],
-            'ubicaciones'                 => ['Telefonía', 'Ubicaciones'],
-            'marcas'                      => ['Telefonía', 'Marcas'],
-            'aparatos'                    => ['Telefonía', 'Aparatos'],
-            'centros_costo'               => ['Telefonía', 'Centros de Costo'],
-            'importaciones_movistar'      => ['Telefonía', 'Importaciones Movistar'],
-            'importaciones_entel'         => ['Telefonía', 'Importaciones Entel'],
-            'importaciones_wom.plantilla' => ['Telefonía', 'Plantilla WOM'],
-            'importaciones_wom'           => ['Telefonía', 'Importaciones WOM'],
-            'informes.telefonia'          => ['Telefonía', 'Informe Telefonía'],
+            'entregas_facturas'           => ['Facturación', 'Entregas de facturas'],
+            'servicios'                   => ['Facturación', 'Catálogos · Servicios'],
+            'familias'                    => ['Facturación', 'Catálogos · Familias'],
+            'empresas'                    => ['Facturación', 'Catálogos · Empresas'],
+            'companias'                   => ['Facturación', 'Catálogos · Compañías'],
+            'cuentas_contables'           => ['Facturación', 'Catálogos · Cuentas contables'],
+            'lineas_telefonicas'          => ['Telefonía', 'Líneas'],
             'roamings'                    => ['Telefonía', 'Roamings'],
-            'equipos'                     => ['Telefonía', 'Equipos'],
-            'actas_entrega_telefono'      => ['Telefonía', 'Actas de Entrega'],
-            'actas_devolucion_telefono'   => ['Telefonía', 'Actas de Devolución'],
+            'equipos'                     => ['Telefonía', 'Celulares'],
+            'usuarios_telefonicos'        => ['Telefonía', 'Personas'],
+            'emisores'                    => ['Telefonía', 'Catálogos · Emisores'],
+            'ubicaciones'                 => ['Telefonía', 'Catálogos · Ubicaciones'],
+            'marcas'                      => ['Telefonía', 'Catálogos · Marcas'],
+            'aparatos'                    => ['Telefonía', 'Catálogos · Modelos'],
+            'centros_costo'               => ['Telefonía', 'Catálogos · Centros de costo'],
+            'importaciones_movistar'      => ['Telefonía', 'Importaciones · Movistar'],
+            'importaciones_entel'         => ['Telefonía', 'Importaciones · Entel'],
+            'importaciones_wom.plantilla' => ['Telefonía', 'Importaciones · Plantilla WOM'],
+            'importaciones_wom'           => ['Telefonía', 'Importaciones · WOM'],
+            'informes.telefonia'          => ['Telefonía', 'Informe de telefonía'],
+            'actas_entrega_telefono'      => ['Telefonía', 'Actas de celulares · Entrega'],
+            'actas_devolucion_telefono'   => ['Telefonía', 'Actas de celulares · Devolución'],
             // El módulo es uno solo; el dominio se ve dentro de la pantalla.
             // Estas claves matchean por prefijo, así que cubren los dos
             // dominios y el selector (inventario.verfrut.equipos,
@@ -1453,27 +1331,36 @@
             'inventario.verfrut.cruce'       => ['Inventario TI', 'Cruce AD ↔ GLPI'],
             'inventario.unifrutti.cruce'     => ['Inventario TI', 'Cruce AD ↔ GLPI'],
             'inventario.elegir.cruce'        => ['Inventario TI', 'Cruce AD ↔ GLPI'],
-            'inventario.verfrut.actas'       => ['Inventario TI', 'Actas de Entrega'],
-            'inventario.unifrutti.actas'     => ['Inventario TI', 'Actas de Entrega'],
-            'inventario.elegir.actas'        => ['Inventario TI', 'Actas de Entrega'],
+            'inventario.verfrut.actas'       => ['Inventario TI', 'Actas de equipos'],
+            'inventario.unifrutti.actas'     => ['Inventario TI', 'Actas de equipos'],
+            'inventario.elegir.actas'        => ['Inventario TI', 'Actas de equipos'],
             'licencias'                      => ['Inventario TI', 'Licencias'],
-            'admin.active_directory3'     => ['AD | EntraID', 'AD Unifrutti'],
-            'admin.active_directory4'     => ['AD | EntraID', 'AD Unistgont'],
-            'admin.ad_consolidado'        => ['AD | EntraID', 'Consolidado AD'],
-            'admin.active_directory2'     => ['Active Directory', 'AD Grupo Verfrut (Perú)'],
-            'admin.active_directory'      => ['Active Directory', 'AD Verfrut'],
-            'admin.entra_id.mfa'          => ['AD | EntraID', 'MFA'],
-            'admin.buzones'               => ['AD | EntraID', 'Actividad de buzones'],
-            'admin.entra_id.dashboard'    => ['AD | EntraID', 'Salud de datos'],
-            'admin.entra_id.inspector'    => ['AD | EntraID', 'Value Inspector'],
-            'admin.entra_id'              => ['AD | EntraID', 'Entra ID'],
-            'admin.monitoreo.mapas'       => ['Monitoreo', 'Mapa de red'],
-            'admin.sitios.dashboard'      => ['Monitoreo', 'Avance de enlazamiento'],
-            'admin.sitios.descubrimiento' => ['Monitoreo', 'Descubrir hosts'],
-            'admin.sitios.enlaces'        => ['Monitoreo', 'Enlaces con CheckMK'],
-            'admin.sitios.terreno'        => ['Monitoreo', 'Levantamiento en terreno'],
-            'admin.sitios.importar'       => ['Monitoreo', 'Importar sitios'],
-            'admin.sitios'                => ['Monitoreo', 'Sitios'],
+            'admin.ad.elegir'             => ['AD | Entra ID', 'Active Directory'],
+            'admin.active_directory2'     => ['AD | Entra ID', 'Active Directory · Grupo Verfrut (Perú)'],
+            'admin.active_directory3'     => ['AD | Entra ID', 'Active Directory · Unifrutti'],
+            'admin.active_directory4'     => ['AD | Entra ID', 'Active Directory · Unistgont'],
+            'admin.active_directory'      => ['AD | Entra ID', 'Active Directory · Verfrut'],
+            'admin.ad_consolidado'        => ['AD | Entra ID', 'Active Directory · Todos los dominios'],
+            'admin.entra_id.mfa'          => ['AD | Entra ID', 'Entra ID · MFA'],
+            'admin.buzones'               => ['AD | Entra ID', 'Entra ID · Buzones'],
+            'admin.entra_id.dashboard'    => ['AD | Entra ID', 'Entra ID · Salud de datos'],
+            'admin.entra_id.inspector'    => ['AD | Entra ID', 'Entra ID · Inspector de valores'],
+            'admin.entra_id'              => ['AD | Entra ID', 'Entra ID'],
+            'admin.monitoreo.mapas'       => ['Red y monitoreo', 'Mapa de red'],
+            'admin.mapa-geografico'       => ['Red y monitoreo', 'Mapa geográfico'],
+            'admin.informes.sitios'       => ['Red y monitoreo', 'Informe de sitios'],
+            'admin.sitios.dashboard'      => ['Red y monitoreo', 'Sitios · Avance'],
+            'admin.sitios.descubrimiento' => ['Red y monitoreo', 'Sitios · Descubrir hosts'],
+            'admin.sitios.enlaces'        => ['Red y monitoreo', 'Sitios · Enlaces con CheckMK'],
+            'admin.sitios.terreno'        => ['Red y monitoreo', 'Levantamiento en terreno'],
+            'admin.sitios.importar'       => ['Red y monitoreo', 'Importar sitios'],
+            'admin.sitios'                => ['Red y monitoreo', 'Sitios'],
+            'dhcp'                        => ['Red y monitoreo', 'DHCP'],
+            'asistencia.ranking'          => ['Asistencia GLPI', 'Ranking técnicos'],
+            'asistencia.asignacion'       => ['Asistencia GLPI', 'Asignación'],
+            'admin.kpi.disponibilidad.servicios'   => ['KPIs', 'Servicios críticos'],
+            'admin.kpi.disponibilidad.excepciones' => ['KPIs', 'Excepciones'],
+            'admin.kpi.disponibilidad'    => ['KPIs', 'Disponibilidad'],
             'admin.usuarios'              => ['Admin', 'Usuarios'],
             'admin.configuracion'         => ['Admin', 'Configuración'],
             'home'                        => [null, 'Inicio'],
@@ -1628,6 +1515,17 @@
                     </script>
                 @endif
             </div>
+
+            @php $vtiPestanas = \App\Support\Pestanas::barra(); @endphp
+            @if($vtiPestanas)
+            <nav class="vti-pestanas" aria-label="Secciones">
+                @foreach($vtiPestanas['tabs'] as $i => $t)
+                <a href="{{ route($t['ruta']) }}" class="{{ $i === $vtiPestanas['activa'] ? 'activa' : '' }}" @if($i === $vtiPestanas['activa']) aria-current="page" @endif>
+                    <i class="bi {{ $t['icono'] }}"></i>{{ $t['texto'] }}
+                </a>
+                @endforeach
+            </nav>
+            @endif
 
             @yield('content')
         </main>

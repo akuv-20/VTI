@@ -6,7 +6,7 @@
         <h4>
             <i class="bi bi-microsoft me-1" style="color:#0078d4"></i>Entra ID
             <span class="text-muted fw-normal mx-1">/</span>
-            <a href="{{ route('admin.entra_id.inspector') }}" class="text-decoration-none">Value Inspector</a>
+            <a href="{{ route('admin.entra_id.inspector') }}" class="text-decoration-none">Inspector de valores</a>
             <span class="text-muted fw-normal mx-1">/</span>
             <code>{{ $campo }}</code>
             @if($valor === '')
