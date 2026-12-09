@@ -1012,9 +1012,6 @@
     }
     sondear();
     setInterval(sondear, INTERVALO);
-
-    // Una recarga completa cada 6 horas: toma los cambios desplegados y libera memoria en la TV.
-    setTimeout(() => location.reload(), 6 * 3600 * 1000);
 })();
 </script>
 @include('partials._recarga_version')
