@@ -123,6 +123,11 @@
         .perf.ram_gib > b { background:var(--perf-mem); }
         .perf.interfaz > b.in  { background:var(--perf-in); }
         .perf.interfaz > b.out { background:var(--perf-out); left:50%; }
+        /* Bajada sobre la mitad izquierda y subida sobre la derecha, con su flecha. */
+        .perf.interfaz > span { justify-content:stretch; }
+        .perf.interfaz > span > i { flex:1; min-width:0; display:flex; align-items:center; justify-content:center; gap:.12em;
+                                    font-style:normal; overflow:hidden; }
+        .perf.interfaz > span > i > em { font-style:normal; font-weight:800; font-size:1.05em; line-height:1; }
         .perf.vacia { background:transparent; }
         /* CPU, RAM y disco: amarilla desde el 80 % y roja desde el 90 %. Solo
            el color de fondo, para no pisar el brillo del modo HUD. */
@@ -1429,7 +1434,12 @@
             celda.querySelector('.in').style.setProperty('--vel', velFlujo(m.in_bps));
             celda.querySelector('.out').style.setProperty('--vel', velFlujo(m.out_bps));
             // Sin destello: el tráfico cambia en cada sondeo y haría parpadear todo; lo vivo aquí es el flujo.
-            txt.textContent = hay ? `${bits(m.in_bps)} / ${bits(m.out_bps)}` : '';
+            // Cada valor sobre su mitad de la barra: a la izquierda lo que entra
+            // al host (bajada) y a la derecha lo que sale (subida), como en las
+            // tarjetas de las BD. Un lado sin dato queda vacío.
+            const lado = (v, flecha, cls) => `<i class="${cls}">${v != null ? `<em>${flecha}</em>${bits(v)}` : ''}</i>`;
+            txt.innerHTML = hay ? lado(m.in_bps, '↓', 'baj') + lado(m.out_bps, '↑', 'sub') : '';
+            txt.title = hay ? `Bajada ${bits(m.in_bps)} · Subida ${bits(m.out_bps)}` : '';
             celda.classList.toggle('vacia', !hay);
             return;
         }
