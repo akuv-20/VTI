@@ -87,7 +87,7 @@ class MuroCheckMk
     {
         $filas = $this->cmk->consultarHosts([
             'name', 'state', 'state_type', 'has_been_checked', 'last_hard_state_change',
-            'scheduled_downtime_depth', 'num_services_warn', 'num_services_crit', 'filename',
+            'scheduled_downtime_depth', 'num_services_warn', 'num_services_crit', 'filename', 'labels',
         ]);
 
         $hosts = [];
@@ -103,10 +103,29 @@ class MuroCheckMk
                 'wa'      => (int) ($h['num_services_warn'] ?? 0),
                 'cr'      => (int) ($h['num_services_crit'] ?? 0),
                 'carpeta' => self::carpeta($h['filename'] ?? ''),
+                'os'      => self::sistemaOperativo($h['labels'] ?? []),
             ];
         }
 
         return $hosts;
+    }
+
+    /**
+     * windows, ubuntu, linux o null, según las etiquetas que pone el agente de
+     * CheckMK (cmk/os_family, cmk/os_platform). Los equipos sin agente (redes,
+     * antenas, enlaces) no las traen y quedan en null: sin ícono.
+     */
+    private static function sistemaOperativo(array $labels): ?string
+    {
+        $familia    = strtolower((string) ($labels['cmk/os_family'] ?? ''));
+        $plataforma = strtolower((string) ($labels['cmk/os_platform'] ?? ''));
+
+        return match (true) {
+            $familia === 'windows'  => 'windows',
+            $plataforma === 'ubuntu' => 'ubuntu',
+            $familia === 'linux'    => 'linux',
+            default                 => null,
+        };
     }
 
     private static function estadoHost(array $h): string

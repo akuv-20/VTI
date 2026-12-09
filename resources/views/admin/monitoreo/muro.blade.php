@@ -544,6 +544,12 @@
         .t-fila.unreach, .l-fila.unreach { --hc:var(--unknown); } .t-fila.mant, .l-fila.mant { --hc:var(--dt); } .t-fila.pend, .l-fila.pend { --hc:var(--pending); }
         .muro .t-fila.down:not(.alarma), .muro .l-fila.down:not(.alarma) { background:linear-gradient(90deg, rgba(200,50,50,.28), transparent 65%); }
         .muro .t-fila.down .c-host { color:#ffb4b4; }
+        /* Sistema operativo (etiquetas del agente de CheckMK): ícono chico junto al nombre. */
+        .os { flex:none; display:inline-grid; place-items:center; width:.8em; height:.8em; margin-right:.38em; opacity:.9; }
+        .os svg { width:100%; height:100%; display:block; fill:currentColor; }
+        .os-windows { color:#3fa9f5; } .os-ubuntu { color:#f0723f; } .os-linux { color:#c9d4d8; }
+        .c-host .hn { min-width:0; overflow:hidden; text-overflow:ellipsis; }
+        .srv > h2 .os, .md-cab .os { width:.85em; height:.85em; vertical-align:-.08em; }
         .muro .c-n { height:1.1rem; border-radius:2px; font-family:var(--f-mono); font-size:.7rem; color:#4f6168; }
         .muro .c-n.hay { color:#000; }
         .muro .perf { height:1.05rem; background:#13252a; color:#fff; border-radius:2px; font-family:var(--f-mono); font-size:.7rem; }
@@ -1077,6 +1083,14 @@
     const $ = id => document.getElementById(id);
     const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    // Ícono del sistema operativo (h.os: windows | ubuntu | linux | null).
+    const OS = {
+        windows: ['Windows', '<path d="M0 2.2 6.6 1.3v6.3H0zM7.4 1.2 16 0v7.6H7.4zM0 8.4h6.6v6.3L0 13.8zM7.4 8.4H16V16l-8.6-1.2z"/>'],
+        // «Círculo de amigos»: un aro y tres puntos por fuera, a 120°.
+        ubuntu:  ['Ubuntu',  '<circle cx="8" cy="8" r="4.4" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="1.9" cy="8" r="1.85"/><circle cx="11.05" cy="2.7" r="1.85"/><circle cx="11.05" cy="13.3" r="1.85"/>'],
+        linux:   ['Linux',   '<path d="M1 3l5 5-5 5-1.2-1.2L3.6 8-.2 4.2zM7 12h9v1.8H7z"/>'],
+    };
+    const iconoOs = os => OS[os] ? `<i class="os os-${os}" title="${OS[os][0]}"><svg viewBox="0 0 16 16" aria-hidden="true">${OS[os][1]}</svg></i>` : '';
     const enCarpeta = (h, carpeta) => h.carpeta === carpeta || h.carpeta.startsWith(carpeta + '/');
 
     /* ── Formatos, como los muestra CheckMK ───────────────────────────────── */
@@ -1185,7 +1199,7 @@
                     f.style.gridTemplateColumns = plantilla;
                     f.innerHTML = `<div class="c-host"></div><div class="c-n wa"></div><div class="c-n cr"></div>` +
                         p.columnas.map(c => `<div class="perf ${c}" data-c="${c}">${c === 'interfaz' ? '<b class="in"></b><b class="out"></b>' : '<b></b>'}<span></span></div>`).join('');
-                    f.querySelector('.c-host').textContent = nombre;
+                    f.querySelector('.c-host').innerHTML = iconoOs(h.os) + `<span class="hn">${esc(nombre)}</span>`;
                     f.addEventListener('click', () => abrirServidor({ titulo: nombre, host: nombre }));
                     filas.set(nombre, f);
                     registrarElemento(nombre, f);
@@ -2454,6 +2468,7 @@
 
     function pintarValoresServidor(t) {
         const m = srv.metricas[t.p.host] || {}, h = srv.hosts[t.p.host] || {};
+        if (h.os && !t.os) { t.os = h.os; t.panel.querySelector('h2')?.insertAdjacentHTML('afterbegin', iconoOs(h.os)); }
         t.panel.dataset.e = h.estado === 'down' || h.estado === 'unreach' ? 'caido' : (h.cr ? 'crit' : h.wa ? 'warn' : 'ok');
         t.panel.querySelector('.up').textContent = m.uptime ? `uptime ${uptime(m.uptime)}` : 'uptime —';
         t.panel.querySelector('.wc').innerHTML = h.estado === 'down' ? '<span class="srv-pill" style="--c:var(--crit)">CAÍDO</span>'
@@ -2573,7 +2588,7 @@
         Object.assign(md, { p: null, enlace: null, servidor: p.host, det: null });
         if (md.chart) { md.chart.destroy(); md.chart = null; }
         md.buscar.hidden = true; md.chips.innerHTML = '';
-        md.titulo.innerHTML = `${esc(p.titulo)}<small>SERVIDOR · CHECKMK</small>`;
+        md.titulo.innerHTML = `${iconoOs(srv.hosts[p.host]?.os)}${esc(p.titulo)}<small>SERVIDOR · CHECKMK</small>`;
         md.cuerpo.innerHTML = `<div class="srv-alertas"></div><div class="enl-kpis srv-kpis"></div><div class="srv-graficos">
             ${[['cpu30', 'CPU · 30 minutos'], ['cpu480', 'CPU · 8 horas'], ['ram30', 'RAM · 30 minutos'], ['ram480', 'RAM · 8 horas']]
                 .map(([k, t]) => `<figure><figcaption>${t}</figcaption><div class="srv-mg"><canvas data-k="${k}"></canvas></div></figure>`).join('')}
