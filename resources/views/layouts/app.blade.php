@@ -25,7 +25,22 @@
                 html.dataset.vtiTema = t;
             }
             aplicarTema();
-            oscuroSistema.addEventListener?.('change', aplicarTema);
+            oscuroSistema.addEventListener?.('change', () => { if (!imprimiendo) aplicarTema(); });
+
+            // Al imprimir, siempre en claro: el papel es blanco y un fondo
+            // oscuro gasta tinta y se lee mal. Se cambia el atributo (no basta
+            // un @media print) porque todo el tema oscuro cuelga de
+            // [data-bs-theme=dark]: Bootstrap, el layout y cada vista. Al
+            // terminar, vuelve el tema elegido. beforeprint/afterprint en
+            // Chrome, Edge y Firefox; matchMedia('print') en Safari.
+            let imprimiendo = false;
+            const alImprimir = (si) => {
+                imprimiendo = si;
+                if (si) html.setAttribute('data-bs-theme', 'light'); else aplicarTema();
+            };
+            window.addEventListener('beforeprint', () => alImprimir(true));
+            window.addEventListener('afterprint', () => alImprimir(false));
+            window.matchMedia('print').addEventListener?.('change', (e) => alImprimir(e.matches));
             html.classList.toggle('vti-compacto', leer('vti_densidad', 'normal') === 'compacta');
 
             window.vtiTema = function (t) {
