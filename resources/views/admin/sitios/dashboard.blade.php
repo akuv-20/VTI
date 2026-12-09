@@ -20,8 +20,6 @@
     .sd-table th { font-size:.66rem; text-transform:uppercase; color:var(--vti-suave, #94a3b8); letter-spacing:.04em; }
     .sd-mini { height:5px; background:var(--vti-superficie-2, #f1f5f9); border-radius:3px; overflow:hidden; width:80px; display:inline-block; vertical-align:middle; }
     .sd-mini span { display:block; height:100%; }
-    {{-- El mapa se fue a su propio módulo (admin.mapa-geografico): acá vivía
-         apretado en una tarjeta y no aportaba al avance. --}}
 </style>
 
 <div class="container-fluid vti-page">

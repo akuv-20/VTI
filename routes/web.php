@@ -46,7 +46,6 @@ use App\Http\Controllers\Admin\MonitoreoMuroController as AdminMonitoreoMuroCont
 use App\Http\Controllers\Admin\SitioController as AdminSitioController;
 use App\Http\Controllers\Admin\SitioPanelController as AdminSitioPanelController;
 use App\Http\Controllers\Admin\InformeController as AdminInformeController;
-use App\Http\Controllers\Admin\MapaGeograficoController as AdminMapaGeograficoController;
 use App\Http\Controllers\Admin\ZonaController as AdminZonaController;
 use App\Http\Controllers\Auth\AzureController;
 use App\Http\Controllers\DhcpController;
@@ -449,11 +448,6 @@ Route::middleware(['auth', 'can:acceso_informes'])->prefix('admin')->name('admin
         Route::get('/sitios/excel', [AdminInformeController::class, 'sitiosExcel'])->name('sitios.excel');
         Route::get('/sitios/pdf',   [AdminInformeController::class, 'sitiosPdf'])->name('sitios.pdf');
     });
-});
-
-// ── Monitoreo: mapa geográfico de los sitios ─────────────────────────────────
-Route::middleware(['auth', 'can:acceso_mapa_geografico'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/mapa-geografico', [AdminMapaGeograficoController::class, 'index'])->name('mapa-geografico');
 });
 
 // ── Monitoreo: fichas de sitios (plantas, campos, datacenter, oficinas) ──────

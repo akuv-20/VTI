@@ -1182,7 +1182,7 @@
             @endif
 
             {{-- ── Red y monitoreo ── (antes también «Redes / DHCP» e «Informes») --}}
-            @if($u->can('acceso_monitoreo') || $u->can('acceso_sitios') || $u->can('acceso_mapa_geografico') || $u->can('acceso_informes') || $sec('dhcp') || $sec('enlaces'))
+            @if($u->can('acceso_monitoreo') || $u->can('acceso_sitios') || $u->can('acceso_informes') || $sec('dhcp') || $sec('enlaces'))
             <div class="vti-nav-group" data-group="monitoreo">
                 <button type="button" class="vti-nav-group-toggle">
                     <i class="bi bi-broadcast-pin"></i><span class="sb-text">Red y monitoreo</span>
@@ -1192,11 +1192,6 @@
                     @can('acceso_monitoreo')
                     <a href="{{ route('admin.monitoreo.mapas.index') }}" class="vti-nav-link {{ request()->routeIs('admin.monitoreo.mapas.*') ? 'active' : '' }}">
                         <i class="bi bi-diagram-2"></i>Mapa de red
-                    </a>
-                    @endcan
-                    @can('acceso_mapa_geografico')
-                    <a href="{{ route('admin.mapa-geografico') }}" class="vti-nav-link {{ request()->routeIs('admin.mapa-geografico') ? 'active' : '' }}">
-                        <i class="bi bi-geo-alt-fill"></i>Mapa geográfico
                     </a>
                     @endcan
                     @can('acceso_monitoreo')
@@ -1367,7 +1362,6 @@
             'admin.entra_id.inspector'    => ['AD | Entra ID', 'Entra ID · Inspector de valores'],
             'admin.entra_id'              => ['AD | Entra ID', 'Entra ID'],
             'admin.monitoreo.mapas'       => ['Red y monitoreo', 'Mapa de red'],
-            'admin.mapa-geografico'       => ['Red y monitoreo', 'Mapa geográfico'],
             'admin.informes.sitios'       => ['Red y monitoreo', 'Informe de sitios'],
             'admin.sitios.dashboard'      => ['Red y monitoreo', 'Sitios · Avance'],
             'admin.sitios.descubrimiento' => ['Red y monitoreo', 'Sitios · Descubrir hosts'],
