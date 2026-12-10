@@ -141,6 +141,15 @@ return [
         ],
     ],
 
+    'usuarios' => [
+        'nombre' => 'Admin · Usuarios',
+        'menu' => ['admin.usuarios.*'],
+        'tabs' => [
+            ['ruta' => 'admin.usuarios.index',   'texto' => 'Usuarios',             'icono' => 'bi-people-fill', 'activo' => ['admin.usuarios.index', 'admin.usuarios.create', 'admin.usuarios.edit'], 'gate' => 'admin'],
+            ['ruta' => 'admin.usuarios.modulos', 'texto' => 'Usuarios por módulo', 'icono' => 'bi-grid-3x3-gap', 'activo' => ['admin.usuarios.modulos'], 'gate' => 'admin'],
+        ],
+    ],
+
     'kpi' => [
         'nombre' => 'KPIs',
         'menu' => ['admin.kpi.*'],

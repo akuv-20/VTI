@@ -111,6 +111,53 @@ class UsuarioController extends Controller
             ->with('success', 'Usuario «' . $usuario->name . '» actualizado correctamente.');
     }
 
+    /**
+     * Usuarios por módulo: la vista inversa de la ficha del usuario. A la
+     * izquierda los módulos con cuántos lo tienen; a la derecha, el elegido
+     * con todos los usuarios para marcar o desmarcar.
+     */
+    public function porModulo(Request $request)
+    {
+        $modulos = Modulo::where('activo', true)->orderBy('orden')->withCount('users')->get();
+        $modulo  = $modulos->firstWhere('id', (int) $request->input('modulo')) ?? $modulos->first();
+
+        // Los admin entran a todo sin importar el pivote: van aparte.
+        $usuarios  = User::where('es_admin', false)->orderByDesc('activo')->orderBy('name')->get();
+        $admins    = User::where('es_admin', true)->orderBy('name')->get();
+        $asignados = $modulo ? $modulo->users()->pluck('users.id')->all() : [];
+
+        return view('admin.usuarios.por_modulo', compact('modulos', 'modulo', 'usuarios', 'admins', 'asignados'));
+    }
+
+    public function porModuloGuardar(Request $request, Modulo $modulo)
+    {
+        $data = $request->validate([
+            'usuarios'   => 'array',
+            'usuarios.*' => 'integer|exists:users,id',
+        ]);
+
+        $antes = $modulo->users()->pluck('users.id');
+
+        // La lista solo trae a los que no son admin: las filas que un admin
+        // tenga en el pivote se conservan, para que no las pierda si deja de serlo.
+        $adminsConFila = User::where('es_admin', true)->whereIn('id', $antes)->pluck('id');
+        $nuevos = collect($data['usuarios'] ?? [])->map(fn($id) => (int) $id)
+            ->merge($adminsConFila)->unique()->values();
+
+        $cambios = $modulo->users()->sync($nuevos->all());
+        $altas   = count($cambios['attached']);
+        $bajas   = count($cambios['detached']);
+
+        $msg = ($altas || $bajas)
+            ? "«{$modulo->label}»: " . collect([
+                $altas ? "{$altas} usuario" . ($altas === 1 ? '' : 's') . ' agregado' . ($altas === 1 ? '' : 's') : null,
+                $bajas ? "{$bajas} quitado" . ($bajas === 1 ? '' : 's') : null,
+            ])->filter()->implode(' y ') . '.'
+            : "«{$modulo->label}»: sin cambios.";
+
+        return redirect()->route('admin.usuarios.modulos', ['modulo' => $modulo->id])->with('success', $msg);
+    }
+
     /** Obtiene un token app-to-app de Microsoft Graph. Lanza excepción con mensaje legible. */
     private function graphToken(): string
     {

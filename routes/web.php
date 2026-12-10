@@ -322,6 +322,10 @@ Route::middleware(['auth', 'can:admin'])->prefix('admin')->name('admin.')->group
     Route::get('usuarios/buscar-entra',   [AdminUsuarioController::class, 'buscarEntra'])->name('usuarios.buscar_entra');
     Route::post('usuarios/importar-entra', [AdminUsuarioController::class, 'importarEntra'])->name('usuarios.importar_entra');
     Route::post('usuarios/{usuario}/sincronizar-azure', [AdminUsuarioController::class, 'sincronizarAzure'])->name('usuarios.sincronizar_azure');
+    // La vista inversa: quién tiene cada módulo. Antes del resource, que si no
+    // se queda con «por-modulo» como si fuera un {usuario}.
+    Route::get('usuarios/por-modulo',            [AdminUsuarioController::class, 'porModulo'])->name('usuarios.modulos');
+    Route::put('usuarios/por-modulo/{modulo}',   [AdminUsuarioController::class, 'porModuloGuardar'])->name('usuarios.modulos.guardar');
     Route::resource('usuarios', AdminUsuarioController::class);
     Route::get('configuracion',            [AdminConfiguracionController::class, 'index'])->name('configuracion.index');
     Route::post('configuracion',           [AdminConfiguracionController::class, 'update'])->name('configuracion.update');
