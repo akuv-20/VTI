@@ -235,6 +235,9 @@ Route::middleware(['auth', 'can:acceso_enlaces'])->prefix('enlaces')->name('enla
     });
     Route::resource('servicios', EnlaceServicioController::class)->except('show')
         ->parameters(['servicios' => 'servicio'])->names('servicios');
+    // Ficha de contacto con Entel: la ven todos los del módulo, la editan los admin.
+    Route::put('informacion', [\App\Http\Controllers\Enlaces\InformacionController::class, 'guardar'])
+        ->middleware('can:admin')->name('informacion.guardar');
 });
 
 // ── Inventario (multidominio) ────────────────────────────────────────────────

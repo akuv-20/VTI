@@ -27,6 +27,7 @@
         <x-slot:insignias>
             @if($i->numero_ticket)<span class="badge bg-secondary ms-2 font-monospace" style="font-size:.7rem;vertical-align:middle">#{{ $i->numero_ticket }}</span>@endif
         </x-slot:insignias>
+        @include('enlaces._info_boton')
         <a href="{{ route('enlaces.incidencias.edit', $i) }}" class="btn btn-warning btn-sm"><i class="bi bi-pencil-fill me-1"></i>Editar</a>
         <a href="{{ route('enlaces.incidencias.index') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Volver</a>
     </x-encabezado>
@@ -137,4 +138,5 @@
         </x-panel>
     </div>
 </div>
+@include('enlaces._info')
 @endsection

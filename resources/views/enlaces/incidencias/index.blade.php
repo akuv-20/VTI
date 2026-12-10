@@ -11,6 +11,7 @@
     </style>
 
     <x-encabezado titulo="Incidencias de enlaces" icono="bi-exclamation-triangle">
+        @include('enlaces._info_boton')
         <a href="{{ route('enlaces.incidencias.create') }}" class="btn btn-success btn-sm"><i class="bi bi-plus-lg"></i> Registrar incidencia</a>
     </x-encabezado>
 
@@ -125,4 +126,5 @@
         {{ $incidencias->links() }}
     </div>
 </div>
+@include('enlaces._info')
 @endsection

@@ -121,7 +121,10 @@ gate `acceso_enlaces`): `enlaces_servicios` es el mantenedor, cada
 servicio en 30 días). El código de servicio y el N° de ticket **no son
 únicos** (servicios que comparten código, fallas masivas con un solo ticket).
 El histórico vino del Excel con `enlaces:importar-excel` (`--simular`,
-`--reemplazar`); lo importado lleva `origen = excel`.
+`--reemplazar`); lo importado lleva `origen = excel`. El botón «Información
+Entel» (teléfono, RUT, pasos) abre `enlaces/_info`, que se incluye fuera de la
+`.vti-page`; se guarda como JSON en `configuraciones` (`App\Support\InformacionEntel`)
+y solo lo editan los admin.
 
 ### Módulos funcionales
 
