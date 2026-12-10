@@ -73,12 +73,13 @@
                     <div class="card-body">
                         <div class="d-flex gap-2 mb-3">
                             <div class="flex-grow-1 position-relative">
-                                <input type="text" id="buscador-facturas"
+                                <input type="text" id="buscador-facturas" autofocus
                                        class="form-control form-control-sm"
                                        placeholder="Número de factura o nombre de proveedor…"
                                        autocomplete="off">
                                 <span class="spinner-busqueda spinner-border spinner-border-sm text-secondary"
                                       style="position:absolute;right:10px;top:7px"></span>
+                                <div class="form-text mt-1" id="aviso-buscador">Digita el número y presiona Enter: si queda una sola factura, se agrega y el campo se limpia para la siguiente.</div>
                             </div>
                         </div>
                         <div id="resultado-busqueda"></div>
@@ -248,33 +249,8 @@
     }
 
     // ── Búsqueda con debounce ────────────────────────────────────────────────
-    buscador.addEventListener('input', function () {
-        clearTimeout(debounceTimer);
-        const q = this.value.trim();
-        if (q.length < 2) {
-            resultadoDiv.innerHTML = '';
-            window._ultimoResultado = [];
-            return;
-        }
-        debounceTimer = setTimeout(() => buscar(q), 350);
-    });
-
-    async function buscar(q) {
-        spinner.classList.add('activo');
-        resultadoDiv.innerHTML = '';
-        try {
-            const res  = await fetch(`{{ route('entregas_facturas.buscar') }}?q=${encodeURIComponent(q)}`, {
-                headers: { 'X-Requested-With': 'XMLHttpRequest' }
-            });
-            const data = await res.json();
-            window._ultimoResultado = data;
-            renderResultados(data);
-        } catch (e) {
-            resultadoDiv.innerHTML = '<p class="text-danger small mt-2">Error al buscar. Intenta nuevamente.</p>';
-        } finally {
-            spinner.classList.remove('activo');
-        }
-    }
+    const urlBuscar = q => `{{ route('entregas_facturas.buscar') }}?q=${encodeURIComponent(q)}`;
+    @include('entregas_facturas._buscador_js')
 
     function escHtml(str) {
         if (str == null) return '—';
