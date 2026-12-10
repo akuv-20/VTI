@@ -8,7 +8,14 @@
         'falta_agente'  => ['Falta agente',        '#eab308', 'bi-cloud-arrow-down'],
         'agente_mudo'   => ['Agente mudo',         '#f97316', 'bi-volume-mute'],
         'deshabilitado' => ['Deshabilitado en AD', '#64748b', 'bi-slash-circle'],
+        'eliminado_glpi'=> ['Eliminado en GLPI',   '#0891b2', 'bi-archive'],
         'ok'            => ['Inventariado al día', '#22c55e', 'bi-check-circle'],
+        'sin_dominio'   => ['No usa el dominio',   '#94a3b8', 'bi-eye-slash'],
+    ];
+    $AYUDA = [
+        'huerfano_glpi'  => 'Inventariado en GLPI y sin cuenta en el AD, aunque debería tenerla.',
+        'eliminado_glpi' => 'Está en la papelera de GLPI pero su cuenta sigue en el AD: falta borrarla del dominio.',
+        'sin_dominio'    => 'Nunca van a estar en este AD: equipos de etiquetado, macOS, Linux o unidos a otro dominio. Se ignoran.',
     ];
 @endphp
 
@@ -121,7 +128,7 @@
             <div class="iu-tile-lbl"><i class="bi bi-list-ul"></i>Todos</div>
         </button>
         @foreach($ESTADOS as $clave => [$lbl, $color, $ico])
-        <button class="iu-tile" data-filtro="{{ $clave }}" style="border-left-color:{{ $color }}">
+        <button class="iu-tile" data-filtro="{{ $clave }}" style="border-left-color:{{ $color }}" @isset($AYUDA[$clave]) title="{{ $AYUDA[$clave] }}" @endisset>
             <div class="iu-tile-val" style="color:{{ $color }}">{{ number_format($resumen[$clave]) }}</div>
             <div class="iu-tile-lbl"><i class="bi {{ $ico }}"></i>{{ $lbl }}</div>
         </button>
@@ -168,7 +175,9 @@
                         <td class="text-muted" style="font-size:.78rem">{{ $eq['ou'] ?: '—' }}</td>
                         <td class="text-muted" style="font-size:.78rem">{{ $eq['so'] ?: '—' }}</td>
                         <td>
-                            @if($eq['estado'] === 'huerfano_glpi')
+                            @if($eq['estado'] === 'sin_dominio')
+                                <span class="text-muted fst-italic" style="font-size:.78rem">{{ $eq['sin_dominio'] }}</span>
+                            @elseif($eq['estado'] === 'huerfano_glpi')
                                 {{-- No tiene cuenta en el AD: no hay logon que mostrar --}}
                                 <span class="text-muted fst-italic" style="font-size:.78rem">no está en el AD</span>
                             @elseif($eq['ultimo_login'])
@@ -184,6 +193,11 @@
                             @if($eq['en_glpi'])
                                 <span class="iu-badge" style="background:var(--vti-p-verde, #dcfce7);color:#16a34a;border-color:var(--vti-p-verde-bd, #86efac)">
                                     <i class="bi bi-check-lg"></i>Sí
+                                </span>
+                            @elseif($eq['eliminado_glpi'] ?? null)
+                                <span class="iu-badge" style="background:var(--vti-superficie-2, #f1f5f9);color:var(--vti-suave, #475569);border-color:var(--vti-borde, #cbd5e1)"
+                                      title="Eliminado de GLPI el {{ $eq['eliminado_glpi']->format('d/m/Y') }}">
+                                    <i class="bi bi-archive"></i>Papelera
                                 </span>
                             @else
                                 <span class="iu-badge" style="background:var(--vti-p-ambar, #fef3c7);color:var(--vti-p-ambar-tx, #b45309);border-color:var(--vti-p-ambar-bd, #fde68a)">
