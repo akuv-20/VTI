@@ -258,20 +258,11 @@
            Solo transform, opacity y fondos: la TV los anima con la GPU sin
            castigar el procesador. Se apagan si el sistema pide menos movimiento. */
 
-        /* Fondo vivo: grilla técnica que se desliza y dos auroras que respiran. */
-        body::before { content:''; position:fixed; inset:-4rem; z-index:-2; pointer-events:none;
-            background-image:linear-gradient(rgba(var(--hud-rgb),.045) 1px, transparent 1px), linear-gradient(90deg, rgba(var(--hud-rgb),.045) 1px, transparent 1px);
-            background-size:4rem 4rem; animation:grilla-fondo 40s linear infinite; }
-        @keyframes grilla-fondo { to { transform:translate(4rem, 4rem); } }
-        body::after { content:''; position:fixed; inset:0; z-index:-1; pointer-events:none;
-            background:radial-gradient(60rem 40rem at 12% 8%, rgba(60,194,255,.10), transparent 70%),
-                       radial-gradient(55rem 40rem at 88% 92%, rgba(var(--hud-rgb),.09), transparent 70%);
-            animation:aurora 14s ease-in-out infinite alternate; }
-        @keyframes aurora { 0% { opacity:.55; transform:scale(1); } 100% { opacity:1; transform:scale(1.08); } }
-        html, body { background:transparent; } html { background:var(--bg); }
+        /* Sin fondo animado ni paneles translúcidos: la grilla y las auroras que
+           había se veían en la TV como un velo encima de todo. Fondo y paneles
+           sólidos, como el muro de monitoreo. */
 
-        /* Paneles de vidrio, con esquinas HUD que se encienden. */
-        .panel, .kpi { background:linear-gradient(180deg, rgba(35,43,51,.94), rgba(24,30,36,.94)); }
+        /* Esquinas HUD que se encienden. */
         .panel::before, .panel::after { content:''; position:absolute; width:1.1rem; height:1.1rem; pointer-events:none; z-index:2;
             border:2px solid rgba(var(--hud-rgb),.55); animation:esquina 4s ease-in-out infinite; }
         .panel::before { top:-1px; left:-1px; border-right:none; border-bottom:none; }
@@ -285,7 +276,7 @@
         @keyframes barrido { 0% { transform:translateX(-100%); } 60%,100% { transform:translateX(430%); } }
 
         /* Entrada escalonada al cargar. */
-        .aparece { animation:aparece .8s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--i, 0) * 70ms); }
+        .aparece { animation:aparece .8s cubic-bezier(.2,.8,.2,1) backwards; animation-delay:calc(var(--i, 0) * 70ms); }
         @keyframes aparece { from { opacity:0; transform:translateY(1.2rem) scale(.98); } to { opacity:1; transform:none; } }
 
         /* EN VIVO: onda de radar. */
@@ -294,7 +285,6 @@
         @keyframes radar { from { transform:scale(1); opacity:.9; } to { transform:scale(3.2); opacity:0; } }
         .cab .marca { animation:marca 3s ease-in-out infinite; }
         @keyframes marca { 0%,100% { box-shadow:0 0 0 0 rgba(var(--hud-rgb),.0); } 50% { box-shadow:0 0 1.2rem .1rem rgba(var(--hud-rgb),.45); } }
-        .reloj b { text-shadow:0 0 1rem rgba(var(--hud-rgb),.35); }
         .reloj .sep { animation:latido 1s steps(1) infinite; }
 
         /* Barra de próxima actualización, bajo la cabecera. */
@@ -304,11 +294,7 @@
         .refresco i.corre { animation:refresco var(--dur, 30s) linear forwards; }
         @keyframes refresco { from { transform:scaleX(0); } to { transform:scaleX(1); } }
 
-        /* Indicadores: brillo que pasa, borde que late y destello al cambiar. */
-        .kpi::after { content:''; position:absolute; top:0; bottom:0; width:40%; left:0; pointer-events:none;
-            background:linear-gradient(100deg, transparent, rgba(255,255,255,.06), transparent);
-            transform:translateX(-120%); animation:brillo 9s ease-in-out infinite; animation-delay:calc(var(--i, 0) * .45s); }
-        @keyframes brillo { 0%,70% { transform:translateX(-120%); } 100% { transform:translateX(320%); } }
+        /* Indicadores: borde que late y destello al cambiar. */
         .kpi::before { content:''; position:absolute; left:0; right:0; top:0; height:2px; background:var(--k, var(--line));
             box-shadow:0 0 1rem var(--k, transparent); opacity:.8; animation:borde-kpi 3s ease-in-out infinite; animation-delay:calc(var(--i, 0) * .3s); }
         @keyframes borde-kpi { 50% { opacity:.35; } }
@@ -319,63 +305,62 @@
         .kpi.alerta { animation:alerta-kpi 1.8s ease-in-out infinite; }
         @keyframes alerta-kpi { 0%,100% { box-shadow:inset 0 0 0 1px rgba(255,50,50,.25), 0 0 0 0 rgba(255,50,50,0); }
                                 50% { box-shadow:inset 0 0 0 1px rgba(255,50,50,.7), 0 0 1.6rem .1rem rgba(255,50,50,.35); } }
-        .kpi.alerta .v { text-shadow:0 0 1.2rem rgba(255,50,50,.55); }
         .kpi .flecha { display:inline-block; animation:flota 1.6s ease-in-out infinite; }
         @keyframes flota { 50% { transform:translateY(-.2rem); } }
 
         /* Barras con reflejo que corre y crecimiento al entrar. */
-        .inicio .tec .barra > u, .inicio .area-f .barra u { animation:crece-x 1.1s cubic-bezier(.2,.8,.2,1) both; transform-origin:left; }
+        .inicio .tec .barra > u, .inicio .area-f .barra u { animation:crece-x 1.1s cubic-bezier(.2,.8,.2,1) backwards; transform-origin:left; }
         @keyframes crece-x { from { transform:scaleX(0); } }
         .tec .barra::after, .area-f .barra::after { content:''; position:absolute; inset:0; pointer-events:none;
             background:linear-gradient(90deg, transparent, rgba(255,255,255,.13), transparent); width:30%; transform:translateX(-100%);
             animation:reflejo 5s ease-in-out infinite; animation-delay:calc(var(--i, 0) * 120ms); }
         .tec .barra, .area-f .barra { position:relative; }
         @keyframes reflejo { 0%,55% { transform:translateX(-100%); } 100% { transform:translateX(400%); } }
-        .inicio .tec { animation:aparece .7s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--i, 0) * 35ms); border-radius:3px; }
+        .inicio .tec { animation:aparece .7s cubic-bezier(.2,.8,.2,1) backwards; animation-delay:calc(var(--i, 0) * 35ms); border-radius:3px; }
         .tec.cargado .t { animation:latido-txt 2.2s ease-in-out infinite; }
-        @keyframes latido-txt { 50% { text-shadow:0 0 .8rem rgba(255,132,0,.8); } }
+        @keyframes latido-txt { 50% { opacity:.55; } }
         .tec.cambio { animation:fila-cambio 1.6s ease-out; }
         @keyframes fila-cambio { 0% { background:rgba(var(--hud-rgb),.3); } 100% { background:transparent; } }
 
         /* Esperando técnico: lo que lleva más de un día respira en rojo. */
-        .inicio .sa { animation:aparece .6s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--i, 0) * 60ms); }
+        .inicio .sa { animation:aparece .6s cubic-bezier(.2,.8,.2,1) backwards; animation-delay:calc(var(--i, 0) * 60ms); }
         .sa[data-n="3"] .es { animation:respira-rojo 2s ease-in-out infinite; }
-        @keyframes respira-rojo { 50% { text-shadow:0 0 1rem rgba(255,50,50,.9); opacity:.75; } }
+        @keyframes respira-rojo { 50% { opacity:.55; } }
         .sa[data-n="0"] { background:linear-gradient(90deg, rgba(19,211,137,.08), transparent 60%); }
         .sa[data-n="0"] .id { color:var(--ok); }
 
         /* Actividad: el evento más reciente tiene un halo que late. */
-        .inicio .ev { animation:aparece .6s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--i, 0) * 45ms); }
+        .inicio .ev { animation:aparece .6s cubic-bezier(.2,.8,.2,1) backwards; animation-delay:calc(var(--i, 0) * 45ms); }
         .ev .ic { position:relative; }
         .ev.reciente .ic::after { content:''; position:absolute; inset:0; border-radius:50%; border:2px solid currentColor; animation:radar 2s ease-out infinite; }
 
         /* Antigüedad: columnas que suben; la de más de 30 días con brillo de alerta. */
-        .inicio .antig .col u { animation:crece-y 1.2s cubic-bezier(.2,.8,.2,1) both; transform-origin:bottom; }
+        .inicio .antig .col u { animation:crece-y 1.2s cubic-bezier(.2,.8,.2,1) backwards; transform-origin:bottom; }
         .inicio .antig .col:nth-child(2) u { animation-delay:.08s; } .inicio .antig .col:nth-child(3) u { animation-delay:.16s; }
         .inicio .antig .col:nth-child(4) u { animation-delay:.24s; } .inicio .antig .col:nth-child(5) u { animation-delay:.32s; }
         @keyframes crece-y { from { transform:scaleY(0); } }
         .antig .col:last-child u { box-shadow:0 0 1.4rem rgba(224,65,63,.55); animation:brillo-rojo 2.4s ease-in-out infinite; }
-        .inicio .antig .col:last-child u { animation:crece-y 1.2s cubic-bezier(.2,.8,.2,1) .32s both, brillo-rojo 2.4s ease-in-out 1.6s infinite; }
+        .inicio .antig .col:last-child u { animation:crece-y 1.2s cubic-bezier(.2,.8,.2,1) .32s backwards, brillo-rojo 2.4s ease-in-out 1.6s infinite; }
         @keyframes brillo-rojo { 50% { box-shadow:0 0 2.4rem rgba(224,65,63,.9); filter:brightness(1.2); } }
 
         /* Análisis: las tarjetas y las columnas entran en cascada; las barras crecen. */
-        .inicio .cm, .inicio .tm { animation:aparece .7s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--i, 0) * 70ms); }
-        .inicio .cm-b i u { animation:crece-x 1.1s cubic-bezier(.2,.8,.2,1) both; transform-origin:left; animation-delay:calc(var(--i, 0) * 70ms + 200ms); }
-        .inicio .coh .pila { animation:crece-y 1.1s cubic-bezier(.2,.8,.2,1) both; transform-origin:bottom; animation-delay:calc(var(--i, 0) * 60ms); }
+        .inicio .cm, .inicio .tm { animation:aparece .7s cubic-bezier(.2,.8,.2,1) backwards; animation-delay:calc(var(--i, 0) * 70ms); }
+        .inicio .cm-b i u { animation:crece-x 1.1s cubic-bezier(.2,.8,.2,1) backwards; transform-origin:left; animation-delay:calc(var(--i, 0) * 70ms + 200ms); }
+        .inicio .coh .pila { animation:crece-y 1.1s cubic-bezier(.2,.8,.2,1) backwards; transform-origin:bottom; animation-delay:calc(var(--i, 0) * 60ms); }
         .coh .sem.actual .pe { animation:pendiente-late 2.4s ease-in-out infinite; }
         @keyframes pendiente-late { 50% { opacity:.6; } }
 
         /* Podio: el primer lugar con aro dorado que gira. */
-        .inicio .esc .bloque { animation:sube .8s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--i, 0) * 120ms); }
-        .inicio .esc .av, .inicio .esc .n { animation:aparece .7s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--i, 0) * 120ms + 350ms); }
+        .inicio .esc .bloque { animation:sube .8s cubic-bezier(.2,.8,.2,1) backwards; animation-delay:calc(var(--i, 0) * 120ms); }
+        .inicio .esc .av, .inicio .esc .n { animation:aparece .7s cubic-bezier(.2,.8,.2,1) backwards; animation-delay:calc(var(--i, 0) * 120ms + 350ms); }
         @keyframes sube { from { transform:scaleY(0); opacity:0; } to { transform:none; opacity:1; } }
         .esc.primero .av::before { content:''; position:absolute; inset:-.3rem; border-radius:50%; z-index:-1;
             background:conic-gradient(#ffd54a, transparent 30%, #ffd54a 50%, transparent 80%, #ffd54a); animation:gira 3s linear infinite; }
         @keyframes gira { to { transform:rotate(360deg); } }
-        .esc.primero .bloque .t { color:#ffd54a; text-shadow:0 0 .8rem rgba(255,213,74,.5); }
+        .esc.primero .bloque .t { color:#ffd54a; }
 
         /* Mes: los números entran contando. */
-        .inicio .mes .m { animation:aparece .7s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--i, 0) * 80ms); }
+        .inicio .mes .m { animation:aparece .7s cubic-bezier(.2,.8,.2,1) backwards; animation-delay:calc(var(--i, 0) * 80ms); }
 
         /* Aviso: onda expansiva, borde de pantalla que destella y entrada con rebote. */
         .aviso .ico { position:relative; }
