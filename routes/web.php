@@ -66,9 +66,12 @@ Auth::routes();
 Route::get('auth/azure/redirect',  [AzureController::class, 'redirect'])->name('azure.redirect');
 Route::get('auth/azure/callback',  [AzureController::class, 'callback'])->name('azure.callback');
 
-Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
+// /home no lleva nombre propio: dos rutas llamadas «home» hacen fallar
+// route:cache. Queda como redirección para el login de laravel/ui, que
+// manda a /home, y para los enlaces viejos.
+Route::redirect('/home', '/');
 
-Route::get('/', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
+Route::get('/',[App\Http\Controllers\HomeController::class, 'index'])->name('home');
 // Paleta de comandos (Ctrl+K): registros que coinciden, según los módulos del usuario.
 Route::get('/buscar', App\Http\Controllers\BuscadorController::class)->middleware('auth')->name('buscar');
 // Campana de notificaciones (topbar): cada usuario, las suyas.
