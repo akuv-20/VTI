@@ -15,7 +15,17 @@
 .as-tabla td { vertical-align:top; font-size:.82rem; padding-top:.65rem; padding-bottom:.65rem; }
 .as-tabla .sub { display:block; color:var(--vti-suave, #64748b); font-size:.72rem; }
 .as-login { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:.78rem; padding:1px 6px; border-radius:6px;
-            background:var(--vti-superficie-2, #f1f5f9); border:1px solid var(--vti-borde, #e2e8f0); }
+            background:var(--vti-superficie-2, #f1f5f9); border:1px solid var(--vti-borde, #e2e8f0);
+            display:inline-block; max-width:100%; overflow-wrap:anywhere; }
+.as-tabla .as-col-equipo { min-width:155px; }
+.as-tabla .as-col-alt { width:240px; min-width:190px; max-width:260px; }
+.as-tabla .as-col-asignar { min-width:340px; }
+.as-logins { display:flex; flex-wrap:wrap; gap:.25rem; }
+.as-mas { width:100%; }
+.as-mas summary { width:100%; cursor:pointer; font-size:.72rem; font-weight:600; color:var(--vti-marca); list-style:none; }
+.as-mas summary::-webkit-details-marker { display:none; }
+.as-mas[open] summary { margin-bottom:.25rem; }
+.as-mas[open] { display:flex; flex-wrap:wrap; gap:.25rem; }
 .as-sug { display:flex; flex-wrap:wrap; gap:.35rem; margin-bottom:.4rem; }
 .as-chip { display:inline-flex; flex-direction:column; align-items:flex-start; gap:0; text-align:left; cursor:pointer;
            border:1px solid var(--vti-marca-borde, #99d5c9); background:var(--vti-marca-suave, #e6f4f1); color:var(--vti-tinta, #1e293b);
@@ -82,10 +92,11 @@ tr.as-ocupado { opacity:.55; pointer-events:none; }
             <table class="table mb-0 as-tabla">
                 <thead class="table-light">
                     <tr>
-                        <th>Equipo</th>
-                        <th>Usuario alternativo</th>
-                        <th>Usuario actual</th>
-                        <th style="min-width:420px">Asignar a</th>
+                        <th class="as-col-equipo">Equipo</th>
+                        <th class="as-col-alt">Usuario alternativo</th>
+                        {{-- En «sin usuario» la columna siempre diría lo mismo: se quita y deja espacio --}}
+                        @if($asignado !== 'sin')<th>Usuario actual</th>@endif
+                        <th class="as-col-asignar">Asignar a</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -93,6 +104,8 @@ tr.as-ocupado { opacity:.55; pointer-events:none; }
                     @php
                         $login = \App\Services\AsignacionEquipos::login((string) $e->usuario_alternativo);
                         $sug   = $sugerencias[$e->id] ?? [];
+                        $logins = collect(preg_split('/[\/,;]+/', (string) $e->usuario_alternativo))
+                            ->map(fn ($l) => trim($l))->filter()->unique()->values();
                     @endphp
                     <tr data-equipo="{{ $e->id }}" data-nombre="{{ $e->nombre_equipo }}">
                         <td>
@@ -105,7 +118,17 @@ tr.as-ocupado { opacity:.55; pointer-events:none; }
                         </td>
                         <td>
                             @if($e->usuario_alternativo)
-                                <span class="as-login">{{ $e->usuario_alternativo }}</span>
+                                {{-- Un servidor puede traer decenas de cuentas pegadas con «/»:
+                                     se muestran una por una y, pasadas 3, el resto se despliega. --}}
+                                <div class="as-logins" title="{{ $e->usuario_alternativo }}">
+                                    @foreach($logins->take(3) as $l)<span class="as-login">{{ $l }}</span>@endforeach
+                                    @if($logins->count() > 3)
+                                        <details class="as-mas">
+                                            <summary>+{{ $logins->count() - 3 }} más</summary>
+                                            @foreach($logins->slice(3) as $l)<span class="as-login">{{ $l }}</span>@endforeach
+                                        </details>
+                                    @endif
+                                </div>
                                 @if($login === '')<span class="sub">login genérico: sin pista</span>@endif
                             @else
                                 <span class="text-muted">—</span>
@@ -114,6 +137,7 @@ tr.as-ocupado { opacity:.55; pointer-events:none; }
                                 <span class="sub" title="Usuario que tenía en el GLPI viejo"><i class="bi bi-clock-history"></i> {{ $anteriores[$e->id] }}</span>
                             @endif
                         </td>
+                        @if($asignado !== 'sin')
                         <td class="as-actual">
                             @if($e->users_id)
                                 {{ $e->nombre_usuario ?: $e->usuario_login }}
@@ -122,6 +146,7 @@ tr.as-ocupado { opacity:.55; pointer-events:none; }
                                 <span class="text-muted fst-italic">sin usuario</span>
                             @endif
                         </td>
+                        @endif
                         <td>
                             @if($sug)
                                 <div class="as-sug">
@@ -144,7 +169,7 @@ tr.as-ocupado { opacity:.55; pointer-events:none; }
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="4"><x-vacio icono="bi-check2-circle">No hay equipos en esta lista.</x-vacio></td></tr>
+                    <tr><td colspan="{{ $asignado === 'sin' ? 3 : 4 }}"><x-vacio icono="bi-check2-circle">No hay equipos en esta lista.</x-vacio></td></tr>
                 @endforelse
                 </tbody>
             </table>
@@ -179,8 +204,9 @@ tr.as-ocupado { opacity:.55; pointer-events:none; }
 
             fila.classList.remove('as-ocupado');
             fila.classList.add('as-hecho');
-            fila.querySelector('.as-actual').innerHTML = esc(d.usuario.nombre) + '<span class="sub">' + esc(d.usuario.upn) + '</span>';
-            fila.querySelector('.as-resultado').innerHTML = '<i class="bi bi-check2-circle"></i> Asignado' + (d.creado ? ' (usuario creado en Helpdesk)' : '');
+            const actual = fila.querySelector('.as-actual');   // no existe en «Sin usuario»
+            if (actual) actual.innerHTML = esc(d.usuario.nombre) + '<span class="sub">' + esc(d.usuario.upn) + '</span>';
+            fila.querySelector('.as-resultado').innerHTML = '<i class="bi bi-check2-circle"></i> Asignado a ' + esc(d.usuario.nombre) + (d.creado ? ' (usuario creado en Helpdesk)' : '');
             vtiAviso(fila.dataset.nombre + ' → ' + d.usuario.nombre);
             // En «Sin usuario» la fila ya no corresponde: se va tras un momento.
             if (SOLO_SIN) setTimeout(() => { fila.style.transition = 'opacity .4s'; fila.style.opacity = 0; setTimeout(() => fila.remove(), 400); }, 1200);
