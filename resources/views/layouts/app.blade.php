@@ -274,6 +274,33 @@
             min-width: 0;
         }
         .vti-topbar-der { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 0; }
+
+        /* Recargar: en todas las páginas, lleno y en verde para que se vea
+           apenas se entra. Verde fijo (no --vti-marca) porque lleva letra blanca. */
+        .vti-recargar {
+            margin-left: auto; margin-right: 8px;
+            display: inline-flex; align-items: center; gap: 7px;
+            height: 34px; padding: 0 14px;
+            border: 0; border-radius: 9px;
+            background: #00695a; color: #fff;
+            font-size: .84rem; font-weight: 600; white-space: nowrap;
+            cursor: pointer; flex-shrink: 0;
+            box-shadow: 0 1px 2px rgba(0, 70, 60, .25);
+            transition: background .15s, transform .1s;
+        }
+        .vti-recargar:hover { background: #00463c; color: #fff; }
+        .vti-recargar:active { transform: scale(.96); }
+        .vti-recargar:focus-visible { outline: 2px solid #9ccc3c; outline-offset: 2px; }
+        .vti-recargar i { font-size: 1rem; line-height: 1; }
+        .vti-recargar.girando i { animation: vti-girar .7s linear infinite; }
+        @keyframes vti-girar { to { transform: rotate(360deg); } }
+        .vti-recargar + .vti-buscar { margin-left: 0; }
+        /* Con la barra angosta queda solo el ícono (sigue verde y lleno). */
+        @container topbar (max-width: 1080px) {
+            .vti-recargar { padding: 0 10px; }
+            .vti-recargar span { display: none; }
+        }
+        @media print { .vti-recargar { display: none; } }
         .vti-breadcrumb a {
             color: var(--vti-suave);
             text-decoration: none;
@@ -1459,6 +1486,13 @@
         {{-- Lado derecho: buscador, campana y usuario. Va agrupado para que la
              barra tenga tres columnas (migas · reloj · esto) y nada se pise. --}}
         <div class="vti-topbar-der">
+        {{-- Recargar la página: está en todas, para no depender del F5 --}}
+        <button type="button" class="vti-recargar" id="vtiRecargar"
+                title="Recargar la página (F5)" aria-label="Recargar la página"
+                onclick="this.classList.add('girando'); setTimeout(() => this.classList.remove('girando'), 5000); location.reload();">
+            <i class="bi bi-arrow-clockwise"></i><span>Recargar</span>
+        </button>
+
         {{-- Buscador: abre la paleta de comandos (partials/_paleta_comandos) --}}
         <button type="button" class="vti-buscar" id="vtiBuscarBtn" title="Buscar (Ctrl+K)">
             <i class="bi bi-search"></i><span>Buscar…</span><kbd class="cp-kbd">Ctrl K</kbd>
