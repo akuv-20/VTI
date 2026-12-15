@@ -1,6 +1,14 @@
 {{-- Campana de notificaciones del topbar (App\Services\Notificaciones).
      Consulta cada 45 s mientras la pestaña está a la vista; lo nuevo aparece
-     además como aviso flotante y el número va en el título de la pestaña. --}}
+     además como aviso flotante y el número va en el título de la pestaña.
+
+     Avisos de Windows: si la persona los activa (pie del panel), lo nuevo
+     sale también como notificación del sistema mientras haya una pestaña de
+     VTI abierta, aunque esté minimizada o detrás. Para eso la pestaña oculta
+     sigue consultando cada 90 s, pero solo una por navegador: la que consultó
+     hace poco lo anota en localStorage y las demás se saltan la vuelta. Lo ya
+     avisado también se anota ahí, para no repetirlo en cada pestaña.
+     Sin pestaña abierta no llega nada: eso sería Web Push (service worker). --}}
 <style>
     .vnt { position:relative; margin-left:8px; }
     .vnt-btn { position:relative; width:34px; height:34px; border-radius:9px; border:1px solid var(--vti-borde); background:var(--vti-superficie-2); color:var(--vti-suave);
@@ -33,6 +41,16 @@
     .vnt-hace { font-size:.68rem; color:var(--vti-suave, #94a3b8); margin-top:.2rem; }
     .vnt-vacio { padding:2.2rem 1rem; text-align:center; color:var(--vti-suave, #94a3b8); font-size:.85rem; }
     .vnt-vacio i { font-size:1.8rem; display:block; margin-bottom:.4rem; opacity:.6; }
+    /* Pie: avisos de Windows (API Notification del navegador) */
+    .vnt-pie { display:flex; align-items:center; gap:.55rem; padding:.6rem .9rem; border-top:1px solid var(--vti-borde, #e2e8f0); font-size:.76rem; color:var(--vti-suave, #64748b); }
+    .vnt-pie > i { font-size:1rem; color:var(--vti-marca); }
+    .vnt-pie span { flex:1; line-height:1.3; }
+    .vnt-pie b { color:var(--vti-tinta, #0f172a); font-weight:600; }
+    .vnt-pie button { border:0; border-radius:7px; padding:.3rem .65rem; font-size:.74rem; font-weight:600; cursor:pointer; white-space:nowrap; }
+    .vnt-pie .vnt-activar { background:#00695a; color:#fff; }
+    .vnt-pie .vnt-activar:hover { background:#00463c; }
+    .vnt-pie .vnt-pausar { background:var(--vti-superficie-2, #f1f5f9); color:var(--vti-texto, #334155); border:1px solid var(--vti-borde, #e2e8f0); }
+    .vnt-pie.bloqueado > i { color:var(--vti-coral); }
     .vnt-peligro { --t:#dc2626; } .vnt-aviso { --t:#d97706; } .vnt-exito { --t:#16a34a; } .vnt-info { --t:var(--vti-marca); }
     [data-bs-theme=dark] .vnt-btn { background:var(--vti-superficie-2); border-color:var(--vti-borde); color:var(--vti-suave); }
     [data-bs-theme=dark] .vnt-btn:hover, [data-bs-theme=dark] .vnt-btn[aria-expanded=true] { background:var(--vti-superficie); color:var(--vti-tinta); }
@@ -47,6 +65,7 @@
     <div class="vnt-panel" id="vntPanel" role="dialog" aria-label="Notificaciones">
         <div class="vnt-cab"><b>Notificaciones</b><button type="button" id="vntLeer" disabled>Marcar todo como leído</button></div>
         <div class="vnt-lista" id="vntLista"><div class="vnt-vacio"><i class="bi bi-hourglass-split"></i>Cargando…</div></div>
+        <div class="vnt-pie" id="vntPie" hidden></div>
     </div>
 </div>
 
@@ -59,6 +78,93 @@
     const TONO_AVISO = { peligro: 'error', aviso: 'aviso', exito: 'exito', info: 'info' };
     const titulo0 = document.title.replace(/^\(\d+\+?\)\s*/, '');
     let ultimoId = null, temporizador = null, pidiendo = false;
+
+    // ── Avisos de Windows ────────────────────────────────────────────────
+    const pie = document.getElementById('vntPie');
+    const hayApi = 'Notification' in window && window.isSecureContext;
+    const K = '{{ auth()->id() }}';
+    const K_ACTIVO = 'vti_notif_windows_' + K;     // 'no' = pausados por la persona
+    const K_AVISADO = 'vti_notif_avisado_' + K;    // último id avisado en Windows (todas las pestañas)
+    const K_CONSULTA = 'vti_notif_consulta_' + K;  // cuándo consultó la última pestaña
+    const ls = {
+        get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+        set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
+    };
+    const windowsActivos = () => hayApi && Notification.permission === 'granted' && ls.get(K_ACTIVO) !== 'no';
+    const icono = document.querySelector('link[rel="icon"]')?.href;
+
+    function pintarPie() {
+        if (!hayApi) { pie.hidden = true; return; }
+        pie.hidden = false;
+        pie.classList.remove('bloqueado');
+        const p = Notification.permission;
+        if (p === 'denied') {
+            pie.classList.add('bloqueado');
+            pie.innerHTML = '<i class="bi bi-bell-slash"></i><span><b>Avisos de Windows bloqueados.</b> Habilítalos en el candado de la barra de direcciones → Notificaciones.</span>';
+        } else if (p === 'default') {
+            pie.innerHTML = '<i class="bi bi-windows"></i><span>Recibe estas notificaciones en <b>Windows</b> aunque VTI esté minimizado.</span><button type="button" class="vnt-activar" data-acc="activar">Activar</button>';
+        } else if (ls.get(K_ACTIVO) === 'no') {
+            pie.innerHTML = '<i class="bi bi-windows"></i><span>Avisos de Windows <b>en pausa</b>.</span><button type="button" class="vnt-activar" data-acc="reanudar">Reanudar</button>';
+        } else {
+            pie.innerHTML = '<i class="bi bi-windows"></i><span>Avisos de Windows <b>activos</b> mientras tengas VTI abierto.</span><button type="button" class="vnt-pausar" data-acc="pausar">Pausar</button>';
+        }
+    }
+
+    pie.addEventListener('click', async e => {
+        const acc = e.target.closest('button')?.dataset.acc;
+        if (!acc) return;
+        e.stopPropagation();
+        if (acc === 'activar') {
+            const r = await Notification.requestPermission();
+            if (r === 'granted') {
+                ls.set(K_ACTIVO, 'si');
+                mostrarWindows({ id: 0, titulo: 'Avisos de Windows activados', detalle: 'Las notificaciones de VTI llegarán aquí mientras tengas una pestaña abierta.' });
+            }
+        } else if (acc === 'reanudar') {
+            ls.set(K_ACTIVO, 'si');
+        } else if (acc === 'pausar') {
+            ls.set(K_ACTIVO, 'no');
+        }
+        pintarPie();
+        programar();
+    });
+    window.addEventListener('storage', e => { if (e.key === K_ACTIVO) { pintarPie(); programar(); } });
+
+    function mostrarWindows(it) {
+        try {
+            const n = new Notification(it.titulo, {
+                body: it.detalle || '',
+                tag: 'vti-' + it.id,      // otra pestaña con el mismo aviso lo reemplaza, no lo duplica
+                icon: icono || undefined,
+            });
+            n.onclick = () => {
+                window.focus();
+                if (it.url) location.href = it.url;
+                n.close();
+            };
+        } catch (e) {
+            // Algunos navegadores solo permiten avisos desde un service worker: se queda en la campana.
+        }
+    }
+
+    // Lo nuevo y sin leer que ninguna pestaña haya avisado todavía.
+    function avisarWindows(items) {
+        if (!windowsActivos()) return;
+        // Con la pestaña a la vista basta el aviso flotante de la página.
+        if (document.visibilityState === 'visible' && document.hasFocus()) {
+            ls.set(K_AVISADO, Math.max(Number(ls.get(K_AVISADO)) || 0, ...items.map(it => it.id)));
+            return;
+        }
+        const avisado = Number(ls.get(K_AVISADO)) || 0;
+        const nuevas = items.filter(it => it.id > avisado && !it.leida);
+        if (!nuevas.length) return;
+        ls.set(K_AVISADO, Math.max(...nuevas.map(it => it.id)));
+        if (nuevas.length > 3) {
+            mostrarWindows({ id: 'varias-' + Math.max(...nuevas.map(it => it.id)), titulo: `${nuevas.length} notificaciones nuevas en VTI`, detalle: nuevas.slice(0, 3).map(it => '• ' + it.titulo).join('\n') });
+        } else {
+            nuevas.reverse().forEach(mostrarWindows);
+        }
+    }
 
     function pintar(d) {
         const n = d.no_leidas;
@@ -76,11 +182,18 @@
 
     async function consultar() {
         if (pidiendo) return;
+        const oculta = document.visibilityState !== 'visible';
+        // Pestaña oculta: si otra del mismo navegador ya consultó hace poco, esa avisa.
+        if (oculta && Date.now() - (Number(ls.get(K_CONSULTA)) || 0) < 60000) return;
         pidiendo = true;
         try {
             const r = await fetch(caja.dataset.url, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
             if (!r.ok) return;
             const d = await r.json();
+            ls.set(K_CONSULTA, Date.now());
+            // Primera vuelta de la pestaña: solo anota la base, no avisa lo viejo.
+            if (ultimoId === null) ls.set(K_AVISADO, Math.max(Number(ls.get(K_AVISADO)) || 0, ...d.items.map(it => it.id)));
+            else avisarWindows(d.items);
             // Lo llegado desde la consulta anterior: aviso flotante (como mucho tres).
             if (ultimoId !== null) {
                 const nuevas = d.items.filter(it => it.id > ultimoId && !it.leida);
@@ -102,6 +215,7 @@
     function programar() {
         clearInterval(temporizador);
         if (document.visibilityState === 'visible') temporizador = setInterval(consultar, 45000);
+        else if (windowsActivos()) temporizador = setInterval(consultar, 90000);
     }
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') consultar(); programar(); });
 
@@ -120,6 +234,7 @@
         consultar();
     });
 
+    pintarPie();
     consultar();
     programar();
 })();

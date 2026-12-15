@@ -253,5 +253,8 @@ Requiere que el scheduler de Laravel esté activo en el servidor.
 licencias a 30/7/1 día de vencer y tickets de GLPI recién asignados (por
 correo). Las importaciones avisan solas al guardarse. Cada fuente compara con
 la vuelta anterior guardada en caché; la primera vuelta solo anota la base.
-Si el scheduler se detiene, la campana revisa sola cada 3 minutos. Las URLs
+Si el scheduler se detiene, la campana revisa sola cada 3 minutos.
+Desde el pie de la campana cada persona activa los avisos de Windows (API
+`Notification` del navegador): llegan mientras haya una pestaña de VTI
+abierta, aunque esté oculta; sin pestaña no llega nada (eso sería Web Push). Las URLs
 internas se guardan relativas: en consola `route()` usa el APP_URL.
