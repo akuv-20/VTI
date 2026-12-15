@@ -2,142 +2,83 @@
 
 namespace App\Http\Controllers\Inventario;
 
-use App\Http\Controllers\Controller;
+use App\Models\Configuracion;
 use App\Services\DominioInventario;
-use Illuminate\Support\Facades\DB;
+use App\Services\FuenteGlpi;
+use App\Services\InventarioGlpi;
+use App\Services\InventarioUnificado;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 
 /**
- * Dashboard de salud del inventario, para cualquier dominio.
+ * Panel de salud del inventario único, filtrado por dominio.
  *
- * El usuario excluido ya no es una constante: cada dominio declara el suyo en
- * config/inventario.php, porque ese id pertenece a una base de GLPI concreta
- * y en la otra corresponde a otra persona.
+ * Todo sale de las filas de InventarioUnificado (las mismas que el listado),
+ * así que cada número coincide con lo que se ve al hacer clic en él.
  */
 class DashboardController extends BaseController
 {
-    public function index()
+    public function index(Request $request, InventarioUnificado $inv)
     {
-        $dom = $this->dominio();
+        $dominioSel = $this->filtroDominio($request);
+        $dom        = DominioInventario::de($dominioSel);
 
-        try {
-            return $this->tablero($dom);
-        } catch (\Throwable $e) {
-            // Sin GLPI no hay tablero que mostrar: son todas consultas a su base.
-            return $this->vistaError($e, $dom, 'dashboard', 'Dashboard de inventario', 'bi-speedometer2');
+        $visibles = $inv->visibles();
+        $e        = InventarioUnificado::delDominio($visibles, $dominioSel);
+
+        $conteosDominio = ['' => $visibles->count(), InventarioUnificado::SIN_DOMINIO => 0];
+        foreach ($visibles as $x) {
+            $k = $x->dominio ?? InventarioUnificado::SIN_DOMINIO;
+            $conteosDominio[$k] = ($conteosDominio[$k] ?? 0) + 1;
         }
-    }
 
-    private function tablero(DominioInventario $dom)
-    {
-        $glpi    = DB::connection($dom->glpi());
-        $excluir = $dom->excluirUser() ?? -1;   // -1 = ningun id real, no excluye a nadie
-        $hoy     = Carbon::now();
-        $hace90  = $hoy->copy()->subDays(90)->toDateTimeString();
-        $hace30  = $hoy->copy()->subDays(30)->toDateTimeString();
+        $diasAgente = $dias = (int) (Configuracion::get('cruce_dias_agente', 90) ?: 90);
+        $hace90 = Carbon::now()->subDays($dias)->toDateTimeString();
+        $hace30 = Carbon::now()->subDays(30)->toDateTimeString();
+
+        $fila = fn($x) => (object) [
+            'equipo'        => $x->nombre_equipo,
+            'serial'        => $x->numero_serie,
+            'usuario'       => $x->nombre_usuario,
+            'ubicacion'     => $x->ubicacion,
+            'marca'         => $x->marca,
+            'date_mod'      => $x->date_mod,
+            'date_creation' => $x->date_creation,
+            'last_contact'  => $x->last_contact,
+            'version'       => $x->agente_version,
+        ];
+        $top = fn(Collection $c, int $n = 20) => $c->take($n)->map($fila)->values();
 
         // ── KPIs principales ────────────────────────────────────────────────
-        $totalEquipos = $glpi->table('glpi_computers')
-            ->where('is_deleted', 0)->where('is_template', 0)
-            ->where('users_id', '!=', $excluir)->count();
+        $totalEquipos   = $e->count();
+        $sinUsuario     = $e->where('users_id', 0)->count();
+        $sinUbicacion   = $e->where('locations_id', 0)->count();
+        $sinAgente      = $e->where('tiene_agente', false)->count();
+        $inactivosTodos = $e->filter(fn($x) => $x->last_contact && $x->last_contact < $hace90)->sortBy('last_contact');
+        $agenteInactivo = $inactivosTodos->count();
 
-        $sinUsuario = $glpi->table('glpi_computers')
-            ->where('is_deleted', 0)->where('is_template', 0)
-            ->where('users_id', 0)->count();
+        $seriales       = InventarioUnificado::serialesDuplicados($e);
+        $cantDuplicados = count($seriales);
 
-        $sinUbicacion = $glpi->table('glpi_computers')
-            ->where('is_deleted', 0)->where('is_template', 0)
-            ->where('users_id', '!=', $excluir)
-            ->where('locations_id', 0)->count();
+        // Misma definición que el indicador del listado (antivirus del dominio
+        // del equipo, respetando las excepciones).
+        $sinAvTodos        = InventarioUnificado::indicador($e, 'sin_antivirus');
+        $sinAntivirus      = $sinAvTodos->count();
+        $sinAntivirusLista = $top($sinAvTodos);
+        $antivirusNombre   = $dom?->antivirus() ?? 'antivirus corporativo';
 
-        $conAgente = $glpi->table('glpi_agents as a')
-            ->join('glpi_computers as c', 'c.id', '=', 'a.items_id')
-            ->where('a.itemtype', 'Computer')
-            ->where('c.is_deleted', 0)->where('c.is_template', 0)
-            ->where('c.users_id', '!=', $excluir)
-            ->distinct()->count('a.items_id');
-
-        $sinAgente = $totalEquipos - $conAgente;
-
-        $agenteInactivo = $glpi->table('glpi_agents as a')
-            ->join('glpi_computers as c', 'c.id', '=', 'a.items_id')
-            ->where('a.itemtype', 'Computer')
-            ->where('c.is_deleted', 0)->where('c.is_template', 0)
-            ->where('c.users_id', '!=', $excluir)
-            ->where('a.last_contact', '<', $hace90)->count();
-
-        // Duplicados: mismos serial (no vacíos)
-        $duplicados = $glpi->table('glpi_computers')
-            ->where('is_deleted', 0)->where('is_template', 0)
-            ->where('users_id', '!=', $excluir)
-            ->whereNotNull('serial')->where('serial', '!=', '')
-            ->select('serial', DB::raw('COUNT(*) as total'))
-            ->groupBy('serial')
-            ->having('total', '>', 1)
-            ->get();
-        $cantDuplicados = $duplicados->count();
-
-        // Misma definición que el listado de equipos: "sin el antivirus
-        // corporativo del dominio activo", respetando las excepciones. Antes
-        // esto contaba "sin ningún registro de antivirus", que daba por bueno
-        // a Windows Defender y hacía que las dos pantallas mostraran cifras
-        // distintas para lo que el usuario lee como la misma pregunta.
-        $inv = new \App\Services\InventarioGlpi($dom);
-
-        $sinAntivirusQuery = $inv->baseEquipos()
-            ->leftJoin('glpi_users as u', 'u.id', '=', 'c.users_id')
-            ->leftJoin('glpi_locations as loc', 'loc.id', '=', 'c.locations_id')
-            ->select('c.name as equipo',
-                DB::raw("TRIM(CONCAT(IFNULL(u.firstname,''),' ',IFNULL(u.realname,''))) as usuario"),
-                'loc.completename as ubicacion');
-
-        $inv->sinAntivirusCorporativo($sinAntivirusQuery);
-        \App\Models\InventarioExcepcion::aplicarA($sinAntivirusQuery, $inv->excepciones(), negar: true);
-
-        $sinAntivirus      = (clone $sinAntivirusQuery)->distinct()->count('c.id');
-        $sinAntivirusLista = (clone $sinAntivirusQuery)->orderBy('c.name')->limit(20)->get();
-        $antivirusNombre   = $dom->antivirus();
-
-        // ── Distribución por Sistema Operativo ──────────────────────────────
-        $porSO = $glpi->table('glpi_items_operatingsystems as ios')
-            ->join('glpi_operatingsystems as os', 'os.id', '=', 'ios.operatingsystems_id')
-            ->join('glpi_computers as c', function($j) {
-                $j->on('c.id', '=', 'ios.items_id')
-                  ->where('ios.itemtype', 'Computer')
-                  ->where('ios.is_deleted', 0);
-            })
-            ->where('c.is_deleted', 0)->where('c.is_template', 0)
-            ->where('c.users_id', '!=', $excluir)
-            ->select('os.name', DB::raw('COUNT(*) as total'))
-            ->groupBy('os.id', 'os.name')
-            ->orderByDesc('total')
-            ->get();
-
+        // ── Distribución por sistema operativo ──────────────────────────────
+        $porSO = $e->filter(fn($x) => $x->sistema_operativo)
+            ->countBy('sistema_operativo')->sortDesc()
+            ->map(fn($n, $so) => (object) ['name' => $so, 'total' => $n])->values();
         $totalConSO = $porSO->sum('total');
-
-        // Equipos activos sin sistema operativo registrado, para que el total de
-        // la distribución por SO cuadre con "Equipos activos".
-        $conSO = $glpi->table('glpi_computers as c')
-            ->join('glpi_items_operatingsystems as ios', function ($j) {
-                $j->on('ios.items_id', '=', 'c.id')
-                  ->where('ios.itemtype', 'Computer')
-                  ->where('ios.is_deleted', 0);
-            })
-            ->where('c.is_deleted', 0)->where('c.is_template', 0)
-            ->where('c.users_id', '!=', $excluir)
-            ->distinct()->count('c.id');
-        $sinSO = $totalEquipos - $conSO;
+        $sinSO      = $totalEquipos - $totalConSO;
 
         // ── Distribución por versión de agente ──────────────────────────────
-        $porVersionAgente = $glpi->table('glpi_agents as a')
-            ->join('glpi_computers as c', 'c.id', '=', 'a.items_id')
-            ->where('a.itemtype', 'Computer')
-            ->where('c.is_deleted', 0)->where('c.is_template', 0)
-            ->where('c.users_id', '!=', $excluir)
-            ->select('a.version', DB::raw('COUNT(*) as total'))
-            ->groupBy('a.version')
-            ->orderByDesc('total')
-            ->get();
+        $porVersionAgente = $e->filter(fn($x) => $x->tiene_agente)
+            ->countBy(fn($x) => (string) $x->agente_version)->sortDesc()
+            ->map(fn($n, $v) => (object) ['version' => $v, 'total' => $n])->values();
 
         // Versión más reciente, comparando por base: las distros agregan un
         // sufijo de build ("-N") al mismo release del agente, así que 1.21 y
@@ -145,171 +86,70 @@ class DashboardController extends BaseController
         $baseDe = fn($v) => preg_replace('/-.*/', '', (string) $v);
         $bases  = $porVersionAgente->pluck('version')->map($baseDe)->unique()->values()->all();
         usort($bases, 'version_compare');
-        $baseLatest = end($bases) ?: null;
-
-        // Todas las cadenas de versión cuya base es la más reciente (1.21, 1.21-1…).
+        $versionLatest    = end($bases) ?: null;
         $versionesUltimas = $porVersionAgente->pluck('version')
-            ->filter(fn($v) => $baseDe($v) === $baseLatest)
-            ->values()->all();
+            ->filter(fn($v) => $baseDe($v) === $versionLatest)->values()->all();
 
-        $versionLatest = $baseLatest;
+        // ── FortiClient ─────────────────────────────────────────────────────
+        // Un equipo con FortiClient completo y VPN cuenta en ambas filas. La
+        // versión de referencia es la más alta de todo lo visible, no solo del
+        // dominio elegido: filtrar no debe volver «última» una versión vieja.
+        $porVersionForti = InventarioGlpi::porVersionForti($e);
+        $fortiMaximas    = InventarioGlpi::versionesFortiMaximas(InventarioGlpi::porVersionForti($visibles));
+        $sinForti        = $e->filter(fn($x) => !$x->forti_lista)->count();
 
-        // ── Versiones de FortiClient ─────────────────────────────────────────
-        // Un equipo con FortiClient completo y VPN cuenta en ambas filas.
-        $porVersionForti = $inv->porVersionForti();
-        $fortiMaximas    = $inv->versionesFortiMaximas($porVersionForti);
-        $sinForti        = $totalEquipos - $inv->conForti();
+        // ── Listas de alerta ────────────────────────────────────────────────
+        $inactivos         = $top($inactivosTodos);
+        $sinUsuarioLista   = $top($e->where('users_id', 0));
+        $sinUbicacionLista = $top($e->where('locations_id', 0));
+        $sinAgenteLista    = $top($e->where('tiene_agente', false));
+        $duplicadosDetalle = $e->filter(fn($x) => isset($seriales[strtoupper(trim($x->numero_serie))]))
+            ->sortBy(fn($x) => strtoupper(trim($x->numero_serie)) . ' ' . $x->nombre_equipo)
+            ->take(40)->map($fila)->values();
 
-        // ── Equipos sin comunicación > 90 días ──────────────────────────────
-        $inactivos = $glpi->table('glpi_agents as a')
-            ->join('glpi_computers as c', 'c.id', '=', 'a.items_id')
-            ->leftJoin('glpi_users as u', 'u.id', '=', 'c.users_id')
-            ->leftJoin('glpi_locations as loc', 'loc.id', '=', 'c.locations_id')
-            ->where('a.itemtype', 'Computer')
-            ->where('a.last_contact', '<', $hace90)
-            ->where('c.is_deleted', 0)->where('c.is_template', 0)
-            ->where('c.users_id', '!=', $excluir)
-            ->select('c.name as equipo', 'a.last_contact', 'a.version',
-                DB::raw("TRIM(CONCAT(IFNULL(u.firstname,''),' ',IFNULL(u.realname,''))) as usuario"),
-                'loc.completename as ubicacion')
-            ->orderBy('a.last_contact')
-            ->limit(20)->get();
+        $masAntiguos = $top($e->filter(fn($x) => $x->date_creation)->sortBy('date_creation'), 10);
+        $recientes   = $top($e->filter(fn($x) => $x->date_creation >= $hace30)->sortByDesc('date_creation'), 10);
 
-        // ── Equipos sin usuario ──────────────────────────────────────────────
-        $sinUsuarioLista = $glpi->table('glpi_computers as c')
-            ->leftJoin('glpi_locations as loc', 'loc.id', '=', 'c.locations_id')
-            ->where('c.is_deleted', 0)->where('c.is_template', 0)
-            ->where('c.users_id', 0)
-            ->select('c.name as equipo', 'c.serial', 'loc.completename as ubicacion', 'c.date_mod')
-            ->orderBy('c.name')->limit(20)->get();
+        $porUbicacion = $e->filter(fn($x) => $x->ubicacion)
+            ->countBy('ubicacion')->sortDesc()->take(10)
+            ->map(fn($n, $u) => (object) ['ubicacion' => $u, 'total' => $n])->values();
 
-        // ── Equipos sin ubicación ────────────────────────────────────────────
-        $sinUbicacionLista = $glpi->table('glpi_computers as c')
-            ->leftJoin('glpi_users as u', 'u.id', '=', 'c.users_id')
-            ->where('c.is_deleted', 0)->where('c.is_template', 0)
-            ->where('c.users_id', '!=', $excluir)
-            ->where('c.locations_id', 0)
-            ->select('c.name as equipo', 'c.serial',
-                DB::raw("TRIM(CONCAT(IFNULL(u.firstname,''),' ',IFNULL(u.realname,''))) as usuario"))
-            ->orderBy('c.name')->limit(20)->get();
+        // ── Correcciones: otros criterios de duplicados ─────────────────────
+        $unir = fn(Collection $g) => $g->pluck('nombre_equipo')->sort(SORT_NATURAL)->implode('  |  ');
 
-        // ── Duplicados detalle ───────────────────────────────────────────────
-        $duplicadosDetalle = $glpi->table('glpi_computers as c')
-            ->leftJoin('glpi_users as u', 'u.id', '=', 'c.users_id')
-            ->whereIn('c.serial', $duplicados->pluck('serial'))
-            ->where('c.is_deleted', 0)->where('c.is_template', 0)
-            ->where('c.users_id', '!=', $excluir)
-            ->whereNotNull('c.serial')->where('c.serial', '!=', '')
-            ->select('c.name as equipo', 'c.serial',
-                DB::raw("TRIM(CONCAT(IFNULL(u.firstname,''),' ',IFNULL(u.realname,''))) as usuario"))
-            ->orderBy('c.serial')->orderBy('c.name')->limit(40)->get();
+        $dupUsuario = $e->where('users_id', '<>', 0)
+            ->groupBy(fn($x) => "{$x->fuente}-{$x->users_id}")
+            ->filter(fn($g) => $g->count() > 1)
+            ->map(fn($g) => (object) ['usuario' => $g->first()->nombre_usuario, 'total' => $g->count(), 'equipos' => $unir($g)])
+            ->sortByDesc('total')->take(30)->values();
 
-        // ── Correcciones: otros criterios de duplicados ──────────────────────
-        // GROUP_CONCAT recorta a 1024 por defecto; se sube para no truncar la
-        // lista de equipos de cada grupo.
-        $glpi->statement('SET SESSION group_concat_max_len = 1000000');
+        $dupContact = $e->filter(fn($x) => trim((string) $x->usuario_alternativo) !== '')
+            ->groupBy('usuario_alternativo')
+            ->filter(fn($g) => $g->count() > 1)
+            ->map(fn($g, $c) => (object) ['contact' => $c, 'total' => $g->count(), 'equipos' => $unir($g)])
+            ->sortByDesc('total')->take(30)->values();
 
-        // Duplicados por usuario asignado
-        $dupUsuario = $glpi->table('glpi_computers as c')
-            ->join('glpi_users as u', 'u.id', '=', 'c.users_id')
-            ->where('c.is_deleted', 0)->where('c.is_template', 0)
-            ->where('c.users_id', '<>', 0)
-            ->where('c.users_id', '!=', $excluir)
-            ->select(
-                DB::raw("TRIM(CONCAT(IFNULL(u.firstname,''),' ',IFNULL(u.realname,''))) as usuario"),
-                DB::raw('COUNT(*) as total'),
-                DB::raw("GROUP_CONCAT(c.name ORDER BY c.name SEPARATOR '  |  ') as equipos")
-            )
-            ->groupBy('c.users_id', 'usuario')
-            ->havingRaw('COUNT(*) > 1')
-            ->orderByDesc('total')->limit(30)->get();
+        $dupNombre = $e->countBy('nombre_equipo')->filter(fn($n) => $n > 1)->sortDesc()->take(30)
+            ->map(fn($n, $nombre) => (object) ['name' => $nombre, 'total' => $n])->values();
 
-        // Duplicados por usuario alternativo (contact)
-        $dupContact = $glpi->table('glpi_computers as c')
-            ->where('c.is_deleted', 0)->where('c.is_template', 0)
-            ->where('c.users_id', '!=', $excluir)
-            ->whereNotNull('c.contact')->where('c.contact', '<>', '')
-            ->select('c.contact',
-                DB::raw('COUNT(*) as total'),
-                DB::raw("GROUP_CONCAT(c.name ORDER BY c.name SEPARATOR '  |  ') as equipos"))
-            ->groupBy('c.contact')
-            ->havingRaw('COUNT(*) > 1')
-            ->orderByDesc('total')->limit(30)->get();
+        // Por prefijo antes del guion (recambios: VPL156-2303 y VPL156-2603).
+        $dupPrefijo = $e->groupBy(fn($x) => explode('-', $x->nombre_equipo, 2)[0])
+            ->filter(fn($g) => $g->count() > 1)
+            ->map(fn($g, $p) => (object) [
+                'prefijo' => $p,
+                'total'   => $g->count(),
+                'equipos' => $g->sortBy('nombre_equipo', SORT_NATURAL)
+                    ->map(fn($x) => $x->nombre_equipo . ' → ' . ($x->nombre_usuario ?: '(sin usuario)'))
+                    ->implode('  |  '),
+            ])
+            ->sortByDesc('total')->take(40)->values();
 
-        // Duplicados por nombre de equipo exacto
-        $dupNombre = $glpi->table('glpi_computers as c')
-            ->where('c.is_deleted', 0)->where('c.is_template', 0)
-            ->where('c.users_id', '!=', $excluir)
-            ->select('c.name', DB::raw('COUNT(*) as total'))
-            ->groupBy('c.name')
-            ->havingRaw('COUNT(*) > 1')
-            ->orderByDesc('total')->limit(30)->get();
-
-        // Duplicados por prefijo antes del guion (recambios: VPL156-2303 y VPL156-2603)
-        $dupPrefijo = $glpi->table('glpi_computers as c')
-            ->leftJoin('glpi_users as u', 'u.id', '=', 'c.users_id')
-            ->where('c.is_deleted', 0)->where('c.is_template', 0)
-            ->where('c.users_id', '!=', $excluir)
-            ->select(
-                DB::raw("SUBSTRING_INDEX(c.name, '-', 1) as prefijo"),
-                DB::raw('COUNT(*) as total'),
-                DB::raw("GROUP_CONCAT(
-                    CONCAT(c.name, ' → ', COALESCE(NULLIF(TRIM(CONCAT(IFNULL(u.firstname,''),' ',IFNULL(u.realname,''))), ''), '(sin usuario)'))
-                    ORDER BY c.name SEPARATOR '  |  ') as equipos")
-            )
-            ->groupBy('prefijo')
-            ->havingRaw('COUNT(*) > 1')
-            ->orderByDesc('total')->limit(40)->get();
-
-        // ── Equipos sin agente ───────────────────────────────────────────────
-        $idsConAgente = $glpi->table('glpi_agents')
-            ->where('itemtype', 'Computer')->pluck('items_id');
-
-        $sinAgenteLista = $glpi->table('glpi_computers as c')
-            ->leftJoin('glpi_users as u', 'u.id', '=', 'c.users_id')
-            ->leftJoin('glpi_locations as loc', 'loc.id', '=', 'c.locations_id')
-            ->where('c.is_deleted', 0)->where('c.is_template', 0)
-            ->where('c.users_id', '!=', $excluir)
-            ->whereNotIn('c.id', $idsConAgente)
-            ->select('c.name as equipo', 'c.serial',
-                DB::raw("TRIM(CONCAT(IFNULL(u.firstname,''),' ',IFNULL(u.realname,''))) as usuario"),
-                'loc.completename as ubicacion')
-            ->orderBy('c.name')->limit(20)->get();
-
-        // ── Top 10 equipos más antiguos ──────────────────────────────────────
-        $masAntiguos = $glpi->table('glpi_computers as c')
-            ->leftJoin('glpi_users as u', 'u.id', '=', 'c.users_id')
-            ->leftJoin('glpi_manufacturers as man', 'man.id', '=', 'c.manufacturers_id')
-            ->where('c.is_deleted', 0)->where('c.is_template', 0)
-            ->where('c.users_id', '!=', $excluir)
-            ->whereNotNull('c.date_creation')
-            ->select('c.name as equipo', 'c.date_creation', 'man.name as marca',
-                DB::raw("TRIM(CONCAT(IFNULL(u.firstname,''),' ',IFNULL(u.realname,''))) as usuario"))
-            ->orderBy('c.date_creation')->limit(10)->get();
-
-        // ── Equipos recientes (último mes) ────────────────────────────────
-        $recientes = $glpi->table('glpi_computers as c')
-            ->leftJoin('glpi_users as u', 'u.id', '=', 'c.users_id')
-            ->leftJoin('glpi_manufacturers as man', 'man.id', '=', 'c.manufacturers_id')
-            ->where('c.is_deleted', 0)->where('c.is_template', 0)
-            ->where('c.users_id', '!=', $excluir)
-            ->where('c.date_creation', '>=', $hace30)
-            ->select('c.name as equipo', 'c.date_creation', 'man.name as marca',
-                DB::raw("TRIM(CONCAT(IFNULL(u.firstname,''),' ',IFNULL(u.realname,''))) as usuario"))
-            ->orderByDesc('c.date_creation')->limit(10)->get();
-
-        // ── Distribución por ubicación ────────────────────────────────────
-        $porUbicacion = $glpi->table('glpi_computers as c')
-            ->join('glpi_locations as loc', 'loc.id', '=', 'c.locations_id')
-            ->where('c.is_deleted', 0)->where('c.is_template', 0)
-            ->where('c.users_id', '!=', $excluir)
-            ->where('c.locations_id', '!=', 0)
-            ->select('loc.completename as ubicacion', DB::raw('COUNT(*) as total'))
-            ->groupBy('loc.id', 'loc.completename')
-            ->orderByDesc('total')->limit(10)->get();
+        $erroresGlpi = $inv->errores();
+        $porMigrar   = $e->where('por_migrar', true)->count();
+        $enRetiro    = FuenteGlpi::enRetiro();
 
         return view('inventario.dashboard', compact(
-            'dom', 'antivirusNombre',
+            'dom', 'dominioSel', 'conteosDominio', 'erroresGlpi', 'porMigrar', 'enRetiro', 'antivirusNombre', 'diasAgente',
             'totalEquipos', 'sinUsuario', 'sinUbicacion', 'sinAgente',
             'agenteInactivo', 'cantDuplicados', 'sinAntivirus',
             'porSO', 'totalConSO', 'sinSO',

@@ -6,17 +6,22 @@ use App\Http\Controllers\Controller;
 use App\Models\ActaEntregaEquipo;
 use App\Models\Configuracion;
 use App\Services\DominioInventario;
+use App\Services\FuenteGlpi;
 use App\Services\InventarioGlpi;
+use App\Services\InventarioUnificado;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Actas de entrega de equipos, por dominio.
+ * Actas de entrega de equipos, por GLPI.
  *
  * El acta guarda un snapshot completo del equipo, así que sigue siendo válida
- * aunque el equipo cambie o desaparezca del GLPI. Lo que sí importa es el
- * `dominio`: sin él, el `glpi_computer_id` deja de ser único entre bases y el
- * historial de una ficha mostraría actas de otro GLPI.
+ * aunque el equipo cambie o desaparezca del GLPI. Lo que sí importa es la
+ * columna `dominio`, que guarda la clave del GLPI de donde salió el equipo
+ * (config/inventario.php, `glpis`): sin ella el `glpi_computer_id` deja de
+ * ser único entre bases y la ficha mostraría actas de otro GLPI. Las claves de
+ * GLPI coinciden con las de dominio, por eso las rutas siguen siendo las de
+ * siempre (`inventario.verfrut.actas` = actas de glpi.verfrut.cl).
  */
 class ActaController extends BaseController
 {
@@ -32,13 +37,19 @@ class ActaController extends BaseController
     }
 
     /** Genera el acta de un equipo. */
-    public function store(Request $request, $id)
+    public function store(Request $request, string $fuente, $id, InventarioUnificado $inv)
     {
-        $dom = $this->dominio();
-        $glpi   = new InventarioGlpi($dom);
-        $equipo = $glpi->equipo((int) $id);
+        $glpiFuente = FuenteGlpi::oFalla($fuente);
+        $glpi       = new InventarioGlpi($glpiFuente);
+        $equipo     = $glpi->equipo((int) $id);
 
         abort_if(!$equipo, 404);
+
+        // Puede generarla quien ve el equipo (según su dominio) y las actas de ese GLPI.
+        $fila    = $inv->todos(conExcluidos: true)->first(fn($e) => $e->fuente === $glpiFuente->clave && $e->id === (int) $id);
+        $domEq   = DominioInventario::de($fila?->dominio_permiso ?? $glpiFuente->clave);
+        $dom     = DominioInventario::oFalla($glpiFuente->clave);
+        abort_unless(($domEq?->permitido() ?? false) && $dom->permitido(), 403);
 
         // No generar acta si faltan datos críticos del equipo en GLPI
         $faltantes = [];

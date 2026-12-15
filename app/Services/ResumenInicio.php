@@ -184,38 +184,35 @@ class ResumenInicio
         $alertas  = [];
 
         foreach (DominioInventario::permitidos() as $dom) {
+            // Del inventario único: el dominio es el que informa el agente,
+            // no el GLPI donde esté (se mantiene igual al migrar).
             $d = $this->recordar("inicio_inv_{$dom->clave}", self::CACHE_GLPI, function () use ($dom) {
-                $inv = new InventarioGlpi($dom);
-                $conteos = $inv->conteosFiltros();
-
-                $agenteViejo = $inv->baseEquipos()
-                    ->join('glpi_agents as a', fn($j) => $j->on('a.items_id', '=', 'c.id')->where('a.itemtype', 'Computer'))
-                    ->where('a.last_contact', '<', now()->subDays(30)->toDateTimeString())
-                    ->distinct()->count('c.id');
-
-                $porSo = $inv->baseEquipos()
-                    ->selectRaw("COALESCE(NULLIF(os.name,''),'Sin SO') as so, COUNT(DISTINCT c.id) as n")
-                    ->groupBy('so')->orderByDesc('n')->limit(4)->pluck('n', 'so')->all();
+                $inv = app(InventarioUnificado::class);
+                if ($inv->errores() && $inv->todos()->isEmpty()) {
+                    throw new \RuntimeException(implode('; ', $inv->errores()));
+                }
+                $e = InventarioUnificado::delDominio($inv->todos(), $dom->clave);
+                $hace30 = now()->subDays(30)->toDateTimeString();
 
                 return [
-                    'total'         => $conteos['todos'] ?? 0,
-                    'sin_antivirus' => $conteos['sin_antivirus'] ?? null,
-                    'sin_usuario'   => $conteos['sin_usuario'] ?? 0,
-                    'sin_ubicacion' => $conteos['sin_ubicacion'] ?? 0,
-                    'agente_viejo'  => $agenteViejo,
-                    'forti'         => $inv->conForti(),
-                    'por_so'        => $porSo,
+                    'total'         => $e->count(),
+                    'sin_antivirus' => $dom->antivirus() ? InventarioUnificado::indicador($e, 'sin_antivirus')->count() : null,
+                    'sin_usuario'   => InventarioUnificado::indicador($e, 'sin_usuario')->count(),
+                    'sin_ubicacion' => InventarioUnificado::indicador($e, 'sin_ubicacion')->count(),
+                    'agente_viejo'  => $e->filter(fn($x) => $x->last_contact && $x->last_contact < $hace30)->count(),
+                    'forti'         => $e->filter(fn($x) => $x->forti_lista)->count(),
+                    'por_so'        => $e->countBy(fn($x) => $x->sistema_operativo ?: 'Sin SO')->sortDesc()->take(4)->all(),
                 ];
             });
 
-            $equipos = fn(array $q = []) => route("inventario.{$dom->clave}.equipos", $q);
+            $equipos = fn(array $q = []) => route('inventario.todos.equipos', ['dominio' => $dom->clave] + $q);
             $d += [
                 'clave'     => $dom->clave,
                 'label'     => $dom->label(),
                 'color'     => $dom->color(),
                 'icono'     => $dom->icono(),
                 'antivirus' => $dom->antivirus(),
-                'url'       => route("inventario.{$dom->clave}.dashboard"),
+                'url'       => route('inventario.todos.dashboard', ['dominio' => $dom->clave]),
                 'url_equipos'       => $equipos(),
                 'url_sin_antivirus' => $equipos(['filtro' => 'sin_antivirus']),
                 'url_sin_usuario'   => $equipos(['filtro' => 'sin_usuario']),

@@ -5,13 +5,39 @@
 
     <div class="vti-page-header">
         <h4 class="d-flex align-items-center gap-2 flex-wrap">
-            <span><i class="bi bi-display-fill me-2" style="color:{{ $dom->color() }}"></i>{{ $equipo->nombre_equipo }}</span>
-            @include('inventario._dominio', ['seccion' => 'equipos'])
+            @php $domEq = \App\Services\DominioInventario::de($fila?->dominio); @endphp
+            <span><i class="bi bi-display-fill me-2" style="color:{{ $domEq?->color() ?? '#64748b' }}"></i>{{ $equipo->nombre_equipo }}</span>
+            @if($domEq)
+                <span class="badge rounded-pill" style="background:{{ $domEq->color() }};font-size:.72rem">{{ $fila->dominio_nombre }}</span>
+            @elseif($fila?->dominio_nombre)
+                <span class="badge rounded-pill text-bg-secondary" style="font-size:.72rem">{{ $fila->dominio_nombre }}</span>
+            @else
+                <span class="badge rounded-pill text-bg-light border" style="font-size:.72rem">sin dominio</span>
+            @endif
         </h4>
-        <a href="{{ route("inventario.{$dom->clave}.equipos") }}" class="btn btn-outline-secondary btn-sm">
-            <i class="bi bi-arrow-left me-1"></i>Volver
-        </a>
+        <div class="d-flex gap-2">
+            <a href="{{ $fuente->urlEquipo($equipo->id) }}" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm"
+               title="Abrir el registro en {{ $fuente->host() }}">
+                <i class="bi bi-box-arrow-up-right me-1"></i>{{ $fuente->label() }}
+            </a>
+            <a href="{{ route('inventario.todos.equipos') }}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Volver
+            </a>
+        </div>
     </div>
+
+    @if($migradoA)
+        <div class="mb-3 px-3 py-2 rounded-3 small" style="background:var(--vti-p-violeta, #ede9fe);color:var(--vti-p-violeta-tx, #5b21b6);border:1px solid var(--vti-p-violeta-bd, #ddd6fe)">
+            <i class="bi bi-check2-circle me-1"></i>
+            Este registro es de {{ $fuente->label() }}, pero el equipo ya está migrado a Helpdesk.
+            <a href="{{ route('inventario.todos.equipos.show', [\App\Services\FuenteGlpi::principal()->clave, $migradoA]) }}" style="color:inherit" class="fw-semibold">Ver su ficha en Helpdesk</a>
+        </div>
+    @elseif($fuente->retirandose())
+        <div class="mb-3 px-3 py-2 rounded-3 small" style="background:var(--vti-p-ambar, #fef3c7);color:var(--vti-p-ambar-tx, #92400e);border:1px solid var(--vti-p-ambar-bd, #fde68a)">
+            <i class="bi bi-box-arrow-right me-1"></i>
+            Este equipo está todavía solo en {{ $fuente->label() }} ({{ $fuente->host() }}): falta migrarlo a Helpdesk.
+        </div>
+    @endif
 
     <div class="row g-3">
 
@@ -145,8 +171,8 @@
                 </div>
                 <div class="card-body" style="font-size:.86rem">
                     @php
-                        $avNombre = $dom->antivirus();
-                        $avLista  = $dom->antivirusLista();
+                        // Lista del dominio del equipo (sin dominio: cualquiera de los corporativos).
+                        $avNombre = implode(' / ', $avLista);
                         // Protegido si tiene activo CUALQUIERA de los antivirus
                         // corporativos del dominio (Bitdefender o ESET en Verfrut).
                         $avActivo = !empty($avLista) && $antivirus->first(function ($a) use ($avLista) {
@@ -248,7 +274,7 @@
                             </div>
                         </div>
                     @else
-                    <form method="POST" action="{{ route("inventario.{$dom->clave}.actas.store", $equipo->id) }}">
+                    <form method="POST" action="{{ route('inventario.todos.actas.store', [$fuente->clave, $equipo->id]) }}">
                         @csrf
 
                         <div class="mb-3">
@@ -332,7 +358,7 @@
                                 <td>{{ $acta->fecha_emision->format('d/m/Y') }}</td>
                                 <td>{{ $acta->entregado_por ?? '—' }}</td>
                                 <td class="text-end">
-                                    <a href="{{ route("inventario.{$dom->clave}.actas.imprimir", $acta) }}"
+                                    <a href="{{ route("inventario.{$fuente->clave}.actas.imprimir", $acta) }}"
                                        class="btn btn-outline-primary btn-sm" target="_blank">
                                         <i class="bi bi-printer-fill"></i>
                                     </a>
@@ -348,7 +374,7 @@
             {{-- Trazabilidad --}}
             <div class="card border-0 shadow-sm rounded-3">
                 <div class="card-header bg-white fw-semibold border-bottom py-2">
-                    <i class="bi bi-clock-history me-1 text-secondary"></i> Trazabilidad en GLPI
+                    <i class="bi bi-clock-history me-1 text-secondary"></i> Trazabilidad en {{ $fuente->label() }}
                 </div>
                 <div class="card-body" style="font-size:.86rem">
                     <div class="row g-2">

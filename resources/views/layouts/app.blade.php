@@ -1149,9 +1149,9 @@
             @endif
 
             {{-- ── Inventario TI ── --}}
-            {{-- Un solo módulo para los dos dominios: el dominio se elige
-                 dentro de cada sección, no en el menú. --}}
-            @if($u->can('acceso_inventario') || $u->can('acceso_licencias'))
+            {{-- Un solo inventario para todos los dominios: el dominio se filtra
+                 dentro de cada pantalla, no en el menú. --}}
+            @if($u->can('acceso_inventario') || $u->can('acceso_licencias') || $sec('inventario_equipos'))
             <div class="vti-nav-group" data-group="inventario">
                 <button type="button" class="vti-nav-group-toggle">
                     <i class="bi bi-pc-display"></i><span class="sb-text">Inventario TI</span>
@@ -1159,12 +1159,16 @@
                 </button>
                 <div class="vti-nav-group-items">
                     @can('acceso_inventario')
-                    <a href="{{ route('inventario.elegir.dashboard') }}" class="vti-nav-link {{ request()->routeIs('inventario.*.dashboard') ? 'active' : '' }}">
+                    <a href="{{ route('inventario.todos.dashboard') }}" class="vti-nav-link {{ request()->routeIs('inventario.todos.dashboard') ? 'active' : '' }}">
                         <i class="bi bi-speedometer2"></i>Dashboard
                     </a>
-                    <a href="{{ route('inventario.elegir.equipos') }}" class="vti-nav-link {{ request()->routeIs('inventario.*.equipos*') ? 'active' : '' }}">
+                    @endcan
+                    @if($sec('inventario_equipos'))
+                    <a href="{{ $sec('inventario_equipos') }}" class="vti-nav-link {{ $secOn('inventario_equipos') }}">
                         <i class="bi bi-display-fill"></i>Equipos
                     </a>
+                    @endif
+                    @can('acceso_inventario')
                     <a href="{{ route('inventario.elegir.cruce') }}" class="vti-nav-link {{ request()->routeIs('inventario.*.cruce*') ? 'active' : '' }}">
                         <i class="bi bi-diagram-3"></i>Cruce AD ↔ GLPI
                     </a>
@@ -1333,16 +1337,14 @@
             'informes.telefonia'          => ['Telefonía', 'Informe de telefonía'],
             'actas_entrega_telefono'      => ['Telefonía', 'Actas de celulares · Entrega'],
             'actas_devolucion_telefono'   => ['Telefonía', 'Actas de celulares · Devolución'],
-            // El módulo es uno solo; el dominio se ve dentro de la pantalla.
-            // Estas claves matchean por prefijo, así que cubren los dos
-            // dominios y el selector (inventario.verfrut.equipos,
-            // inventario.unifrutti.equipos, inventario.elegir.equipos…).
-            'inventario.verfrut.dashboard'   => ['Inventario TI', 'Dashboard'],
-            'inventario.unifrutti.dashboard' => ['Inventario TI', 'Dashboard'],
-            'inventario.elegir.dashboard'    => ['Inventario TI', 'Dashboard'],
-            'inventario.verfrut.equipos'     => ['Inventario TI', 'Equipos'],
-            'inventario.unifrutti.equipos'   => ['Inventario TI', 'Equipos'],
-            'inventario.elegir.equipos'      => ['Inventario TI', 'Equipos'],
+            // El inventario es uno; el dominio se ve dentro de la pantalla.
+            // Estas claves matchean por prefijo (inventario.todos.equipos.show…).
+            'inventario.todos.dashboard'     => ['Inventario TI', 'Dashboard'],
+            'inventario.todos.equipos'       => ['Inventario TI', 'Equipos'],
+            'inventario.asignacion'          => ['Inventario TI', 'Asignación rápida'],
+            'inventario.migracion'           => ['Inventario TI', 'Migración GLPI'],
+            'inventario.verfrut.excepciones'   => ['Inventario TI', 'Excepciones de antivirus'],
+            'inventario.unifrutti.excepciones' => ['Inventario TI', 'Excepciones de antivirus'],
             'inventario.verfrut.cruce'       => ['Inventario TI', 'Cruce AD ↔ GLPI'],
             'inventario.unifrutti.cruce'     => ['Inventario TI', 'Cruce AD ↔ GLPI'],
             'inventario.elegir.cruce'        => ['Inventario TI', 'Cruce AD ↔ GLPI'],

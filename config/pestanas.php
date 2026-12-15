@@ -116,6 +116,18 @@ return [
         ],
     ],
 
+    // El inventario es uno solo (todos los GLPI); el dominio se filtra adentro.
+    // «Asignación» y «Migración» tienen permiso propio (módulos aparte).
+    'inventario_equipos' => [
+        'nombre' => 'Inventario TI · Equipos',
+        'menu' => ['inventario.todos.equipos*', 'inventario.asignacion.*', 'inventario.migracion.*'],
+        'tabs' => [
+            ['ruta' => 'inventario.todos.equipos',   'texto' => 'Equipos',           'icono' => 'bi-display-fill',     'activo' => ['inventario.todos.equipos'],  'gate' => 'acceso_inventario'],
+            ['ruta' => 'inventario.asignacion.index', 'texto' => 'Asignación rápida', 'icono' => 'bi-person-plus-fill', 'activo' => ['inventario.asignacion.*'],  'gate' => 'acceso_inventario_asignacion'],
+            ['ruta' => 'inventario.migracion.index', 'texto' => 'Migración GLPI',    'icono' => 'bi-box-arrow-right',  'activo' => ['inventario.migracion.*'],   'gate' => 'acceso_inventario_migracion'],
+        ],
+    ],
+
     // Un dominio por pestaña. Al unificar los AD queda una sola y la barra desaparece sola.
     'ad' => [
         'nombre' => 'Active Directory',

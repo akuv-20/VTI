@@ -20,7 +20,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Uno por petición: el listado, el panel, el cruce y la portada leen
+        // el mismo inventario ya armado en vez de juntar los GLPI cada vez.
+        $this->app->singleton(\App\Services\InventarioUnificado::class);
     }
 
     /**
@@ -250,13 +252,13 @@ class AppServiceProvider extends ServiceProvider
 
         // ── Inventario: un permiso por dominio ───────────────────────────
         //
-        // El módulo es uno solo, pero el acceso se da por dominio: así se
-        // puede habilitar Unifrutti sin dar Verfrut. El selector muestra
-        // únicamente los dominios permitidos, y con uno solo entra directo.
+        // El inventario es uno solo, pero el acceso se da por dominio: cada
+        // usuario ve los equipos de los dominios que tiene permitidos, y el
+        // filtro de dominio solo ofrece esos.
         //
         // Cada dominio declara su gate en config/inventario.php y las rutas
-        // llevan el dominio en el nombre (`inventario.verfrut.*`), que es lo
-        // que permite a tieneAcceso() distinguirlos por prefijo.
+        // por dominio llevan la clave en el nombre (`inventario.verfrut.*`),
+        // que es lo que permite a tieneAcceso() distinguirlos por prefijo.
         foreach (config('inventario.dominios', []) as $clave => $cfg) {
             Gate::define($cfg['gate'], function ($user) use ($clave) {
                 if (!$user->activo) return false;
@@ -271,6 +273,17 @@ class AppServiceProvider extends ServiceProvider
                 if ($user->tieneAcceso("inventario.{$clave}.equipos")) return true;
             }
             return false;
+        });
+
+        // Módulos de Inventario con permiso propio.
+        Gate::define('acceso_inventario_migracion', function ($user) {
+            if (!$user->activo) return false;
+            return $user->tieneAcceso('inventario.migracion.index');
+        });
+
+        Gate::define('acceso_inventario_asignacion', function ($user) {
+            if (!$user->activo) return false;
+            return $user->tieneAcceso('inventario.asignacion.index');
         });
 
         Gate::define('acceso_licencias', function ($user) {

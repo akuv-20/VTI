@@ -62,8 +62,41 @@ en `config/`, sobreescritura en `boot()`.
 ### Dos conexiones de base de datos
 
 - `mysql` — la aplicación.
-- `glpi` — la base de GLPI, **solo lectura**, consultada con el Query Builder
-  (no hay modelos Eloquent para sus tablas).
+- `glpi` (glpi.verfrut.cl, en retiro) y `glpi_unifrutti` (Helpdesk, el
+  principal): bases de GLPI, **solo lectura**, consultadas con el Query Builder
+  (no hay modelos Eloquent para sus tablas). Lo que se escribe en GLPI va por
+  la API (`GlpiApi`) con el token personal de cada usuario.
+
+### Inventario: un solo inventario, filtrado por dominio
+
+`config/inventario.php` separa dos cosas que antes eran una: `glpis` (dónde
+está registrado el equipo; `FuenteGlpi`) y `dominios` (el AD al que pertenece;
+`DominioInventario`). Las claves coinciden a propósito (`verfrut`,
+`unifrutti`): en una ficha o un acta la clave es el GLPI, en un filtro es el
+dominio, y así las URL y la columna `actas_entrega_equipo.dominio` siguen
+sirviendo.
+
+`InventarioUnificado` (singleton por petición) lee entero cada GLPI, cachea 5
+minutos y los junta: un equipo que ya está en el principal (mismo serial o
+UUID) es un migrado y no se repite. El dominio sale del que informa el agente
+(`glpi_domains_items`), no del GLPI, y con él se eligen el antivirus exigido,
+las excepciones y quién lo ve (gates `acceso_inventario_<clave>`). Listado,
+panel, cruce con el AD, excepciones y portada leen todos de ahí; las rutas
+únicas llevan el prefijo `inventario.todos.` (en el BYPASS de `CheckModulo`).
+El filtro de dominio se recuerda en `users.preferencias['inventario_dominio']`.
+
+El cruce AD ↔ GLPI sigue siendo uno por AD, pero compara contra los equipos
+de ese dominio estén en el GLPI que estén. Con un GLPI caído el cruce falla
+a propósito (si no, sus equipos saldrían como «falta en GLPI»).
+
+**Migración GLPI** (`inventario.migracion.*`, servicio `MigracionGlpi`, tabla
+`migracion_glpi_equipos`) es **provisoria**: congela la lista del GLPI en
+retiro y mide cuántos llegaron a Helpdesk. Al terminar la migración se quita
+`en_retiro`/el GLPI viejo de la configuración y se borran módulo, tabla y
+código. **Asignación rápida** (`inventario.asignacion.*`,
+`AsignacionEquipos`) asigna personas de Entra ID a equipos de Helpdesk con
+sugerencias por el `contact` del equipo; si la persona no tiene usuario en
+GLPI, lo crea por la API (nombre = UPN).
 
 ### Permisos
 
@@ -95,7 +128,7 @@ Directory entra por `admin.ad.elegir`, que muestra solo los dominios permitidos.
 |---|---|---|
 | CheckMK 2.3 (REST) | `App\Services\CheckMkClient` | La disponibilidad histórica no está en la API; se obtiene exportando la vista `view.py`. |
 | CheckMK ↔ fichas | `SitiosCheckMk`, `ReferenciasCheckMk` | Descubrimiento de hosts sin ficha y detección de enlaces rotos. |
-| GLPI | conexión `glpi` | Inventario de equipos. |
+| GLPI | conexiones `glpi` y `glpi_unifrutti`, API `GlpiApi` | Inventario de equipos (`InventarioUnificado`), tickets y licencias en Helpdesk. |
 | AD / Entra ID | LdapRecord, Microsoft Graph | `config/ldap.php` solo declara `default`; la segunda conexión (`secondary`, Perú) se registra en caliente desde `AppServiceProvider::boot()` si hay credenciales guardadas. |
 
 Todo lo que dependa de un sistema externo va **cacheado y dentro de `try/catch`**,

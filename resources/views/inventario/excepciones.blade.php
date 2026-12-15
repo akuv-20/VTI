@@ -22,7 +22,7 @@
             <button class="btn btn-primary btn-sm" onclick="abrirModal()">
                 <i class="bi bi-plus-lg me-1"></i>Nueva excepción
             </button>
-            <a href="{{ route("inventario.{$dom->clave}.equipos") }}" class="btn btn-outline-secondary btn-sm">
+            <a href="{{ route('inventario.todos.equipos', ['dominio' => $dom->clave]) }}" class="btn btn-outline-secondary btn-sm">
                 <i class="bi bi-display-fill me-1"></i>Equipos
             </a>
         </div>

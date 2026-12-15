@@ -164,7 +164,7 @@
                     <tr data-estado="{{ $eq['estado'] }}">
                         <td class="fw-semibold font-monospace" style="font-size:.82rem">
                             @if($eq['glpi_id'])
-                                <a href="{{ route("inventario.{$dom->clave}.equipos.show", $eq['glpi_id']) }}"
+                                <a href="{{ route('inventario.todos.equipos.show', [$eq['glpi_fuente'] ?? $dom->clave, $eq['glpi_id']]) }}"
                                    class="text-decoration-none" title="Abrir la ficha en el inventario">
                                     {{ $eq['nombre'] }}
                                 </a>

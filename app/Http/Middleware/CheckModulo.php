@@ -11,12 +11,14 @@ class CheckModulo
     /** Prefijos de ruta que no requieren comprobación de módulo */
     // 'inventario.elegir.' es el selector de dominio: se protege con el gate
     // can:acceso_inventario, no por prefijo de módulo (ningún módulo lo declara).
+    // 'inventario.todos.' es el inventario único (todos los dominios): mismo gate,
+    // y cada controlador muestra solo los equipos de los dominios permitidos.
     // 'creacion_rapida.' son endpoints auxiliares (crear usuario/ubicación/marca/aparato
     // al vuelo desde los formularios): se protegen en el propio controlador.
     // 'buscar' es la búsqueda de la paleta Ctrl+K: filtra por módulo en el controlador.
     // 'vistas_guardadas.' son las vistas de cada usuario; el controlador exige acceso al listado.
     // 'notificaciones.' es la campana: cada usuario ve solo las suyas.
-    private const BYPASS = ['admin.', 'inventario.elegir.', 'creacion_rapida.', 'buscar', 'vistas_guardadas.', 'notificaciones.', 'preferencias.', 'login', 'logout', 'register', 'password.', 'verification.'];
+    private const BYPASS = ['admin.', 'inventario.elegir.', 'inventario.todos.', 'creacion_rapida.', 'buscar', 'vistas_guardadas.', 'notificaciones.', 'preferencias.', 'login', 'logout', 'register', 'password.', 'verification.'];
 
     public function handle(Request $request, Closure $next): Response
     {

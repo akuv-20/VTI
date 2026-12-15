@@ -30,6 +30,8 @@ use App\Http\Controllers\Inventario\DashboardController as InvDashboardControlle
 use App\Http\Controllers\Inventario\CruceController as InvCruceController;
 use App\Http\Controllers\Inventario\ActaController as InvActaController;
 use App\Http\Controllers\Inventario\ExcepcionController as InvExcepcionController;
+use App\Http\Controllers\Inventario\MigracionController as InvMigracionController;
+use App\Http\Controllers\Inventario\AsignacionController as InvAsignacionController;
 use App\Http\Controllers\Admin\UsuarioController as AdminUsuarioController;
 use App\Http\Controllers\Admin\ConfiguracionController as AdminConfiguracionController;
 use App\Http\Controllers\Admin\ActiveDirectoryController as AdminADController;
@@ -240,27 +242,34 @@ Route::middleware(['auth', 'can:acceso_enlaces'])->prefix('enlaces')->name('enla
         ->middleware('can:admin')->name('informacion.guardar');
 });
 
-// ── Inventario (multidominio) ────────────────────────────────────────────────
+// ── Inventario ───────────────────────────────────────────────────────────────
 //
-// Un solo módulo con selector de dominio. Cada dominio de config/inventario.php
-// recibe su propio grupo de rutas, con el dominio metido en el NOMBRE
-// (`inventario.verfrut.equipos`) y no solo en la URL: así el permiso por
-// prefijo de User::tieneAcceso() puede distinguir un dominio de otro.
+// Un solo inventario para todos los GLPI y dominios (InventarioUnificado),
+// filtrado por dominio dentro de la pantalla: listado, panel, ficha y acta.
+// Van con el prefijo de nombre `inventario.todos.`, que CheckModulo deja
+// pasar: el permiso es can:acceso_inventario (algún dominio) y cada
+// controlador muestra solo los equipos de los dominios permitidos.
 //
-// El dominio viaja al controlador con ->defaults(), que lo convierte en
-// parámetro de ruta sin ensuciar la URL.
-//
-// Ojo: este bucle se resuelve al definir las rutas. Si agregas un dominio con
-// las rutas cacheadas, hay que correr `php artisan route:clear`.
-
-// Selector: sin dominio todavía, basta con tener acceso a alguno.
-Route::middleware(['auth', 'can:acceso_inventario'])->name('inventario.elegir.')->group(function () {
-    Route::get('inventario/dashboard', [InvSelectorController::class, 'dashboard'])->name('dashboard');
-    Route::get('inventario/equipos',   [InvSelectorController::class, 'equipos'])->name('equipos');
-    Route::get('inventario/cruce',     [InvSelectorController::class, 'cruce'])->name('cruce');
-    Route::get('inventario/actas',     [InvSelectorController::class, 'actas'])->name('actas');
+// La ficha lleva la clave del GLPI ({fuente}), no la del dominio: el id es de
+// esa base. Como las claves coinciden, las URL viejas siguen sirviendo.
+Route::middleware(['auth', 'can:acceso_inventario'])->name('inventario.todos.')->group(function () {
+    Route::get('inventario/dashboard',                    [InvDashboardController::class, 'index'])->name('dashboard');
+    Route::get('inventario/equipos',                      [InvEquipoController::class, 'index'])->name('equipos');
+    Route::post('inventario/equipos/actualizar',          [InvEquipoController::class, 'refrescar'])->name('refrescar');
+    Route::get('inventario/equipos/{fuente}/{id}',        [InvEquipoController::class, 'show'])->whereNumber('id')->name('equipos.show');
+    Route::post('inventario/equipos/{fuente}/{id}/acta',  [InvActaController::class, 'store'])->whereNumber('id')->name('actas.store');
 });
 
+// Selector: el cruce es por AD (uno por dominio) y las actas, por GLPI.
+Route::middleware(['auth', 'can:acceso_inventario'])->name('inventario.elegir.')->group(function () {
+    Route::get('inventario/cruce', [InvSelectorController::class, 'cruce'])->name('cruce');
+    Route::get('inventario/actas', [InvSelectorController::class, 'actas'])->name('actas');
+});
+
+// Por dominio: cada uno recibe su grupo, con la clave en el NOMBRE
+// (`inventario.verfrut.cruce`) para que tieneAcceso() los distinga por prefijo.
+// La clave viaja al controlador con ->defaults(). Si agregas un dominio con
+// las rutas cacheadas, hay que correr `php artisan route:clear`.
 foreach (array_keys(config('inventario.dominios', [])) as $claveDominio) {
     $gate = config("inventario.dominios.{$claveDominio}.gate");
 
@@ -269,10 +278,9 @@ foreach (array_keys(config('inventario.dominios', [])) as $claveDominio) {
         ->group(function () use ($claveDominio) {
             $d = fn($ruta) => $ruta->defaults('dominio', $claveDominio);
 
-            $d(Route::get("inventario/dashboard/{$claveDominio}",  [InvDashboardController::class, 'index']))->name('dashboard');
-
-            $d(Route::get("inventario/equipos/{$claveDominio}",      [InvEquipoController::class, 'index']))->name('equipos');
-            $d(Route::get("inventario/equipos/{$claveDominio}/{id}", [InvEquipoController::class, 'show']))->name('equipos.show');
+            // Antes eran pantallas por dominio: ahora el inventario es uno y se filtra.
+            Route::get("inventario/dashboard/{$claveDominio}", fn() => redirect()->route('inventario.todos.dashboard', ['dominio' => $claveDominio]))->name('dashboard');
+            Route::get("inventario/equipos/{$claveDominio}",   fn() => redirect()->route('inventario.todos.equipos', ['dominio' => $claveDominio]))->name('equipos');
 
             $d(Route::get("inventario/cruce/{$claveDominio}",            [InvCruceController::class, 'index']))->name('cruce');
             $d(Route::post("inventario/cruce/{$claveDominio}/ajustes",   [InvCruceController::class, 'ajustes']))->name('cruce.ajustes');
@@ -285,8 +293,8 @@ foreach (array_keys(config('inventario.dominios', [])) as $claveDominio) {
             $d(Route::post("inventario/excepciones/{$claveDominio}/{excepcion}/toggle", [InvExcepcionController::class, 'toggle']))->name('excepciones.toggle');
             $d(Route::delete("inventario/excepciones/{$claveDominio}/{excepcion}",   [InvExcepcionController::class, 'destroy']))->name('excepciones.destroy');
 
+            // Actas: la clave es la del GLPI del equipo (coincide con la del dominio).
             $d(Route::get("inventario/actas/{$claveDominio}",                    [InvActaController::class, 'index']))->name('actas');
-            $d(Route::post("inventario/actas/{$claveDominio}/equipo/{id}",       [InvActaController::class, 'store']))->name('actas.store');
             $d(Route::get("inventario/actas/{$claveDominio}/{acta}/imprimir",    [InvActaController::class, 'imprimir']))->name('actas.imprimir');
             $d(Route::get("inventario/actas/{$claveDominio}/{acta}/editar",      [InvActaController::class, 'edit']))->name('actas.edit');
             $d(Route::put("inventario/actas/{$claveDominio}/{acta}",             [InvActaController::class, 'update']))->name('actas.update');
@@ -294,14 +302,29 @@ foreach (array_keys(config('inventario.dominios', [])) as $claveDominio) {
         });
 }
 
+// Migración de glpi.verfrut.cl a Helpdesk: módulo provisorio, se borra al terminar.
+Route::middleware(['auth', 'can:acceso_inventario_migracion'])->prefix('inventario/migracion')->name('inventario.migracion.')->group(function () {
+    Route::get('/',                   [InvMigracionController::class, 'index'])->name('index');
+    Route::post('sincronizar',        [InvMigracionController::class, 'sincronizar'])->name('sincronizar');
+    Route::post('{equipo}/decision',  [InvMigracionController::class, 'decision'])->whereNumber('equipo')->name('decision');
+});
+
+// Asignación rápida de usuarios de Entra ID a los equipos de Helpdesk.
+Route::middleware(['auth', 'can:acceso_inventario_asignacion'])->prefix('inventario/asignacion')->name('inventario.asignacion.')->group(function () {
+    Route::get('/',         [InvAsignacionController::class, 'index'])->name('index');
+    Route::get('usuarios',  [InvAsignacionController::class, 'usuarios'])->name('usuarios');
+    Route::post('token',    [InvAsignacionController::class, 'guardarToken'])->name('token');
+    Route::post('{id}',     [InvAsignacionController::class, 'asignar'])->whereNumber('id')->name('asignar');
+});
+
 // ── Rutas viejas de Inventario TI ────────────────────────────────────────────
 // Se conservan como redirecciones para no romper los favoritos ni los enlaces
 // que ya circulan. Todas apuntan al dominio Verfrut, que es lo que servían.
 Route::middleware('auth')->group(function () {
-    Route::get('inventario_ti/dashboard', fn() => redirect()->route('inventario.verfrut.dashboard'))->name('inventario_ti.dashboard');
+    Route::get('inventario_ti/dashboard', fn() => redirect()->route('inventario.todos.dashboard', ['dominio' => 'verfrut']))->name('inventario_ti.dashboard');
     Route::get('inventario_ti/actas',     fn() => redirect()->route('inventario.verfrut.actas'))->name('inventario_ti.actas');
-    Route::get('inventario_ti',           fn() => redirect()->route('inventario.verfrut.equipos'))->name('inventario_ti.index');
-    Route::get('inventario_ti/{id}',      fn($id) => redirect()->route('inventario.verfrut.equipos.show', $id))
+    Route::get('inventario_ti',           fn() => redirect()->route('inventario.todos.equipos', ['dominio' => 'verfrut']))->name('inventario_ti.index');
+    Route::get('inventario_ti/{id}',      fn($id) => redirect()->route('inventario.todos.equipos.show', ['verfrut', $id]))
         ->whereNumber('id')->name('inventario_ti.show');
 });
 

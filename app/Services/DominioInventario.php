@@ -6,12 +6,12 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 
 /**
- * Un dominio del módulo de Inventario: el par GLPI + Active Directory que
- * comparte pantallas con los demás pero apunta a otras conexiones.
+ * Un dominio del módulo de Inventario: el Active Directory al que pertenece
+ * un equipo (verfrut.cl, unifrutti.com), con su antivirus y su permiso.
  *
- * Se construye siempre desde la clave de la URL (`verfrut`, `unifrutti`), y
- * de ahí salen las conexiones que usan los controladores. Las pantallas no
- * conocen nombres de conexión: le preguntan al dominio.
+ * Ya no es «un GLPI»: de dónde sale el dato lo dice FuenteGlpi, y el
+ * inventario es uno solo que se filtra por dominio (InventarioUnificado).
+ * El dominio de cada equipo sale del que informa su agente.
  */
 class DominioInventario
 {
@@ -67,19 +67,22 @@ class DominioInventario
     public function color(): string   { return $this->config['color'] ?? '#2563eb'; }
     public function icono(): string   { return $this->config['icono'] ?? 'bi-building'; }
 
-    /** Nombre de la conexión de base de datos del GLPI de este dominio. */
-    public function glpi(): string { return $this->config['glpi']; }
+    /**
+     * Conexión del GLPI que lleva la misma clave que el dominio.
+     *
+     * Solo para los servicios de tickets, que preguntan por el GLPI de
+     * «unifrutti» (Helpdesk). El inventario no la usa: recorre FuenteGlpi.
+     */
+    public function glpi(): string { return FuenteGlpi::oFalla($this->clave)->conexion(); }
 
     /** Nombre de la conexión LDAP, o null si usa la de por defecto. */
     public function ad(): ?string { return $this->config['ad'] ?? null; }
 
     /**
-     * Antivirus corporativo del dominio (Bitdefender, ESET…).
+     * Antivirus corporativo del dominio (Bitdefender, ESET…). No es cosmético:
+     * cada dominio despliega el suyo, y buscar el equivocado daría «sin
+     * antivirus» en el 100 % de los equipos.
      *
-     * No es cosmético: cada dominio despliega el suyo, y buscar el equivocado
-     * daría "sin antivirus" en el 100% de los equipos.
-     */
-    /**
      * Nombres de antivirus corporativo a validar, ya normalizados a lista.
      *
      * Un dominio puede aceptar varios durante una transición: Verfrut migra de
@@ -104,31 +107,25 @@ class DominioInventario
         return $lista ? implode(' / ', $lista) : null;
     }
 
-    /** Usuario de GLPI a excluir de los indicadores, si el dominio define uno. */
-    public function excluirUser(): ?int
+    /** Dominio cuyo nombre (verfrut.cl) coincide con alguno de los dados, o null. */
+    public static function porNombre(iterable $nombres): ?self
     {
-        $v = $this->config['excluir_user'] ?? null;
+        $mapa = self::todos()->keyBy(fn(self $d) => strtolower($d->dominio()));
+        foreach ($nombres as $n) {
+            if ($d = $mapa->get(strtolower(trim((string) $n)))) return $d;
+        }
+        return null;
+    }
 
-        return $v === null ? null : (int) $v;
+    /** Todos los antivirus corporativos de todos los dominios, sin repetir. */
+    public static function antivirusDeTodos(): array
+    {
+        return self::todos()->flatMap(fn(self $d) => $d->antivirusLista())->unique()->values()->all();
     }
 
     /** Si el usuario actual tiene acceso a este dominio. */
     public function permitido(): bool
     {
         return Gate::allows($this->gate());
-    }
-
-    /* ── Ayudas para las consultas ──────────────────────────────────────── */
-
-    /**
-     * Aplica el filtro de usuario excluido sobre una consulta de
-     * glpi_computers aliasada como `c`. Si el dominio no excluye a nadie,
-     * la consulta vuelve intacta.
-     */
-    public function sinUsuarioExcluido($query, string $alias = 'c')
-    {
-        $excluir = $this->excluirUser();
-
-        return $excluir === null ? $query : $query->where("{$alias}.users_id", '!=', $excluir);
     }
 }

@@ -9,13 +9,23 @@
 
     <div class="vti-page-header mb-3">
         <h4 class="d-flex align-items-center gap-2 flex-wrap">
-            <span><i class="bi bi-speedometer2 me-2" style="color:{{ $dom->color() }}"></i>Salud del Inventario</span>
-            @include('inventario._dominio', ['seccion' => 'dashboard'])
+            <span><i class="bi bi-speedometer2 me-2" style="color:{{ $dom?->color() ?? 'var(--vti-marca)' }}"></i>Salud del Inventario</span>
         </h4>
         <small class="text-muted">
-            Datos en tiempo real desde el GLPI de {{ $dom->label() }} &nbsp;·&nbsp; {{ now(\App\Support\ZonaHoraria::actual())->format('d/m/Y H:i') }}
+            Desde {{ collect(\App\Services\FuenteGlpi::todas())->map->label()->implode(' y ') }} (se relee cada 5 minutos)
+            &nbsp;·&nbsp; {{ now(\App\Support\ZonaHoraria::actual())->format('d/m/Y H:i') }}
         </small>
     </div>
+
+    @include('inventario._filtro_dominio', ['ruta' => 'inventario.todos.dashboard'])
+
+    @foreach($erroresGlpi as $glpiLabel => $glpiError)
+        <div class="mb-3 px-3 py-2 rounded-3 small" style="background:var(--vti-p-rojo, #fee2e2);color:var(--vti-p-rojo-tx, #991b1b);border:1px solid var(--vti-p-rojo-bd, #fca5a5)">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i>
+            No se pudo leer <strong>{{ $glpiLabel }}</strong>: sus equipos no se cuentan.
+            <span class="opacity-75">({{ \Illuminate\Support\Str::limit($glpiError, 140) }})</span>
+        </div>
+    @endforeach
 
     {{-- ── KPIs ── --}}
     <div class="row g-3 mb-4">
@@ -25,14 +35,17 @@
             ['label'=>'Sin Usuario',           'value'=>$sinUsuario,      'icon'=>'bi-person-x-fill',         'bg'=>'#fef3c7','ic'=>'#d97706', 'params'=>['filtro'=>'sin_usuario']],
             ['label'=>'Sin Ubicación',         'value'=>$sinUbicacion,    'icon'=>'bi-geo-alt',               'bg'=>'#fef3c7','ic'=>'#d97706', 'params'=>['filtro'=>'sin_ubicacion']],
             ['label'=>'Sin Agente',            'value'=>$sinAgente,       'icon'=>'bi-plugin',                'bg'=>'#fee2e2','ic'=>'#dc2626', 'params'=>['sin_agente'=>1]],
-            ['label'=>'Agente Inactivo +90d',  'value'=>$agenteInactivo,  'icon'=>'bi-wifi-off',              'bg'=>'#fee2e2','ic'=>'#dc2626', 'params'=>['agente_inactivo'=>1]],
+            ['label'=>"Agente Inactivo +{$diasAgente}d",  'value'=>$agenteInactivo,  'icon'=>'bi-wifi-off',              'bg'=>'#fee2e2','ic'=>'#dc2626', 'params'=>['agente_inactivo'=>1]],
             ['label'=>'Duplicados por Serial', 'value'=>$cantDuplicados,  'icon'=>'bi-copy',                  'bg'=>'#fee2e2','ic'=>'#dc2626', 'params'=>['duplicados'=>1]],
             ['label'=>'Sin '.($antivirusNombre ?: 'Antivirus'), 'value'=>$sinAntivirus, 'icon'=>'bi-shield-x', 'bg'=>'#fef3c7','ic'=>'#d97706', 'params'=>['filtro'=>'sin_antivirus']],
         ];
+        if ($enRetiro) {
+            $kpis[] = ['label'=>'Por migrar a Helpdesk', 'value'=>$porMigrar, 'icon'=>'bi-box-arrow-right', 'bg'=>'#ede9fe','ic'=>'#7c3aed', 'params'=>['filtro'=>'por_migrar']];
+        }
         @endphp
         @foreach($kpis as $k)
         <div class="col-6 col-md-4 col-xl-3">
-            <a href="{{ route("inventario.{$dom->clave}.equipos", $k['params']) }}"
+            <a href="{{ route('inventario.todos.equipos', array_merge(['dominio' => $dominioSel], $k['params'])) }}"
                class="card border-0 shadow-sm rounded-3 h-100 text-decoration-none kpi-card"
                style="border-left: 4px solid {{ $k['ic'] }} !important;"
                title="Ver equipos: {{ $k['label'] }}">
@@ -71,7 +84,7 @@
                             <span class="text-truncate" style="max-width:170px" title="{{ $so->name }}">{{ $so->name }}</span>
                             <span class="d-inline-flex align-items-center gap-2 ms-2">
                                 <span class="fw-semibold">{{ $so->total }} <span class="text-muted">({{ $pct }}%)</span></span>
-                                <a href="{{ route("inventario.{$dom->clave}.equipos", ['so' => $so->name]) }}"
+                                <a href="{{ route('inventario.todos.equipos', array_merge(['dominio' => $dominioSel], ['so' => $so->name])) }}"
                                    class="btn btn-outline-secondary btn-sm py-0 px-1"
                                    title="Ver equipos con {{ $so->name }}"
                                    style="font-size:.7rem;line-height:1.4">
@@ -116,7 +129,7 @@
                             </span>
                             <span class="d-inline-flex align-items-center gap-2">
                                 <span class="fw-semibold">{{ $va->total }}</span>
-                                <a href="{{ route("inventario.{$dom->clave}.equipos", ['version_agente' => $va->version]) }}"
+                                <a href="{{ route('inventario.todos.equipos', array_merge(['dominio' => $dominioSel], ['version_agente' => $va->version])) }}"
                                    class="btn btn-outline-secondary btn-sm py-0 px-1"
                                    title="Ver equipos con agente v{{ $va->version }}"
                                    style="font-size:.7rem;line-height:1.4">
@@ -130,7 +143,7 @@
                             <span><i class="bi bi-plugin me-1"></i>Sin agente</span>
                             <span class="d-inline-flex align-items-center gap-2">
                                 <span class="fw-semibold">{{ $sinAgente }}</span>
-                                <a href="{{ route("inventario.{$dom->clave}.equipos", ['sin_agente' => 1]) }}"
+                                <a href="{{ route('inventario.todos.equipos', array_merge(['dominio' => $dominioSel], ['sin_agente' => 1])) }}"
                                    class="btn btn-outline-secondary btn-sm py-0 px-1"
                                    title="Ver equipos sin agente" style="font-size:.7rem;line-height:1.4">
                                     <i class="bi bi-box-arrow-up-right"></i>
@@ -162,7 +175,7 @@
                             </span>
                             <span class="d-inline-flex align-items-center gap-2">
                                 <span class="fw-semibold">{{ $fv->total }}</span>
-                                <a href="{{ route("inventario.{$dom->clave}.equipos", ['forticlient' => $fv->producto . '|' . $fv->version]) }}"
+                                <a href="{{ route('inventario.todos.equipos', array_merge(['dominio' => $dominioSel], ['forticlient' => $fv->producto . '|' . $fv->version])) }}"
                                    class="btn btn-outline-secondary btn-sm py-0 px-1"
                                    title="Ver equipos con {{ $fv->producto }} {{ $fv->version }}"
                                    style="font-size:.7rem;line-height:1.4">
@@ -176,7 +189,7 @@
                             <span><i class="bi bi-shield-slash me-1"></i>Sin FortiClient</span>
                             <span class="d-inline-flex align-items-center gap-2">
                                 <span class="fw-semibold">{{ $sinForti }}</span>
-                                <a href="{{ route("inventario.{$dom->clave}.equipos", ['forticlient' => 'sin']) }}"
+                                <a href="{{ route('inventario.todos.equipos', array_merge(['dominio' => $dominioSel], ['forticlient' => 'sin'])) }}"
                                    class="btn btn-outline-secondary btn-sm py-0 px-1"
                                    title="Ver equipos sin FortiClient" style="font-size:.7rem;line-height:1.4">
                                     <i class="bi bi-box-arrow-up-right"></i>
@@ -209,7 +222,7 @@
                             <span class="text-truncate" style="max-width:170px" title="{{ $ub->ubicacion }}">{{ $ub->ubicacion }}</span>
                             <span class="d-inline-flex align-items-center gap-2 ms-2">
                                 <span class="fw-semibold">{{ $ub->total }}</span>
-                                <a href="{{ route("inventario.{$dom->clave}.equipos", ['ubicacion' => $ub->ubicacion]) }}"
+                                <a href="{{ route('inventario.todos.equipos', array_merge(['dominio' => $dominioSel], ['ubicacion' => $ub->ubicacion])) }}"
                                    class="btn btn-outline-secondary btn-sm py-0 px-1"
                                    title="Ver equipos en {{ $ub->ubicacion }}"
                                    style="font-size:.7rem;line-height:1.4">
@@ -230,7 +243,7 @@
                             <span><i class="bi bi-geo me-1"></i>Sin ubicación</span>
                             <span class="d-inline-flex align-items-center gap-2">
                                 <span class="fw-semibold">{{ $sinUbicacion }}</span>
-                                <a href="{{ route("inventario.{$dom->clave}.equipos", ['filtro' => 'sin_ubicacion']) }}"
+                                <a href="{{ route('inventario.todos.equipos', array_merge(['dominio' => $dominioSel], ['filtro' => 'sin_ubicacion'])) }}"
                                    class="btn btn-outline-secondary btn-sm py-0 px-1"
                                    title="Ver equipos sin ubicación" style="font-size:.7rem;line-height:1.4">
                                     <i class="bi bi-box-arrow-up-right"></i>
@@ -313,7 +326,7 @@
         {{-- Inactivos --}}
         <div class="col-lg-6">
             @include('inventario._tabla_alerta', [
-                'titulo'  => 'Equipos sin comunicación +90 días',
+                'titulo'  => "Equipos sin comunicación +{$diasAgente} días",
                 'icono'   => 'bi-wifi-off',
                 'color'   => 'danger',
                 'columnas'=> ['Equipo','Usuario','Ubicación','Último contacto','Ver. agente'],

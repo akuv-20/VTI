@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Inventario;
 
 use App\Models\InventarioExcepcion;
-use App\Services\InventarioGlpi;
+use App\Services\DominioInventario;
+use App\Services\InventarioUnificado;
+use Illuminate\Support\Collection;
 use Illuminate\Http\Request;
 
 /**
@@ -12,6 +14,10 @@ use Illuminate\Http\Request;
  * Se listan con cuántos equipos cubre cada una, y antes de guardar se puede
  * previsualizar el alcance: una regla como «contiene mac» también atraparía
  * MACARENA-PC, y eso hay que verlo antes y no semanas después.
+ *
+ * El alcance se mide sobre el inventario único: equipos de este dominio (los
+ * que su agente informa con él, estén en el GLPI que estén) que hoy figuran
+ * sin el antivirus corporativo.
  */
 class ExcepcionController extends BaseController
 {
@@ -30,21 +36,20 @@ class ExcepcionController extends BaseController
         $totalActivas = null;
         $avisoGlpi    = null;
 
-        try {
-            $glpi = new InventarioGlpi($dom);
+        $inv  = app(InventarioUnificado::class);
+        $sinAv = $this->sinAntivirus($inv, $dom);
 
-            // Cuántos equipos cubre cada regla por separado. Se calcula de a una
-            // porque lo interesante es detectar la que sobra o la que barre de más.
-            foreach ($reglas as $r) {
-                $alcance[$r->id] = $this->contarAlcance($glpi, collect([$r]));
-            }
-
-            $totalActivas = $this->contarAlcance($glpi, $glpi->excepciones());
-
-        } catch (\Throwable $e) {
-            report($e);
-            $avisoGlpi = $this->mensajeError($e, $dom);
+        if ($inv->errores()) {
+            $avisoGlpi = 'No se pudo leer ' . implode(' ni ', array_keys($inv->errores())) . ': el alcance cuenta solo lo demás.';
         }
+
+        // Cuántos equipos cubre cada regla por separado. Se calcula de a una
+        // porque lo interesante es detectar la que sobra o la que barre de más.
+        foreach ($reglas as $r) {
+            $alcance[$r->id] = $this->cubiertos($sinAv, collect([$r]))->count();
+        }
+
+        $totalActivas = $this->cubiertos($sinAv, $reglas->where('activa', true))->count();
 
         return view('inventario.excepciones', compact(
             'dom', 'reglas', 'alcance', 'totalActivas', 'avisoGlpi'
@@ -97,7 +102,6 @@ class ExcepcionController extends BaseController
     public function previsualizar(Request $request)
     {
         $dom  = $this->dominio();
-        $glpi = new InventarioGlpi($dom);
 
         $datos = $request->validate([
             'campo'    => ['required', 'in:' . implode(',', array_keys(InventarioExcepcion::CAMPOS))],
@@ -107,23 +111,17 @@ class ExcepcionController extends BaseController
 
         $regla = new InventarioExcepcion($datos);
 
-        try {
-            // Solo interesa el efecto real: equipos que HOY figuran sin el antivirus
-            // corporativo y que la regla dejaría de contar.
-            $q = $glpi->baseEquipos();
-            $glpi->sinAntivirusCorporativo($q);
-            InventarioExcepcion::aplicarA($q, collect([$regla]));
+        // Solo interesa el efecto real: equipos que HOY figuran sin el antivirus
+        // corporativo y que la regla dejaría de contar.
+        $inv      = app(InventarioUnificado::class);
+        $cubiertos = $this->cubiertos($this->sinAntivirus($inv, $dom), collect([$regla]));
+        $total    = $cubiertos->count();
+        $muestra  = $cubiertos->take(15)->map(fn($e) => ['equipo' => $e->nombre_equipo, 'so' => $e->sistema_operativo])->values();
 
-            $total   = (clone $q)->distinct()->count('c.id');
-            $muestra = $q->select('c.name as equipo', 'os.name as so')
-                ->orderBy('c.name')->limit(15)->get();
-
-        } catch (\Throwable $e) {
-            report($e);
-
+        if ($inv->errores() && $inv->todos()->isEmpty()) {
             // JSON y no una página de error: quien llama es el fetch de la vista
             // previa, que espera JSON y ya sabe mostrar el fallo.
-            return response()->json(['error' => $this->mensajeError($e, $dom)], 503);
+            return response()->json(['error' => 'No se pudo leer GLPI: ' . implode('; ', $inv->errores())], 503);
         }
 
         return response()->json([
@@ -134,15 +132,20 @@ class ExcepcionController extends BaseController
 
     /* ── Apoyo ──────────────────────────────────────────────────────────── */
 
-    private function contarAlcance(InventarioGlpi $glpi, $reglas): int
+    /** Equipos del dominio sin el antivirus corporativo, exceptuados o no. */
+    private function sinAntivirus(InventarioUnificado $inv, DominioInventario $dom): Collection
     {
-        if ($reglas->isEmpty()) return 0;
+        return $inv->todos()->filter(fn($e) => $e->dominio_permiso === $dom->clave && $e->sin_antivirus)->values();
+    }
 
-        $q = $glpi->baseEquipos();
-        $glpi->sinAntivirusCorporativo($q);
-        InventarioExcepcion::aplicarA($q, $reglas);
+    /** De esos, los que cubriría alguna de las reglas. */
+    private function cubiertos(Collection $equipos, Collection $reglas): Collection
+    {
+        if ($reglas->isEmpty()) return collect();
 
-        return $q->distinct()->count('c.id');
+        return $equipos->filter(fn($e) => InventarioExcepcion::algunaCoincide(
+            $reglas, $e->nombre_equipo, $e->sistema_operativo, $e->usuario_alternativo
+        ))->values();
     }
 
     private function validar(Request $request): array

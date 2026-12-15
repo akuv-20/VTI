@@ -55,6 +55,10 @@
         border:1px solid transparent; white-space:nowrap;
     }
     /* Círculo con la inicial del antivirus (B = Bitdefender, E = ESET) */
+    .iue-dom { display:inline-flex; align-items:center; gap:.25rem; font-size:.7rem; font-weight:700; padding:1px 7px; border-radius:20px; white-space:nowrap; color:#fff; }
+    .iue-dom.otro { background:var(--vti-superficie-2, #f1f5f9); color:var(--vti-suave, #64748b); border:1px solid var(--vti-borde, #cbd5e1); }
+    .iue-migrar { display:inline-flex; align-items:center; gap:.2rem; font-size:.66rem; font-weight:700; padding:0 6px; border-radius:20px; margin-top:2px;
+                  background:var(--vti-p-violeta, #ede9fe); color:var(--vti-p-violeta-tx, #6d28d9); border:1px solid var(--vti-p-violeta-bd, #ddd6fe); white-space:nowrap; }
     .av-letra {
         display:inline-flex; align-items:center; justify-content:center;
         width:15px; height:15px; border-radius:50%;
@@ -67,11 +71,10 @@
 
     <div class="vti-page-header">
         <h4 class="d-flex align-items-center gap-2 flex-wrap">
-            <span><i class="bi bi-display-fill me-2" style="color:{{ $dom->color() }}"></i>Equipos</span>
-            @include('inventario._dominio', ['seccion' => 'equipos'])
+            <span><i class="bi bi-display-fill me-2" style="color:{{ $dom?->color() ?? 'var(--vti-marca)' }}"></i>Equipos</span>
         </h4>
         <div class="d-flex gap-2 align-items-center">
-            <form method="GET" action="{{ route("inventario.{$dom->clave}.equipos") }}" class="vti-search">
+            <form method="GET" action="{{ route('inventario.todos.equipos') }}" class="vti-search">
                 @if($filtro !== 'todos')
                     <input type="hidden" name="filtro" value="{{ $filtro }}">
                 @endif
@@ -84,37 +87,45 @@
                     <i class="bi bi-search"></i>
                 </button>
                 @if($search)
-                    <a href="{{ route("inventario.{$dom->clave}.equipos", array_merge(array_filter(['filtro' => $filtro === 'todos' ? null : $filtro]), $drills)) }}"
+                    <a href="{{ route('inventario.todos.equipos', array_merge(array_filter(['filtro' => $filtro === 'todos' ? null : $filtro]), $drills)) }}"
                        class="btn btn-outline-secondary btn-sm">
                         <i class="bi bi-x-lg"></i>
                     </a>
                 @endif
             </form>
-            @if($dom->antivirus())
+            @if($dom?->antivirus())
                 <a href="{{ route("inventario.{$dom->clave}.excepciones") }}" class="btn btn-outline-secondary btn-sm">
                     <i class="bi bi-shield-slash me-1"></i>Excepciones
                 </a>
             @endif
-            <a href="{{ route("inventario.{$dom->clave}.cruce") }}" class="btn btn-outline-secondary btn-sm">
+            <a href="{{ $dom ? route("inventario.{$dom->clave}.cruce") : route('inventario.elegir.cruce') }}" class="btn btn-outline-secondary btn-sm">
                 <i class="bi bi-diagram-3 me-1"></i>Cruce AD
             </a>
+            <form method="POST" action="{{ route('inventario.todos.refrescar') }}" class="d-inline">
+                @csrf
+                <button class="btn btn-outline-secondary btn-sm" title="Volver a leer los GLPI (se guardan 5 minutos)">
+                    <i class="bi bi-arrow-clockwise"></i>
+                </button>
+            </form>
         </div>
     </div>
 
-    @if(isset($error))
-        <div class="alert alert-danger d-flex align-items-start gap-2">
-            <i class="bi bi-exclamation-triangle-fill flex-shrink-0 mt-1"></i>
-            <div>
-                <strong>No se pudo leer el inventario:</strong> {{ $error }}<br>
-                <a href="{{ route('admin.configuracion.index') }}#pane-glpi" class="alert-link">Ir a Configuración</a>
-            </div>
+    @include('inventario._filtro_dominio', ['ruta' => 'inventario.todos.equipos'])
+
+    @foreach($erroresGlpi as $glpiLabel => $glpiError)
+        {{-- Sin la clase .alert: el layout borra las .alert a los pocos segundos. --}}
+        <div class="mb-2 px-3 py-2 rounded-3 small" style="background:var(--vti-p-rojo, #fee2e2);color:var(--vti-p-rojo-tx, #991b1b);border:1px solid var(--vti-p-rojo-bd, #fca5a5)">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i>
+            No se pudo leer <strong>{{ $glpiLabel }}</strong>: sus equipos no aparecen en el listado.
+            <a href="{{ route('admin.configuracion.index') }}#pane-glpi" style="color:inherit">Revisar la configuración</a>
+            <span class="opacity-75">({{ \Illuminate\Support\Str::limit($glpiError, 140) }})</span>
         </div>
-    @else
+    @endforeach
 
     {{-- Indicadores: muestran el conteo y al pulsarlos filtran la tabla --}}
     <div class="iue-tiles">
         @foreach($filtros as $clave => [$lbl, $ico, $color])
-        <a href="{{ route("inventario.{$dom->clave}.equipos", array_merge(array_filter(['filtro' => $clave, 'q' => $search]), $drills)) }}"
+        <a href="{{ route('inventario.todos.equipos', array_merge(array_filter(['filtro' => $clave, 'q' => $search]), $drills)) }}"
            class="iue-tile {{ $filtro === $clave ? 'active' : '' }}"
            style="border-left-color:{{ $color }}">
             <div class="iue-tile-val" style="color:{{ $clave === 'todos' ? '#1e293b' : $color }}">
@@ -139,7 +150,7 @@
                   style="background:var(--vti-p-verde, #dcfce7);color:var(--vti-p-verde-tx, #166534);font-size:.78rem;padding:.4rem .7rem">
                 <i class="bi {{ $icono }}"></i>
                 {{ $prefijo }}@if(!in_array($k, $boolDrillKeys, true)){{ $drillTextos[$k] ?? $v }}@endif
-                <a href="{{ route("inventario.{$dom->clave}.equipos", array_merge(array_filter(['filtro' => $filtro === 'todos' ? null : $filtro, 'q' => $search ?: null]), collect($drills)->except($k)->all())) }}"
+                <a href="{{ route('inventario.todos.equipos', array_merge(array_filter(['filtro' => $filtro === 'todos' ? null : $filtro, 'q' => $search ?: null]), collect($drills)->except($k)->all())) }}"
                    class="text-decoration-none" style="color:var(--vti-p-verde-tx, #166534)" title="Quitar filtro">
                     <i class="bi bi-x-circle-fill"></i>
                 </a>
@@ -148,27 +159,27 @@
         </div>
     @endif
 
-    @if($errorAd ?? null)
-        {{-- Sin la clase .alert: el layout borra las .alert a los pocos segundos. --}}
+    @foreach($erroresAd as $adLabel => $adError)
         <div class="mb-2 px-3 py-2 rounded-3 small" style="background:var(--vti-p-ambar, #fef3c7);color:var(--vti-p-ambar-tx, #92400e);border:1px solid var(--vti-p-ambar-bd, #fde68a)">
             <i class="bi bi-exclamation-triangle me-1"></i>
-            No se pudo consultar el AD de {{ $dom->label() }}: la columna «Logon AD» queda vacía.
-            <span class="text-muted">({{ \Illuminate\Support\Str::limit($errorAd, 160) }})</span>
+            No se pudo consultar el AD de {{ $adLabel }}: la columna «Logon AD» queda vacía para sus equipos.
+            <span class="text-muted">({{ \Illuminate\Support\Str::limit($adError, 160) }})</span>
         </div>
-    @endif
+    @endforeach
 
     <div class="vti-table-wrapper">
         <table class="vti-table">
             <thead>
                 <tr>
                     <th>Nombre</th>
+                    <th title="Dominio que informa el agente de GLPI">Dominio</th>
                     <th>Usuario Asignado</th>
                     <th>Usuario Alternativo</th>
                     <th>Marca / Modelo</th>
                     <th>N° Serie</th>
                     <th>Sistema Operativo</th>
                     <th>Ubicación</th>
-                    <th>{{ $dom->antivirus() ?: "Antivirus" }}</th>
+                    <th>{{ $dom?->antivirus() ?: "Antivirus" }}</th>
                     <th title="Versión de FortiClient instalada, según el software que reporta el agente de GLPI">FortiClient</th>
                     <th title="Último inicio de sesión del equipo en el dominio (lastLogonTimestamp, puede atrasarse hasta ~14 días)">Logon AD</th>
                     <th title="Último reporte del agente de GLPI">Logon GLPI</th>
@@ -193,10 +204,12 @@
                     };
                     // Mismo criterio que el SQL del indicador, evaluado sobre la
                     // fila ya cargada para no consultar una vez por equipo.
-                    $exc    = !$prot && \App\Models\InventarioExcepcion::algunaCoincide(
-                                  $excepciones, $eq->nombre_equipo, $eq->sistema_operativo, $eq->usuario_alternativo);
+                    // Ya viene resuelto del inventario (mismas reglas que el indicador).
+                    $exc    = !$prot && $eq->exceptuado;
                     // Logon en el AD: null si el equipo no tiene cuenta en el dominio.
-                    $ad       = ($logonAd ?? [])[$eq->id] ?? null;
+                    $ad       = ($logonAd ?? [])["{$eq->fuente}-{$eq->id}"] ?? null;
+                    $domEq    = $eq->dominio ? \App\Services\DominioInventario::de($eq->dominio) : null;
+                    $adCaido  = $domEq && isset($erroresAd[$domEq->label()]);
                     $adLogon  = $ad['ultimo_login'] ?? null;
                     $adDias   = $adLogon ? (int) floor($adLogon->diffInDays(now())) : null;
                     // FortiClient: la versión más alta de las instaladas.
@@ -211,6 +224,18 @@
                 @endphp
                 <tr>
                     <td class="fw-semibold">{{ $eq->nombre_equipo }}</td>
+                    <td>
+                        @if($domEq)
+                            <span class="iue-dom" style="background:{{ $domEq->color() }}">{{ $eq->dominio_nombre }}</span>
+                        @elseif($eq->dominio_nombre)
+                            <span class="iue-dom otro">{{ $eq->dominio_nombre }}</span>
+                        @else
+                            <span class="text-muted">—</span>
+                        @endif
+                        @if($eq->por_migrar)
+                            <div><span class="iue-migrar" title="Todavía está solo en {{ $eq->fuente_label }}: falta migrarlo a Helpdesk"><i class="bi bi-box-arrow-right"></i>por migrar</span></div>
+                        @endif
+                    </td>
                     <td>{{ trim($eq->nombre_usuario ?? '') ?: '—' }}</td>
                     <td style="font-size:.82rem">{{ $eq->usuario_alternativo ?: '—' }}</td>
                     <td>
@@ -248,7 +273,7 @@
                             </span>
                         @else
                             <span class="iue-badge" style="background:var(--vti-p-rojo, #fee2e2);color:#dc2626;border-color:var(--vti-p-rojo-bd, #fca5a5)">
-                                <i class="bi bi-shield-exclamation"></i>sin {{ $dom->antivirus() }}
+                                <i class="bi bi-shield-exclamation"></i>sin {{ implode(' / ', $eq->antivirus_lista) }}
                             </span>
                         @endif
                     </td>
@@ -263,7 +288,9 @@
                         @endif
                     </td>
                     <td style="font-size:.8rem">
-                        @if($errorAd ?? null)
+                        @if(!$domEq)
+                            <span class="text-muted fst-italic" title="Su agente no informa un dominio con AD configurado">—</span>
+                        @elseif($adCaido)
                             <span class="text-muted" title="No se pudo consultar el AD">—</span>
                         @elseif(!$ad)
                             <span class="text-muted fst-italic" title="No hay cuenta de equipo con este nombre en el AD">no está en AD</span>
@@ -289,7 +316,7 @@
                     </td>
                     <td class="text-end">
                         <div class="vti-actions justify-content-end">
-                            <a href="{{ route("inventario.{$dom->clave}.equipos.show", $eq->id) }}"
+                            <a href="{{ route('inventario.todos.equipos.show', [$eq->fuente, $eq->id]) }}"
                                class="vti-btn-view" title="Ver ficha" data-vti-panel>
                                 <i class="bi bi-eye-fill"></i>
                             </a>
@@ -298,7 +325,7 @@
                 </tr>
                 @empty
                 <tr class="vti-empty">
-                    <td colspan="12">
+                    <td colspan="13">
                         <i class="bi bi-inbox" style="font-size:1.4rem"></i>
                         <div class="mt-1">No se encontraron equipos con este filtro.</div>
                     </td>
@@ -312,8 +339,6 @@
         <small class="text-muted">{{ number_format($computadores->total()) }} equipos encontrados</small>
         {{ $computadores->links() }}
     </div>
-
-    @endif
 
 </div>
 @endsection

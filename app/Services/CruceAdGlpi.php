@@ -10,9 +10,13 @@ use Illuminate\Support\Facades\DB;
 use LdapRecord\Models\ActiveDirectory\Computer;
 
 /**
- * Cruza los equipos del Active Directory de un dominio contra el inventario
- * de su GLPI. Ambas conexiones salen del DominioInventario, así que el mismo
- * servicio sirve a Verfrut y a Unifrutti.
+ * Cruza los equipos del Active Directory de un dominio contra el inventario.
+ *
+ * El cruce es por DOMINIO, no por GLPI: el AD de verfrut.cl se compara con
+ * los equipos cuyo agente informa verfrut.cl, estén en el GLPI que estén
+ * (InventarioUnificado). Así un equipo no cambia de estado por migrarse de
+ * glpi.verfrut.cl a Helpdesk, y uno de unifrutti.com registrado en el GLPI
+ * equivocado cae solo en el cruce que le toca.
  *
  * El AD es la lista maestra: se recorren TODOS sus equipos y a cada uno se le
  * asigna un estado según si está inventariado, si el agente reporta y hace
@@ -54,16 +58,17 @@ class CruceAdGlpi
     // Las claves llevan el dominio: si fueran fijas, entrar al cruce de un
     // dominio serviría los equipos del otro desde la caché.
 
-    private function claveAd(): string       { return "cruce_ad_{$this->dominio->clave}"; }
-    private function claveGlpi(): string     { return "cruce_glpi_{$this->dominio->clave}"; }
-    private function clavePapelera(): string { return "cruce_glpi_papelera_{$this->dominio->clave}"; }
+    private function claveAd(): string { return "cruce_ad_{$this->dominio->clave}"; }
 
-    /** Vacía la caché de ambos lados para este dominio (botón "Actualizar"). */
+    /** Papelera de un GLPI: es la misma para los dos cruces. */
+    private static function clavePapelera(FuenteGlpi $f): string { return "cruce_papelera_{$f->clave}"; }
+
+    /** Vacía la caché del AD de este dominio y la de los GLPI (botón "Actualizar"). */
     public function olvidarCache(): void
     {
         Cache::forget($this->claveAd());
-        Cache::forget($this->claveGlpi());
-        Cache::forget($this->clavePapelera());
+        foreach (FuenteGlpi::todas() as $f) Cache::forget(self::clavePapelera($f));
+        InventarioUnificado::olvidar();
     }
 
     /**
@@ -84,18 +89,21 @@ class CruceAdGlpi
     public function analizar(): array
     {
         $equiposAd = Cache::remember($this->claveAd(), self::CACHE_TTL, fn() => $this->traerEquiposAd());
-        $mapaGlpi  = Cache::remember($this->claveGlpi(), self::CACHE_TTL, fn() => $this->traerMapaGlpi());
-        $papelera  = Cache::remember($this->clavePapelera(), self::CACHE_TTL, fn() => $this->traerPapeleraGlpi());
+        // $mapaGlpi: los equipos de ESTE dominio (de ahí salen los huérfanos).
+        // $todosGlpi: todos, para saber si un equipo del AD está inventariado
+        // aunque su agente informe otro dominio.
+        [$mapaGlpi, $todosGlpi] = $this->traerMapasGlpi();
+        $papelera  = $this->traerPapeleraGlpi();
 
         $ahora = now();
         $vistos = [];   // nombres normalizados encontrados en AD (para huérfanos GLPI)
 
-        $equipos = $equiposAd->map(function (array $eq) use ($mapaGlpi, $papelera, $ahora, &$vistos) {
+        $equipos = $equiposAd->map(function (array $eq) use ($mapaGlpi, $todosGlpi, $papelera, $ahora, &$vistos) {
             $clave         = $eq['clave'];
             $vistos[$clave] = true;
 
-            $enGlpi      = $mapaGlpi->has($clave);
-            $glpi        = $enGlpi ? $mapaGlpi->get($clave) : null;
+            $glpi        = $mapaGlpi->get($clave) ?? $todosGlpi->get($clave);
+            $enGlpi      = $glpi !== null;
             $ultimoLogin = $eq['ultimo_login'];      // Carbon|null
             $lastContact = $glpi['last_contact'] ?? null; // Carbon|null
             // Solo cuenta si no hay otro registro vivo con el mismo nombre (un
@@ -116,6 +124,7 @@ class CruceAdGlpi
                 'dias_sin_login'  => $diasSinLogin,
                 'en_glpi'         => $enGlpi,
                 'glpi_id'         => $glpi['id'] ?? null,
+                'glpi_fuente'     => $glpi['fuente'] ?? null,
                 'glpi_nombre'     => $glpi['name'] ?? null,
                 'last_contact'    => $lastContact,
                 'dias_sin_reporte'=> $diasSinReporte,
@@ -147,6 +156,7 @@ class CruceAdGlpi
                     'dias_sin_login'  => null,
                     'en_glpi'         => true,
                     'glpi_id'         => $g['id'],
+                    'glpi_fuente'     => $g['fuente'],
                     'glpi_nombre'     => $g['name'],
                     'last_contact'    => $lastContact,
                     'dias_sin_reporte'=> $diasSinReporte,
@@ -310,90 +320,93 @@ class CruceAdGlpi
 
     /* ── Lado GLPI ───────────────────────────────────────────────────────── */
 
-    private function traerMapaGlpi(): Collection
+    /**
+     * Equipos del inventario por nombre normalizado: [los de este dominio, todos].
+     *
+     * Son de este dominio los que su agente informa con él y, si no informa
+     * uno configurado, los que vienen de su GLPI (ver InventarioUnificado).
+     * Incluye a los del usuario excluido: así salen como «No usa el dominio»
+     * en vez de quedar como huérfanos.
+     *
+     * @return array{0: Collection, 1: Collection}
+     */
+    private function traerMapasGlpi(): array
     {
-        $filas = DB::connection($this->dominio->glpi())
-            ->table('glpi_computers as c')
-            ->leftJoin('glpi_agents as a', function ($j) {
-                $j->on('a.items_id', '=', 'c.id')->where('a.itemtype', 'Computer');
-            })
-            ->leftJoin('glpi_items_operatingsystems as ios', function ($j) {
-                $j->on('ios.items_id', '=', 'c.id')
-                  ->where('ios.itemtype', 'Computer')
-                  ->where('ios.is_deleted', 0);
-            })
-            ->leftJoin('glpi_operatingsystems as os', 'os.id', '=', 'ios.operatingsystems_id')
-            ->leftJoin('glpi_users as u', 'u.id', '=', 'c.users_id')
-            ->where('c.is_deleted', 0)
-            ->where('c.is_template', 0)
-            ->groupBy('c.id', 'c.name', 'os.name', 'u.name', 'c.contact')
-            ->select('c.id', 'c.name', 'os.name as so', 'u.name as usuario', 'c.contact',
-                DB::raw('MAX(a.last_contact) as last_contact'),
-                // Un equipo puede tener varios dominios registrados.
-                DB::raw("(SELECT GROUP_CONCAT(DISTINCT d.name SEPARATOR ',')
-                            FROM glpi_domains_items di
-                            JOIN glpi_domains d ON d.id = di.domains_id
-                           WHERE di.items_id = c.id AND di.itemtype = 'Computer' AND di.is_deleted = 0) as dominios"))
-            ->get();
+        $propios = collect();
+        $todos   = collect();
 
-        $mapa = collect();
-
-        foreach ($filas as $f) {
-            $clave = $this->normalizar($f->name);
-            if ($clave === '') continue;
-
-            $lastContact = $f->last_contact ? Carbon::parse($f->last_contact) : null;
-
-            // Si un nombre aparece más de una vez, se queda el reporte más reciente
-            if ($mapa->has($clave)) {
-                $prev = $mapa->get($clave);
-                if ($prev['last_contact'] && $lastContact && $prev['last_contact']->gte($lastContact)) {
-                    continue;
-                }
-            }
-
-            $mapa->put($clave, [
-                'id'           => $f->id,
-                'name'         => $f->name,
-                'so'           => $f->so ?: null,
-                'last_contact' => $lastContact,
-                'sin_dominio'  => $this->motivoSinDominio($f),
-            ]);
+        // Con un GLPI caído el cruce mentiría: sus equipos saldrían como
+        // «falta en GLPI». Mejor avisar que mostrar eso.
+        $inv = app(InventarioUnificado::class);
+        if ($errores = $inv->errores()) {
+            throw new \RuntimeException('No se pudo leer ' . implode(', ', array_keys($errores)) . ': ' . implode('; ', $errores));
         }
 
-        return $mapa;
+        foreach ($inv->todos(conExcluidos: true) as $e) {
+            $clave = $this->normalizar($e->nombre_equipo);
+            if ($clave === '') continue;
+
+            $item = [
+                'id'           => $e->id,
+                'fuente'       => $e->fuente,
+                'name'         => $e->nombre_equipo,
+                'so'           => $e->sistema_operativo ?: null,
+                'last_contact' => $e->last_contact ? Carbon::parse($e->last_contact) : null,
+                'sin_dominio'  => $this->motivoSinDominio($e),
+            ];
+
+            $this->ponerMasReciente($todos, $clave, $item);
+            if ($e->dominio_permiso === $this->dominio->clave) {
+                $this->ponerMasReciente($propios, $clave, $item);
+            }
+        }
+
+        return [$propios, $todos];
+    }
+
+    /** Si un nombre aparece más de una vez, se queda el reporte más reciente. */
+    private function ponerMasReciente(Collection $mapa, string $clave, array $item): void
+    {
+        $prev = $mapa->get($clave);
+        if ($prev && $prev['last_contact'] && $item['last_contact'] && $prev['last_contact']->gte($item['last_contact'])) {
+            return;
+        }
+        if ($prev && $prev['last_contact'] && !$item['last_contact']) return;
+
+        $mapa->put($clave, $item);
     }
 
     /**
-     * Por qué un equipo de GLPI nunca va a tener cuenta en el AD de este
+     * Por qué un equipo del inventario nunca va a tener cuenta en el AD de este
      * dominio, o null si debería tenerla. Solo se usa con los que no cruzan:
      * en vez de quedar como «En GLPI sin AD» pasan a «No usa el dominio».
      */
-    private function motivoSinDominio(object $f): ?string
+    private function motivoSinDominio(object $e): ?string
     {
         // Equipos de etiquetado (usuario «etiquetas» y variantes): funcionan
         // como un PLC, sin red, y no se unen al dominio.
-        if (str_contains(strtolower((string) $f->usuario), 'etiqueta')
-            || str_contains(strtolower((string) $f->contact), 'etiqueta')) {
+        if ($e->excluido
+            || str_contains(strtolower((string) $e->usuario_login), 'etiqueta')
+            || str_contains(strtolower((string) $e->usuario_alternativo), 'etiqueta')) {
             return 'Equipo de etiquetado, sin red';
         }
 
         // Solo Windows se une al dominio: macOS y Linux no.
-        $so = strtolower((string) $f->so);
+        $so = strtolower((string) $e->sistema_operativo);
         if ($so !== '' && !str_contains($so, 'windows') && $so !== 'microsoft') {
             return str_contains($so, 'macos') ? 'macOS, sin dominio' : 'Linux, sin dominio';
         }
 
+        if ($e->dominio === $this->dominio->clave) return null;
+
         // Unido a otro dominio (los VFTSPE son de grupoverfrut.local): no
-        // aparecerá nunca en este AD.
-        $propio   = strtolower($this->dominio->dominio());
-        $dominios = collect(explode(',', strtolower((string) $f->dominios)))
-            ->map(fn($d) => trim($d))
-            ->filter(fn($d) => str_contains($d, '.'));   // «local», «DW2019»… no son dominios
-        if ($dominios->isNotEmpty() && !$dominios->contains($propio)) {
-            return 'Unido a ' . $dominios->first();
+        // aparecerá nunca en este AD. «local», «DW2019»… no son dominios.
+        $propio = strtolower($this->dominio->dominio());
+        $otro   = strtolower((string) $e->dominio_nombre);
+        if (str_contains($otro, '.') && $otro !== $propio) {
+            return 'Unido a ' . $e->dominio_nombre;
         }
-        if (str_starts_with(strtoupper((string) $f->name), 'VFTSPE')) {
+        if (str_starts_with(strtoupper((string) $e->nombre_equipo), 'VFTSPE')) {
             return 'Unido a grupoverfrut.local';
         }
 
@@ -401,29 +414,39 @@ class CruceAdGlpi
     }
 
     /**
-     * Equipos en la papelera de GLPI («eliminados», is_deleted = 1), por nombre
-     * normalizado, con la fecha en que se borraron (date_mod: borrar es la
-     * última modificación). Si un nombre se borró varias veces, la más reciente.
+     * Equipos en la papelera de los GLPI («eliminados», is_deleted = 1), por
+     * nombre normalizado, con la fecha en que se borraron (date_mod: borrar es
+     * la última modificación). Si un nombre se borró varias veces, la más
+     * reciente. Solo cuenta para los equipos que no están vivos en ningún GLPI
+     * (eso lo decide analizar()): al migrar, el registro viejo va a la papelera
+     * y el equipo sigue vivo en Helpdesk.
      *
      * @return Collection<string,array{id:int,eliminado_at:?Carbon}>
      */
     private function traerPapeleraGlpi(): Collection
     {
-        $filas = DB::connection($this->dominio->glpi())
-            ->table('glpi_computers')
-            ->where('is_deleted', 1)
-            ->where('is_template', 0)
-            ->orderBy('date_mod')
-            ->get(['id', 'name', 'date_mod']);
-
         $papelera = collect();
-        foreach ($filas as $f) {
-            $clave = $this->normalizar($f->name);
-            if ($clave === '') continue;
-            $papelera->put($clave, [
-                'id'           => $f->id,
-                'eliminado_at' => $f->date_mod ? Carbon::parse($f->date_mod) : null,
-            ]);
+
+        foreach (FuenteGlpi::todas() as $f) {
+            try {
+                $filas = Cache::remember(self::clavePapelera($f), self::CACHE_TTL, fn() =>
+                    DB::connection($f->conexion())->table('glpi_computers')
+                        ->where('is_deleted', 1)->where('is_template', 0)
+                        ->orderBy('date_mod')->get(['id', 'name', 'date_mod'])
+                        ->map(fn($x) => (array) $x)->all());
+            } catch (\Throwable $e) {
+                report($e);
+                continue;   // sin la papelera de un GLPI, el cruce se muestra igual
+            }
+
+            foreach ($filas as $x) {
+                $clave = $this->normalizar($x['name']);
+                if ($clave === '') continue;
+                $fecha = $x['date_mod'] ? Carbon::parse($x['date_mod']) : null;
+                $prev  = $papelera->get($clave);
+                if ($prev && $prev['eliminado_at'] && $fecha && $prev['eliminado_at']->gte($fecha)) continue;
+                $papelera->put($clave, ['id' => $x['id'], 'eliminado_at' => $fecha]);
+            }
         }
 
         return $papelera;

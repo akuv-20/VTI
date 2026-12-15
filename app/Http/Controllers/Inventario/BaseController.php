@@ -38,6 +38,40 @@ abstract class BaseController extends Controller
     }
 
     /**
+     * Filtro de dominio del inventario único: '' (todos los permitidos), la
+     * clave de un dominio permitido o 'sin' (sin dominio configurado).
+     *
+     * Es el filtro principal, así que se recuerda por usuario: al volver al
+     * listado o al panel sigue el último elegido.
+     */
+    protected function filtroDominio(\Illuminate\Http\Request $request): string
+    {
+        $validos = array_merge(
+            [''],
+            DominioInventario::permitidos()->pluck('clave')->all(),
+            [\App\Services\InventarioUnificado::SIN_DOMINIO]
+        );
+        $usuario = $request->user();
+        $pref    = $usuario->preferencias ?? [];
+
+        if ($request->has('dominio')) {
+            $elegido = (string) $request->query('dominio', '');
+            if (!in_array($elegido, $validos, true)) $elegido = '';
+
+            if (($pref['inventario_dominio'] ?? null) !== $elegido) {
+                $pref['inventario_dominio'] = $elegido;
+                $usuario->preferencias = $pref;
+                $usuario->save();
+            }
+            return $elegido;
+        }
+
+        $guardado = (string) ($pref['inventario_dominio'] ?? '');
+
+        return in_array($guardado, $validos, true) ? $guardado : '';
+    }
+
+    /**
      * Traduce el fallo de un sistema externo a algo que se pueda leer.
      *
      * El mensaje crudo de PDO trae host, usuario y base de datos; mostrarlo tal
@@ -52,8 +86,9 @@ abstract class BaseController extends Controller
             return "No se pudo conectar al Active Directory de {$dom->label()}. Revisa Admin → Configuración.";
         }
         if (str_contains($msg, 'Access denied') || str_contains($msg, 'getaddrinfo')
-            || str_contains($msg, 'Connection refused') || str_contains($msg, $dom->glpi())) {
-            return "No se pudo conectar al GLPI de {$dom->label()}. Revisa Admin → Configuración.";
+            || str_contains($msg, 'Connection refused') || str_contains($msg, 'No se pudo leer')) {
+            return str_contains($msg, 'No se pudo leer') ? $msg . '. Revisa Admin → Configuración.'
+                : "No se pudo conectar al GLPI. Revisa Admin → Configuración.";
         }
         if (str_contains($msg, 'Base table') || str_contains($msg, '1146')) {
             return "La base de datos GLPI de {$dom->label()} no tiene las tablas esperadas.";
