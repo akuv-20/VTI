@@ -307,6 +307,8 @@ Route::middleware(['auth', 'can:acceso_inventario_migracion'])->prefix('inventar
     Route::get('/',                   [InvMigracionController::class, 'index'])->name('index');
     Route::post('sincronizar',        [InvMigracionController::class, 'sincronizar'])->name('sincronizar');
     Route::post('{equipo}/decision',  [InvMigracionController::class, 'decision'])->whereNumber('equipo')->name('decision');
+    Route::post('papelera',           [InvMigracionController::class, 'papelera'])->name('papelera');
+    Route::post('token',              [InvMigracionController::class, 'guardarToken'])->name('token');
 });
 
 // Asignación rápida de usuarios de Entra ID a los equipos de Helpdesk.

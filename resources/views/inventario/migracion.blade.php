@@ -42,6 +42,14 @@
 .mg-tabla .sub { display:block; color:var(--vti-suave, #64748b); font-size:.72rem; }
 .mg-kpis { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:.5rem; }
 .mg-aviso { padding:.5rem .8rem; border-radius:10px; font-size:.82rem; margin-bottom:1rem; }
+.mg-papelera { display:flex; align-items:center; gap:.7rem; flex-wrap:wrap; padding:.6rem .8rem; border-radius:10px; font-size:.82rem;
+               background:var(--vti-p-ambar, #fffbeb); color:var(--vti-p-ambar-tx, #78350f); border:1px solid var(--vti-p-ambar-bd, #fcd34d); }
+.mg-papelera > i { font-size:1.1rem; }
+.mg-papelera > span { flex:1; min-width:240px; }
+.mg-papelera a { color:inherit; font-weight:600; }
+.mg-token { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem .8rem; flex:1; }
+.mg-token > span { flex:1; min-width:260px; }
+.mg-token input { width:280px; }
 </style>
 
 <div class="container-fluid vti-page">
@@ -131,9 +139,47 @@
             </div>
             @if($estado === 'vivo_en_viejo')
                 <div class="small text-muted mt-2">
-                    Ya están en {{ $destino->label() }}, pero su registro en {{ $origen->host() }} sigue vivo: mándalos a la papelera allá
-                    (VTI no escribe en GLPI). Al revisar de nuevo salen de esta lista.
+                    Ya están en {{ $destino->label() }}, pero su registro en {{ $origen->host() }} sigue vivo.
+                    Al mandarlos a la papelera de allá salen de esta lista; se pueden restaurar desde esa papelera.
                 </div>
+                @if($resumen['vivo_en_viejo'] > 0)
+                <div class="mg-papelera mt-2">
+                    @if($papelera === 'sin_config')
+                        <i class="bi bi-gear"></i>
+                        <span>Para hacerlo desde aquí falta el App-Token de la API de {{ $origen->host() }} en
+                            @can('admin')<a href="{{ route('admin.configuracion.index') }}">Admin → Configuración</a>@else Admin → Configuración (pídeselo a un administrador)@endcan,
+                            pestaña «BD GLPI».</span>
+                    @elseif($papelera === 'sin_token')
+                        <i class="bi bi-key"></i>
+                        <form method="POST" action="{{ route('inventario.migracion.token') }}" class="mg-token">
+                            @csrf
+                            <span>Para mandarlos a la papelera desde aquí, pega tu token personal de <b>{{ $origen->host() }}</b>
+                                (<a href="{{ $urlViejo }}/front/preference.php" target="_blank" rel="noopener">Mis preferencias</a> → Claves de acceso remoto → Token de API).
+                                El borrado queda a tu nombre en el historial de allá.</span>
+                            <div class="d-flex gap-2">
+                                <input type="password" name="token_viejo" class="form-control form-control-sm" placeholder="Token de API de {{ $origen->host() }}" autocomplete="off" required minlength="20">
+                                <button class="btn btn-sm btn-primary text-nowrap">Guardar token</button>
+                            </div>
+                        </form>
+                    @else
+                        <i class="bi bi-trash3"></i>
+                        <span>
+                            <b>{{ number_format($botables) }}</b> se pueden mandar a la papelera de {{ $origen->host() }} desde aquí.
+                            @if($botables < $resumen['vivo_en_viejo'])
+                                Los otros {{ $resumen['vivo_en_viejo'] - $botables }} coinciden con Helpdesk solo por el nombre: revísalos en GLPI.
+                            @endif
+                        </span>
+                        @if($botables > 0)
+                            <form method="POST" action="{{ route('inventario.migracion.papelera') }}" class="mg-confirmar"
+                                  data-pregunta="¿Mandar {{ $botables }} equipos a la papelera de {{ $origen->host() }}? Ya están en {{ $destino->label() }}; se pueden restaurar desde la papelera de allá.">
+                                @csrf
+                                <input type="hidden" name="todos" value="1">
+                                <button class="btn btn-sm btn-danger text-nowrap"><i class="bi bi-trash3 me-1"></i>Mandar los {{ number_format($botables) }} a la papelera</button>
+                            </form>
+                        @endif
+                    @endif
+                </div>
+                @endif
             @elseif($estado === 'sin_usuario')
                 <div class="small text-muted mt-2">
                     Migrados que llegaron sin usuario asignado: se pueden asignar en
@@ -206,6 +252,18 @@
                             @endif
                         </td>
                         <td class="text-end text-nowrap">
+                            @if($papelera === 'lista' && \App\Services\MigracionGlpi::sePuedeBotar($e))
+                                <form method="POST" action="{{ route('inventario.migracion.papelera') }}" class="d-inline mg-confirmar"
+                                      data-pregunta="¿Mandar {{ $e->nombre }} a la papelera de {{ $origen->host() }}? Ya está en {{ $destino->label() }}.">
+                                    @csrf
+                                    <input type="hidden" name="equipo" value="{{ $e->id }}">
+                                    <button class="btn btn-outline-danger btn-sm" title="Mandar el registro viejo a la papelera de {{ $origen->host() }}">
+                                        <i class="bi bi-trash3"></i> Papelera
+                                    </button>
+                                </form>
+                            @elseif($papelera === 'lista' && $e->estado === 'migrado' && !$e->origen_eliminado_at)
+                                <span class="sub" title="Sin serial ni UUID: coincide con Helpdesk solo por el nombre">revisar en GLPI</span>
+                            @endif
                             @if(!$e->helpdesk_id)
                                 @if($e->noSeMigra())
                                     <form method="POST" action="{{ route('inventario.migracion.decision', $e) }}" class="d-inline">
@@ -251,6 +309,16 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 <script>
 (function () {
+    // Papelera: confirmar y bloquear el botón mientras GLPI trabaja (cientos de equipos tardan).
+    document.addEventListener('submit', function (ev) {
+        const f = ev.target.closest('.mg-confirmar');
+        if (!f) return;
+        if (!confirm(f.dataset.pregunta)) { ev.preventDefault(); return; }
+        const b = f.querySelector('button');
+        b.disabled = true;
+        b.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Enviando…';
+    });
+
     // «No se migra» pide el motivo antes de enviar.
     document.addEventListener('submit', function (ev) {
         const f = ev.target.closest('.mg-no-migrar');

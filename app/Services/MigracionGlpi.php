@@ -24,7 +24,9 @@ use Illuminate\Support\Facades\DB;
  *    dos) existe en Helpdesk. Es el mismo criterio de InventarioUnificado.
  *  - Si el registro viejo deja de estar vivo sin haber llegado a Helpdesk, se
  *    da de baja (fuera del total). Si ya llegó, se avisa que el registro viejo
- *    sigue vivo, para mandarlo a la papelera a mano: VTI no escribe en GLPI.
+ *    sigue vivo, y desde aquí se puede mandar a la papelera del GLPI viejo
+ *    por su API (mandarAPapelera), con el token personal de quien lo hace.
+ *    Solo los que coinciden por serial o UUID: por nombre es poca prueba.
  *  - Los de etiquetado (usuario excluido del GLPI viejo) no se migran salvo
  *    que alguien diga lo contrario; cualquiera se puede marcar «no se migra».
  * ─────────────────────────────────────────────────────────────────────────────
@@ -176,9 +178,70 @@ class MigracionGlpi
             'pct'            => $total ? round($migrados * 100 / $total, 1) : 0,
             'por_estado'     => $por->all(),
             'sin_usuario'    => $equipos->filter(fn($e) => $e->estado === 'migrado' && (int) $e->helpdesk_users_id === 0)->count(),
-            'vivo_en_viejo'  => $equipos->filter(fn($e) => $e->estado === 'migrado' && !$e->origen_eliminado_at)->count(),
+            'vivo_en_viejo'  => $this->vivosEnViejo($equipos)->count(),
             'base'           => $equipos->count(),
         ];
+    }
+
+    /* ── Papelera del GLPI viejo ──────────────────────────────────────────── */
+
+    /** Ya están en Helpdesk pero su registro viejo sigue vivo. */
+    public function vivosEnViejo(Collection $equipos): Collection
+    {
+        return $equipos->filter(fn($e) => $e->estado === 'migrado' && !$e->origen_eliminado_at);
+    }
+
+    /**
+     * Los que se pueden mandar a la papelera desde VTI: de los vivos en el
+     * viejo, los que se encontraron en Helpdesk por serial o UUID. Si solo
+     * coincide el nombre (no tienen ninguno de los dos), se revisan a mano.
+     */
+    public static function sePuedeBotar(MigracionGlpiEquipo $e): bool
+    {
+        return $e->estado === 'migrado' && !$e->origen_eliminado_at
+            && ($e->serial_clave !== '' || trim((string) $e->uuid) !== '');
+    }
+
+    /**
+     * Manda a la papelera del GLPI viejo (no purga: se puede restaurar allá)
+     * los registros de esos equipos, de a 25 por llamada y en una sola sesión.
+     * Los que GLPI acepta quedan con `origen_eliminado_at` y salen de la lista.
+     *
+     * @return array{ok: string[], errores: array<string, string>}
+     */
+    public function mandarAPapelera(GlpiApi $api, Collection $equipos): array
+    {
+        $ok = $errores = [];
+        $equipos = $equipos->filter(fn($e) => self::sePuedeBotar($e))->values();
+
+        try {
+            $api->lote(function (GlpiApi $api) use ($equipos, &$ok, &$errores) {
+                foreach ($equipos->chunk(25) as $lote) {
+                    $res = $api->eliminarVarios('Computer', $lote->pluck('origen_id')->all());
+                    $idsOk = [];
+                    foreach ($lote as $e) {
+                        $motivo = array_key_exists($e->origen_id, $res) ? $res[$e->origen_id] : 'GLPI no informó el resultado.';
+                        if ($motivo === null) {
+                            $idsOk[] = $e->id;
+                            $ok[] = $e->nombre;
+                        } else {
+                            $errores[$e->nombre] = $motivo;
+                        }
+                    }
+                    // Por consulta y no con $e->update(): el modelo trae `estado`
+                    // (calculado, no es columna) y se colaría en el UPDATE.
+                    if ($idsOk) MigracionGlpiEquipo::whereKey($idsOk)->update(['origen_eliminado_at' => now()]);
+                }
+            });
+        } finally {
+            // Aunque se corte a medias, lo que ya salió debe dejar de verse.
+            if ($ok) {
+                InventarioUnificado::olvidar();
+                Cache::forget(self::CACHE_SYNC);
+            }
+        }
+
+        return ['ok' => $ok, 'errores' => $errores];
     }
 
     /**

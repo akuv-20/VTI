@@ -25,16 +25,40 @@ class GlpiApi
 {
     public const URL_POR_DEFECTO = 'https://helpdesk.unifrutti.com/apirest.php';
 
+    /**
+     * GLPI a los que se puede escribir: clave (la de config/inventario.php) =>
+     * [prefijo de sus datos en `configuraciones`, URL por defecto de la API].
+     * `verfrut` (glpi.verfrut.cl) es provisorio: solo lo usa Migración GLPI
+     * para mandar a la papelera los registros viejos, y se quita con ella.
+     */
+    public const DESTINOS = [
+        'unifrutti' => ['glpiuni', self::URL_POR_DEFECTO],
+        'verfrut'   => ['glpiver', 'https://glpi.verfrut.cl/apirest.php'],
+    ];
+
     private const TIMEOUT = 20; // segundos
 
     private ?string $sesion = null;
 
-    public function __construct(private string $tokenPersonal) {}
+    public function __construct(private string $tokenPersonal, private string $destino = 'unifrutti')
+    {
+        if (!isset(self::DESTINOS[$destino])) {
+            throw new \InvalidArgumentException("GLPI desconocido: {$destino}");
+        }
+    }
 
     /** Si está el App-Token, sin el cual GLPI rechaza cualquier llamada. */
-    public static function configurada(): bool
+    public static function configurada(string $destino = 'unifrutti'): bool
     {
-        return (bool) Configuracion::get('glpiuni_api_app_token');
+        return (bool) Configuracion::get(self::DESTINOS[$destino][0] . '_api_app_token');
+    }
+
+    /** URL de la API (`…/apirest.php`) de ese GLPI. */
+    public static function urlApi(string $destino = 'unifrutti'): string
+    {
+        [$prefijo, $porDefecto] = self::DESTINOS[$destino];
+
+        return rtrim(Configuracion::get("{$prefijo}_api_url") ?: $porDefecto, '/');
     }
 
     /**
@@ -42,23 +66,21 @@ class GlpiApi
      * tickets y adjuntos. Sale de la URL de la API para no tener dos datos
      * que mantener: la API vive en `<raíz>/apirest.php`.
      */
-    public static function urlWeb(): string
+    public static function urlWeb(string $destino = 'unifrutti'): string
     {
-        $api = rtrim(Configuracion::get('glpiuni_api_url') ?: self::URL_POR_DEFECTO, '/');
-
-        return preg_replace('#/(apirest\.php|api\.php(/v\d[\d.]*)?)$#', '', $api);
+        return preg_replace('#/(apirest\.php|api\.php(/v\d[\d.]*)?)$#', '', self::urlApi($destino));
     }
 
     private function url(string $ruta): string
     {
-        return rtrim(Configuracion::get('glpiuni_api_url') ?: self::URL_POR_DEFECTO, '/') . '/' . ltrim($ruta, '/');
+        return self::urlApi($this->destino) . '/' . ltrim($ruta, '/');
     }
 
     private function appToken(): string
     {
-        $token = Configuracion::get('glpiuni_api_app_token');
+        $token = Configuracion::get(self::DESTINOS[$this->destino][0] . '_api_app_token');
         if (!$token) {
-            throw new GlpiApiException('Falta el App-Token de la API de GLPI en Admin → Configuración.');
+            throw new GlpiApiException('Falta el App-Token de la API de ' . parse_url(self::urlApi($this->destino), PHP_URL_HOST) . ' en Admin → Configuración.');
         }
 
         return $token;
@@ -176,6 +198,42 @@ class GlpiApi
                 $this->conSesion()->delete($this->url("{$tipo}/{$id}") . ($purgar ? '?force_purge=1' : '')),
                 "eliminar {$tipo}"
             );
+        });
+    }
+
+    /**
+     * Manda varios objetos a la papelera en una sola llamada
+     * (`DELETE /Tipo/` con `input: [{id}, …]`). GLPI responde uno por uno:
+     * 200 si salieron todos, 207 si alguno falló.
+     *
+     * @param  int[] $ids
+     * @return array<int, string|null> id => null si quedó en la papelera, o el motivo del rechazo
+     */
+    public function eliminarVarios(string $tipo, array $ids): array
+    {
+        if (!$ids) return [];
+
+        return $this->enSesion(function () use ($tipo, $ids) {
+            // Borrar varios equipos de una vez puede tardar más que una llamada suelta.
+            $resp = $this->verificar($this->conSesion()->timeout(90)->delete($this->url($tipo), [
+                'input' => array_map(fn($id) => ['id' => (int) $id], array_values($ids)),
+            ]), "eliminar {$tipo}");
+
+            // Cada resultado viene como {"<id>": true|false, "message": "…"}.
+            // En el 207 GLPI lo envuelve: ["ERROR_GLPI_PARTIAL_DELETE", [resultados]].
+            $cuerpo = $resp->json() ?? [];
+            if (isset($cuerpo[1]) && is_array($cuerpo[1]) && is_string($cuerpo[0] ?? null)) $cuerpo = $cuerpo[1];
+
+            $resultado = array_fill_keys(array_map('intval', $ids), 'GLPI no informó el resultado.');
+            foreach ((array) $cuerpo as $fila) {
+                if (!is_array($fila)) continue;
+                foreach ($fila as $clave => $ok) {
+                    if ($clave === 'message' || !is_numeric($clave)) continue;
+                    $resultado[(int) $clave] = $ok ? null : (trim((string) ($fila['message'] ?? '')) ?: 'GLPI lo rechazó.');
+                }
+            }
+
+            return $resultado;
         });
     }
 

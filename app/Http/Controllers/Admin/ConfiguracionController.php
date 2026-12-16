@@ -59,6 +59,8 @@ class ConfiguracionController extends Controller
             'port'     => Configuracion::get('glpi_db_port',     env('GLPI_DB_PORT',     3306)),
             'database' => Configuracion::get('glpi_db_database', env('GLPI_DB_DATABASE', 'glpi')),
             'username' => Configuracion::get('glpi_db_username', env('GLPI_DB_USERNAME', '')),
+            'api_url'  => \App\Services\GlpiApi::urlApi('verfrut'),
+            'api_app_token_guardado' => \App\Services\GlpiApi::configurada('verfrut'),
         ];
 
         $glpiUniCfg = [
@@ -256,6 +258,14 @@ class ConfiguracionController extends Controller
 
             if ($request->filled('glpi_db_password')) {
                 Configuracion::set('glpi_db_password', $request->input('glpi_db_password'));
+            }
+
+            // API REST (provisoria): solo la usa Migración GLPI para mandar a la
+            // papelera los registros viejos. Se quita junto con ese módulo.
+            $request->validate(['glpiver_api_url' => 'nullable|url|max:255']);
+            Configuracion::set('glpiver_api_url', rtrim(trim((string) $request->input('glpiver_api_url')), '/') ?: \App\Services\GlpiApi::DESTINOS['verfrut'][1]);
+            if ($request->filled('glpiver_api_app_token')) {
+                Configuracion::set('glpiver_api_app_token', trim($request->input('glpiver_api_app_token')));
             }
 
             return back()->with('success', 'Configuración de BD GLPI guardada.');

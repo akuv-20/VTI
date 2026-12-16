@@ -1558,6 +1558,7 @@
                     $avisosSesion = [];
                     if (session('success')) $avisosSesion[] = ['texto' => (string) session('success'), 'tipo' => 'exito'];
                     if (session('error'))   $avisosSesion[] = ['texto' => (string) session('error'),   'tipo' => 'error'];
+                    if (session('warning')) $avisosSesion[] = ['texto' => (string) session('warning'), 'tipo' => 'aviso'];
                     if ($errors->any())     $avisosSesion[] = ['texto' => '', 'tipo' => 'error',
                                                                'titulo' => 'Corrige los siguientes campos:', 'lista' => $errors->all()];
                 @endphp

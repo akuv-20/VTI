@@ -36,6 +36,7 @@ class User extends Authenticatable
         'password',
         'remember_token',
         'glpi_api_token',
+        'glpi_viejo_api_token',   // provisorio: token de glpi.verfrut.cl (Migración GLPI)
     ];
 
     /**

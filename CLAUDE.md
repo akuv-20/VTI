@@ -91,7 +91,11 @@ a propósito (si no, sus equipos saldrían como «falta en GLPI»).
 
 **Migración GLPI** (`inventario.migracion.*`, servicio `MigracionGlpi`, tabla
 `migracion_glpi_equipos`) es **provisoria**: congela la lista del GLPI en
-retiro y mide cuántos llegaron a Helpdesk. Al terminar la migración se quita
+retiro y mide cuántos llegaron a Helpdesk. Los registros viejos de lo ya
+migrado (por serial o UUID) se mandan a la papelera de glpi.verfrut.cl por su
+API: `GlpiApi` acepta el destino `verfrut`, con App-Token en Configuración
+(`glpiver_api_*`) y token personal en `users.glpi_viejo_api_token`, todo
+provisorio. Al terminar la migración se quita
 `en_retiro`/el GLPI viejo de la configuración y se borran módulo, tabla y
 código. **Asignación rápida** (`inventario.asignacion.*`,
 `AsignacionEquipos`) asigna personas de Entra ID a equipos de Helpdesk con

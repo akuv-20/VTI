@@ -779,6 +779,35 @@
                             <input type="password" name="glpi_db_password" class="form-control form-control-sm"
                                    placeholder="••••••••" autocomplete="new-password">
                         </div>
+
+                        <div class="col-12 pt-2 border-top">
+                            <div class="fw-semibold" style="font-size:.85rem">API REST (provisoria, migración)</div>
+                            <div class="text-muted" style="font-size:.78rem">
+                                La usa <strong>Inventario TI → Migración GLPI</strong> para mandar a la papelera de este GLPI
+                                los equipos que ya están en Helpdesk. Cada persona pone su propio token personal de este GLPI;
+                                aquí va solo el App-Token del cliente de API (GLPI → Configuración → General → API).
+                                Se quita al terminar la migración.
+                            </div>
+                        </div>
+                        <div class="col-md-7">
+                            <label class="form-label fw-semibold" style="font-size:.83rem">URL de la API</label>
+                            <input type="url" name="glpiver_api_url" class="form-control form-control-sm"
+                                   value="{{ old('glpiver_api_url', $glpiCfg['api_url']) }}"
+                                   placeholder="https://glpi.verfrut.cl/apirest.php">
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label fw-semibold" style="font-size:.83rem">
+                                App-Token
+                                @if($glpiCfg['api_app_token_guardado'])
+                                    <span class="badge text-bg-success fw-normal">guardado</span>
+                                @else
+                                    <span class="badge text-bg-warning fw-normal">falta</span>
+                                @endif
+                            </label>
+                            <input type="password" name="glpiver_api_app_token" class="form-control form-control-sm"
+                                   placeholder="{{ $glpiCfg['api_app_token_guardado'] ? 'dejar en blanco para mantener el actual' : 'pegar el App-Token' }}"
+                                   autocomplete="new-password">
+                        </div>
                     </div>
 
                     @error('glpi_db_host') <div class="text-danger mt-2" style="font-size:.8rem">{{ $message }}</div> @enderror
