@@ -71,6 +71,30 @@ class GlpiApi
         return preg_replace('#/(apirest\.php|api\.php(/v\d[\d.]*)?)$#', '', self::urlApi($destino));
     }
 
+    /**
+     * Comprueba un App-Token sin credenciales de nadie: GLPI revisa el
+     * App-Token (y la IP del cliente de API) antes que el login, así que un
+     * `initSession` sin usuario responde «falta el login» si el App-Token
+     * sirve. Devuelve null si sirve, el motivo si no, y lanza excepción si no
+     * se pudo preguntar (GLPI caído, URL mala).
+     */
+    public static function probarAppToken(string $urlApi, string $appToken): ?string
+    {
+        $resp = Http::timeout(self::TIMEOUT)->acceptJson()
+            ->withHeaders(['App-Token' => $appToken])
+            ->get(rtrim($urlApi, '/') . '/initSession');
+
+        $codigo = is_array($resp->json()) ? ($resp->json()[0] ?? null) : null;
+
+        return match ($codigo) {
+            'ERROR_LOGIN_PARAMETERS_MISSING'  => null,
+            'ERROR_WRONG_APP_TOKEN_PARAMETER' => 'GLPI no reconoce ese App-Token: cópialo de nuevo desde Configuración → General → API → el cliente de API.',
+            'ERROR_NOT_ALLOWED_IP'            => 'El cliente de API de ese App-Token no permite la IP de este servidor: quítale la restricción de IP o usa otro cliente.',
+            default => throw new \RuntimeException('No se pudo comprobar el App-Token: '
+                . ($codigo ?? 'GLPI respondió HTTP ' . $resp->status() . ' en ' . parse_url($urlApi, PHP_URL_HOST)) . '.'),
+        };
+    }
+
     private function url(string $ruta): string
     {
         return self::urlApi($this->destino) . '/' . ltrim($ruta, '/');

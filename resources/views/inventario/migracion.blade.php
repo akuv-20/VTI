@@ -50,6 +50,8 @@
 .mg-token { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem .8rem; flex:1; }
 .mg-token > span { flex:1; min-width:260px; }
 .mg-token input { width:280px; }
+.mg-token-error { flex-basis:100%; color:var(--vti-p-rojo-tx, #b91c1c); background:var(--vti-p-rojo, #fef2f2);
+    border:1px solid var(--vti-p-rojo-bd, #fecaca); border-radius:8px; padding:.45rem .7rem; font-weight:500; }
 </style>
 
 <div class="container-fluid vti-page">
@@ -157,9 +159,12 @@
                                 (<a href="{{ $urlViejo }}/front/preference.php" target="_blank" rel="noopener">Mis preferencias</a> → Claves de acceso remoto → Token de API).
                                 El borrado queda a tu nombre en el historial de allá.</span>
                             <div class="d-flex gap-2">
-                                <input type="password" name="token_viejo" class="form-control form-control-sm" placeholder="Token de API de {{ $origen->host() }}" autocomplete="off" required minlength="20">
+                                <input type="password" name="token_viejo" class="form-control form-control-sm @error('token_viejo') is-invalid @enderror" placeholder="Token de API de {{ $origen->host() }}" autocomplete="off" required minlength="20">
                                 <button class="btn btn-sm btn-primary text-nowrap">Guardar token</button>
                             </div>
+                            @error('token_viejo')
+                                <div class="mg-token-error"><i class="bi bi-exclamation-octagon-fill"></i> {{ $message }}</div>
+                            @enderror
                         </form>
                     @else
                         <i class="bi bi-trash3"></i>

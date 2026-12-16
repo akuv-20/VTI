@@ -25,6 +25,15 @@ class GlpiApiException extends \RuntimeException
             || ($this->estadoHttp === 401 && $this->codigoGlpi !== 'ERROR_WRONG_APP_TOKEN_PARAMETER');
     }
 
+    /**
+     * Lo rechazado es el App-Token global (o la IP de este servidor en el
+     * cliente de API), no el token de la persona: lo corrige un admin.
+     */
+    public function esAppTokenMalo(): bool
+    {
+        return in_array($this->codigoGlpi, ['ERROR_WRONG_APP_TOKEN_PARAMETER', 'ERROR_NOT_ALLOWED_IP', 'ERROR_APP_TOKEN_PARAMETERS_MISSING'], true);
+    }
+
     /** El perfil de GLPI del usuario no tiene el derecho para esa operación. */
     public function esFaltaDePermiso(): bool
     {

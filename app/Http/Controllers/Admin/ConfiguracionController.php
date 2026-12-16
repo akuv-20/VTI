@@ -264,11 +264,11 @@ class ConfiguracionController extends Controller
             // papelera los registros viejos. Se quita junto con ese módulo.
             $request->validate(['glpiver_api_url' => 'nullable|url|max:255']);
             Configuracion::set('glpiver_api_url', rtrim(trim((string) $request->input('glpiver_api_url')), '/') ?: \App\Services\GlpiApi::DESTINOS['verfrut'][1]);
-            if ($request->filled('glpiver_api_app_token')) {
-                Configuracion::set('glpiver_api_app_token', trim($request->input('glpiver_api_app_token')));
-            }
+            $aviso = $this->guardarAppToken($request, 'glpiver_api_app_token', \App\Services\GlpiApi::urlApi('verfrut'));
 
-            return back()->with('success', 'Configuración de BD GLPI guardada.');
+            return $aviso
+                ? back()->with('warning', 'Configuración de BD GLPI guardada. ' . $aviso)
+                : back()->with('success', 'Configuración de BD GLPI guardada.');
         }
 
         // ── GLPI Unifrutti (Helpdesk) Base de Datos ──────────────────────────
@@ -295,11 +295,11 @@ class ConfiguracionController extends Controller
             $request->validate(['glpiuni_api_url' => 'nullable|url|max:255']);
             Configuracion::set('glpiuni_api_url', rtrim(trim((string) $request->input('glpiuni_api_url')), '/') ?: \App\Services\GlpiApi::URL_POR_DEFECTO);
 
-            if ($request->filled('glpiuni_api_app_token')) {
-                Configuracion::set('glpiuni_api_app_token', trim($request->input('glpiuni_api_app_token')));
-            }
+            $aviso = $this->guardarAppToken($request, 'glpiuni_api_app_token', \App\Services\GlpiApi::urlApi('unifrutti'));
 
-            return back()->with('success', 'Configuración de BD GLPI Unifrutti guardada.');
+            return $aviso
+                ? back()->with('warning', 'Configuración de BD GLPI Unifrutti guardada. ' . $aviso)
+                : back()->with('success', 'Configuración de BD GLPI Unifrutti guardada.');
         }
 
         // ── Active Directory secundario (Grupo Verfrut Perú) ────────────────
@@ -637,5 +637,29 @@ class ConfiguracionController extends Controller
         } catch (\Throwable $e) {
             return response()->json(['ok' => false, 'message' => $e->getMessage()]);
         }
+    }
+
+    /**
+     * Guarda un App-Token de la API de GLPI solo si GLPI lo reconoce: uno malo
+     * hace fallar a todos los usuarios con un error que parece culpa de su
+     * token personal. Si GLPI no contesta se guarda igual, avisando. Devuelve
+     * el aviso para mostrar, o null si no hubo nada que decir.
+     */
+    private function guardarAppToken(Request $request, string $clave, string $urlApi): ?string
+    {
+        if (!$request->filled($clave)) return null;
+        $token = trim($request->input($clave));
+
+        try {
+            $motivo = \App\Services\GlpiApi::probarAppToken($urlApi, $token);
+        } catch (\Throwable $e) {
+            Configuracion::set($clave, $token);
+            return 'El App-Token se guardó sin comprobar. ' . $e->getMessage();
+        }
+
+        if ($motivo) return 'El App-Token NO se guardó (se mantiene el anterior). ' . $motivo;
+
+        Configuracion::set($clave, $token);
+        return null;
     }
 }

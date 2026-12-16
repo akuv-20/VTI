@@ -125,6 +125,7 @@ class MigracionController extends Controller
             $r = $mig->mandarAPapelera(new GlpiApi($token, 'verfrut'), $candidatos);
         } catch (GlpiApiException $e) {
             report($e);
+            if ($e->esAppTokenMalo()) return back()->with('error', $this->msgAppTokenMalo($e));
             if ($e->esTokenInvalido()) {
                 $request->user()->forceFill(['glpi_viejo_api_token' => null])->save();
                 return back()->with('error', 'El GLPI viejo ya no reconoce tu token: ingresa uno nuevo.');
@@ -163,9 +164,11 @@ class MigracionController extends Controller
         try {
             $dueno = (new GlpiApi($token, 'verfrut'))->idUsuario();
         } catch (GlpiApiException $e) {
-            return back()->withErrors(['token_viejo' => $e->esTokenInvalido()
-                ? 'El GLPI viejo no reconoce ese token. Revisa que esté completo y que hayas guardado los cambios en GLPI después de generarlo.'
-                : $e->getMessage()]);
+            return back()->withErrors(['token_viejo' => match (true) {
+                $e->esAppTokenMalo()  => $this->msgAppTokenMalo($e),
+                $e->esTokenInvalido() => 'El GLPI viejo no reconoce ese token. Revisa que esté completo y que hayas guardado los cambios en GLPI después de generarlo.',
+                default               => $e->getMessage(),
+            }]);
         } catch (\Throwable $e) {
             report($e);
             return back()->withErrors(['token_viejo' => 'No se pudo conectar con el GLPI viejo.']);
@@ -178,6 +181,15 @@ class MigracionController extends Controller
         $request->user()->forceFill(['glpi_viejo_api_token' => $token])->save();
 
         return back()->with('success', 'Token del GLPI viejo guardado. Ya puedes mandar equipos a la papelera desde aquí.');
+    }
+
+    private function msgAppTokenMalo(GlpiApiException $e): string
+    {
+        $host = parse_url(GlpiApi::urlApi('verfrut'), PHP_URL_HOST);
+
+        return $e->codigoGlpi === 'ERROR_NOT_ALLOWED_IP'
+            ? "El cliente de API de {$host} no permite la IP de este servidor. No es tu token: un admin debe quitarle la restricción de IP o usar otro cliente en Admin → Configuración → «BD GLPI»."
+            : "{$host} rechaza el App-Token guardado en Admin → Configuración → «BD GLPI». No es tu token: un admin debe pegar ahí el App-Token correcto.";
     }
 
     private function esDeLaPersona(MigracionGlpi $mig, int $glpiId, $usuario): bool
