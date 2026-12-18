@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Configuracion;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 
 /**
  * Cliente de la API REST (v1, `apirest.php`) del GLPI de Unifrutti.
@@ -127,9 +128,37 @@ class GlpiApi
 
         $cuerpo  = $resp->json();
         $codigo  = is_array($cuerpo) ? ($cuerpo[0] ?? null) : null;
-        $mensaje = is_array($cuerpo) ? ($cuerpo[1] ?? $resp->body()) : $resp->body();
+        $mensaje = is_array($cuerpo) && is_string($cuerpo[1] ?? null)
+            ? $cuerpo[1]
+            // No es un error de GLPI sino del servidor web (HTML de Apache, un
+            // proxy…): se deja legible en vez de pegar la página entera.
+            : 'HTTP ' . $resp->status() . ' ' . Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags(preg_replace(['#<title>.*?</title>#is', '/</', '/>/'], ['', ' <', '> '], $resp->body())))), 160);
 
         throw new GlpiApiException("GLPI rechazó «{$accion}»: {$mensaje}", $codigo, $resp->status());
+    }
+
+    /**
+     * Motivo legible de un fallo que no es una respuesta de GLPI (no conecta,
+     * certificado, DNS…). Sirve para mostrarlo: no lleva tokens, que van en
+     * las cabeceras y no en el mensaje.
+     */
+    public static function motivoConexion(\Throwable $e, string $destino = 'unifrutti'): string
+    {
+        $host = parse_url(self::urlApi($destino), PHP_URL_HOST);
+        $msg  = $e->getMessage();
+
+        $causa = match (true) {
+            str_contains($msg, 'Could not resolve host')                    => 'el servidor no resuelve el nombre',
+            str_contains($msg, 'timed out') || str_contains($msg, 'Timeout') => 'no respondió a tiempo',
+            str_contains($msg, 'Connection refused')                         => 'rechazó la conexión',
+            str_contains($msg, 'Failed to connect')                          => 'no se pudo abrir la conexión',
+            str_contains($msg, 'SSL') || str_contains($msg, 'certificate')   => 'falló el certificado TLS',
+            default                                                          => null,
+        };
+        // El mensaje de cURL trae la URL completa: basta con la parte útil.
+        $detalle = Str::limit(preg_replace('#\s*\(see https?://\S+\)|\s*for https?://\S+#', '', $msg), 180);
+
+        return "No se pudo conectar con {$host}" . ($causa ? ": {$causa}" : '') . ". Detalle: {$detalle}";
     }
 
     /* ── Sesión ───────────────────────────────────────────────────────────── */

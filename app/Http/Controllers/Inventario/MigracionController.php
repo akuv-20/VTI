@@ -135,7 +135,7 @@ class MigracionController extends Controller
                 : 'GLPI rechazó el borrado: ' . $e->getMessage());
         } catch (\Throwable $e) {
             report($e);
-            return back()->with('error', 'No se pudo conectar con el GLPI viejo.');
+            return back()->with('error', GlpiApi::motivoConexion($e, 'verfrut'));
         }
 
         $n = count($r['ok']);
@@ -171,7 +171,7 @@ class MigracionController extends Controller
             }]);
         } catch (\Throwable $e) {
             report($e);
-            return back()->withErrors(['token_viejo' => 'No se pudo conectar con el GLPI viejo.']);
+            return back()->withErrors(['token_viejo' => GlpiApi::motivoConexion($e, 'verfrut')]);
         }
 
         if (!$this->esDeLaPersona($mig, $dueno, $request->user())) {
@@ -187,9 +187,13 @@ class MigracionController extends Controller
     {
         $host = parse_url(GlpiApi::urlApi('verfrut'), PHP_URL_HOST);
 
-        return $e->codigoGlpi === 'ERROR_NOT_ALLOWED_IP'
-            ? "El cliente de API de {$host} no permite la IP de este servidor. No es tu token: un admin debe quitarle la restricción de IP o usar otro cliente en Admin → Configuración → «BD GLPI»."
-            : "{$host} rechaza el App-Token guardado en Admin → Configuración → «BD GLPI». No es tu token: un admin debe pegar ahí el App-Token correcto.";
+        // El texto de GLPI va al final: en el de la IP dice cuál es la que rechaza.
+        $glpi = Str::after($e->getMessage(), '»: ');
+
+        return ($e->codigoGlpi === 'ERROR_NOT_ALLOWED_IP'
+            ? "El cliente de API de {$host} no permite la IP de este servidor. No es tu token: un admin debe quitarle la restricción de IP en GLPI (Configuración → General → API) o pegar el App-Token de un cliente sin restricción en Admin → Configuración → «BD GLPI»."
+            : "{$host} rechaza el App-Token guardado en Admin → Configuración → «BD GLPI». No es tu token: un admin debe pegar ahí el App-Token correcto.")
+            . " (GLPI: {$glpi})";
     }
 
     private function esDeLaPersona(MigracionGlpi $mig, int $glpiId, $usuario): bool
