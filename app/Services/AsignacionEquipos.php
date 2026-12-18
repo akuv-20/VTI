@@ -169,13 +169,33 @@ class AsignacionEquipos
         return app(InventarioUnificado::class)->visibles()->where('fuente', $clave)->values();
     }
 
-    /** id en Helpdesk => usuario que tenía en el GLPI viejo (de la migración). */
+    /**
+     * id en Helpdesk => usuario que tiene en el GLPI viejo. La tabla de la
+     * migración solo dice qué registro viejo corresponde a cada equipo: el
+     * usuario se lee en vivo del GLPI viejo (la misma caché de 5 minutos del
+     * inventario), porque esa tabla se refresca solo al abrir Migración GLPI
+     * y un cambio hecho allá no se veía aquí. Lo guardado en la tabla queda
+     * de respaldo para el registro que ya se mandó a la papelera o si el GLPI
+     * viejo no responde.
+     */
     public function usuariosAnteriores(): array
     {
         if (!Schema::hasTable('migracion_glpi_equipos')) return [];
 
-        return MigracionGlpiEquipo::whereNotNull('helpdesk_id')->whereNotNull('usuario_origen')
-            ->pluck('usuario_origen', 'helpdesk_id')->all();
+        $enVivo = [];
+        if ($origen = FuenteGlpi::enRetiro()) {
+            $r = app(InventarioUnificado::class)->crudo($origen);
+            if ($r['ok']) foreach ($r['filas'] as $f) $enVivo[$f['id']] = $f['usuario'];
+        }
+
+        $anteriores = [];
+        foreach (MigracionGlpiEquipo::whereNotNull('helpdesk_id')->get(['helpdesk_id', 'origen_id', 'usuario_origen']) as $m) {
+            // En vivo manda aunque venga vacío: le quitaron el usuario allá.
+            $usuario = array_key_exists($m->origen_id, $enVivo) ? $enVivo[$m->origen_id] : $m->usuario_origen;
+            if ($usuario) $anteriores[$m->helpdesk_id] = $usuario;
+        }
+
+        return $anteriores;
     }
 
     /* ── Sugerencias ─────────────────────────────────────────────────────── */
