@@ -170,32 +170,59 @@ class AsignacionEquipos
     }
 
     /**
-     * id en Helpdesk => usuario que tiene en el GLPI viejo. La tabla de la
-     * migración solo dice qué registro viejo corresponde a cada equipo: el
-     * usuario se lee en vivo del GLPI viejo (la misma caché de 5 minutos del
-     * inventario), porque esa tabla se refresca solo al abrir Migración GLPI
-     * y un cambio hecho allá no se veía aquí. Lo guardado en la tabla queda
-     * de respaldo para el registro que ya se mandó a la papelera o si el GLPI
-     * viejo no responde.
+     * id en Helpdesk => ['usuario' => …, 'contact' => …] que tiene en el GLPI
+     * viejo. La tabla de la migración solo dice qué registro viejo corresponde
+     * a cada equipo: los datos se leen en vivo del GLPI viejo (la misma caché
+     * de 5 minutos del inventario), porque esa tabla se refresca solo al abrir
+     * Migración GLPI y un cambio hecho allá no se veía aquí. Lo guardado en la
+     * tabla queda de respaldo para el registro que ya se mandó a la papelera
+     * o si el GLPI viejo no responde.
+     *
+     * El `contact` sirve cuando el de Helpdesk viene vacío: el agente
+     * inventarió sin nadie con la sesión de Windows abierta.
+     *
+     * @return array<int, array{usuario: ?string, contact: ?string}>
      */
-    public function usuariosAnteriores(): array
+    public function anteriores(): array
     {
         if (!Schema::hasTable('migracion_glpi_equipos')) return [];
 
         $enVivo = [];
         if ($origen = FuenteGlpi::enRetiro()) {
             $r = app(InventarioUnificado::class)->crudo($origen);
-            if ($r['ok']) foreach ($r['filas'] as $f) $enVivo[$f['id']] = $f['usuario'];
+            if ($r['ok']) foreach ($r['filas'] as $f) $enVivo[$f['id']] = $f;
         }
 
-        $anteriores = [];
-        foreach (MigracionGlpiEquipo::whereNotNull('helpdesk_id')->get(['helpdesk_id', 'origen_id', 'usuario_origen']) as $m) {
+        $anteriores = $deVivo = [];
+        foreach (MigracionGlpiEquipo::whereNotNull('helpdesk_id')->get(['helpdesk_id', 'origen_id', 'usuario_origen', 'contact']) as $m) {
+            $vivo = $enVivo[$m->origen_id] ?? null;
+            // Un equipo puede tener varios registros viejos (uno ya en la
+            // papelera): el vivo manda sobre lo guardado.
+            if (!$vivo && isset($deVivo[$m->helpdesk_id])) continue;
+
             // En vivo manda aunque venga vacío: le quitaron el usuario allá.
-            $usuario = array_key_exists($m->origen_id, $enVivo) ? $enVivo[$m->origen_id] : $m->usuario_origen;
-            if ($usuario) $anteriores[$m->helpdesk_id] = $usuario;
+            $datos = $vivo
+                ? ['usuario' => $vivo['usuario'] ?: null, 'contact' => trim($vivo['contact']) ?: null]
+                : ['usuario' => $m->usuario_origen, 'contact' => $m->contact];
+            if ($vivo) $deVivo[$m->helpdesk_id] = true;
+
+            if ($datos['usuario'] || $datos['contact']) $anteriores[$m->helpdesk_id] = $datos;
+            elseif ($vivo) unset($anteriores[$m->helpdesk_id]);
         }
 
         return $anteriores;
+    }
+
+    /**
+     * El login con que sugerir: el usuario alternativo de Helpdesk o, si
+     * viene vacío, el del GLPI viejo. [texto, ¿es del viejo?].
+     */
+    public static function alternativo(object $equipo, ?array $anterior): array
+    {
+        $propio = trim((string) $equipo->usuario_alternativo);
+        if ($propio !== '' || empty($anterior['contact'])) return [$propio, false];
+
+        return [$anterior['contact'], true];
     }
 
     /* ── Sugerencias ─────────────────────────────────────────────────────── */
@@ -204,9 +231,11 @@ class AsignacionEquipos
      * Hasta tres personas de Entra ID para un equipo, de la más probable a la
      * menos: [['usuario' => [...], 'puntaje' => 0-100, 'por' => texto], …].
      */
-    public function sugerencias(object $equipo, ?string $usuarioAnterior = null): array
+    public function sugerencias(object $equipo, ?array $datosAnteriores = null): array
     {
-        $login = self::login((string) $equipo->usuario_alternativo);
+        [$alternativo, $delViejo] = self::alternativo($equipo, $datosAnteriores);
+        $login = self::login($alternativo);
+        $usuarioAnterior = $datosAnteriores['usuario'] ?? null;
         $anterior = $usuarioAnterior ? self::palabras($usuarioAnterior) : [];
 
         if ($login === '' && !$anterior) return [];
@@ -214,6 +243,7 @@ class AsignacionEquipos
         $candidatos = [];
         foreach ($this->directorio() as $u) {
             [$p, $por] = $login !== '' ? self::puntajeLogin($login, $u) : [0, ''];
+            if ($p && $delViejo) $por .= ' (alternativo del GLPI viejo)';
 
             if ($anterior) {
                 $comunes = count(array_intersect($anterior, $u['n_todo']));

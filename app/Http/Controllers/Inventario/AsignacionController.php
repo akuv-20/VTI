@@ -45,8 +45,10 @@ class AsignacionController extends BaseController
             'con'   => $delDominio->where('users_id', '>', 0),
             default => $delDominio,
         };
-        // Los que tienen un login reconocible primero: son los que se resuelven con un clic.
-        $lista = $lista->sortBy(fn($e) => (AsignacionEquipos::login((string) $e->usuario_alternativo) === '' ? '1' : '0') . strtoupper($e->nombre_equipo))->values();
+        // Los que tienen un login reconocible primero (el de Helpdesk o, si viene
+        // vacío, el del GLPI viejo): son los que se resuelven con un clic.
+        $anteriores = $svc->anteriores();
+        $lista = $lista->sortBy(fn($e) => (AsignacionEquipos::login(AsignacionEquipos::alternativo($e, $anteriores[$e->id] ?? null)[0]) === '' ? '1' : '0') . strtoupper($e->nombre_equipo))->values();
 
         $pagina = LengthAwarePaginator::resolveCurrentPage();
         $filas  = new LengthAwarePaginator($lista->forPage($pagina, 25)->values(), $lista->count(), 25, $pagina,
@@ -54,7 +56,6 @@ class AsignacionController extends BaseController
 
         $errorEntra  = null;
         $sugerencias = [];
-        $anteriores  = $svc->usuariosAnteriores();
         try {
             foreach ($filas as $e) {
                 $sugerencias[$e->id] = $svc->sugerencias($e, $anteriores[$e->id] ?? null);

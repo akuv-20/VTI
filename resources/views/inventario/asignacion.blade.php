@@ -21,6 +21,7 @@
 .as-tabla .as-col-alt { width:240px; min-width:190px; max-width:260px; }
 .as-tabla .as-col-asignar { min-width:340px; }
 .as-logins { display:flex; flex-wrap:wrap; gap:.25rem; }
+.as-viejo .as-login { border-style:dashed; color:var(--vti-suave, #64748b); }
 .as-mas { width:100%; }
 .as-mas summary { width:100%; cursor:pointer; font-size:.72rem; font-weight:600; color:var(--vti-marca); list-style:none; }
 .as-mas summary::-webkit-details-marker { display:none; }
@@ -102,9 +103,12 @@ tr.as-ocupado { opacity:.55; pointer-events:none; }
                 <tbody>
                 @forelse($filas as $e)
                     @php
-                        $login = \App\Services\AsignacionEquipos::login((string) $e->usuario_alternativo);
+                        $ant   = $anteriores[$e->id] ?? null;
+                        // Vacío en Helpdesk (inventario sin sesión de Windows): se muestra el del GLPI viejo.
+                        [$alternativo, $altViejo] = \App\Services\AsignacionEquipos::alternativo($e, $ant);
+                        $login = \App\Services\AsignacionEquipos::login($alternativo);
                         $sug   = $sugerencias[$e->id] ?? [];
-                        $logins = collect(preg_split('/[\/,;]+/', (string) $e->usuario_alternativo))
+                        $logins = collect(preg_split('/[\/,;]+/', $alternativo))
                             ->map(fn ($l) => trim($l))->filter()->unique()->values();
                     @endphp
                     <tr data-equipo="{{ $e->id }}" data-nombre="{{ $e->nombre_equipo }}">
@@ -117,10 +121,10 @@ tr.as-ocupado { opacity:.55; pointer-events:none; }
                             </span>
                         </td>
                         <td>
-                            @if($e->usuario_alternativo)
+                            @if($alternativo !== '')
                                 {{-- Un servidor puede traer decenas de cuentas pegadas con «/»:
                                      se muestran una por una y, pasadas 3, el resto se despliega. --}}
-                                <div class="as-logins" title="{{ $e->usuario_alternativo }}">
+                                <div class="as-logins {{ $altViejo ? 'as-viejo' : '' }}" title="{{ $altViejo ? 'Vacío en ' . $fuente->label() . ' (inventariado sin sesión de Windows); este es el del GLPI viejo: ' : '' }}{{ $alternativo }}">
                                     @foreach($logins->take(3) as $l)<span class="as-login">{{ $l }}</span>@endforeach
                                     @if($logins->count() > 3)
                                         <details class="as-mas">
@@ -129,12 +133,13 @@ tr.as-ocupado { opacity:.55; pointer-events:none; }
                                         </details>
                                     @endif
                                 </div>
+                                @if($altViejo)<span class="sub"><i class="bi bi-clock-history"></i> alternativo del GLPI viejo (vacío en {{ $fuente->label() }})</span>@endif
                                 @if($login === '')<span class="sub">login genérico: sin pista</span>@endif
                             @else
                                 <span class="text-muted">—</span>
                             @endif
-                            @if($anteriores[$e->id] ?? null)
-                                <span class="sub" title="Usuario que tenía en el GLPI viejo"><i class="bi bi-clock-history"></i> {{ $anteriores[$e->id] }}</span>
+                            @if($ant['usuario'] ?? null)
+                                <span class="sub" title="Usuario que tiene en el GLPI viejo"><i class="bi bi-clock-history"></i> {{ $ant['usuario'] }}</span>
                             @endif
                         </td>
                         @if($asignado !== 'sin')
