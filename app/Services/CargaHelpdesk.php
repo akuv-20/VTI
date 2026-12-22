@@ -197,9 +197,10 @@ class CargaHelpdesk
      * que se eligió en la pantalla; si no, la única del mismo nombre
      * («Zona Centro > Planta Rapel» → «Chile > Plantas > Planta Rapel»).
      *
+     * @param  Collection|null $nombres ubicaciones viejas; sin ella, las de los equipos por cargar
      * @return array<string, int|null>
      */
-    public function ubicaciones(): array
+    public function ubicaciones(?Collection $nombres = null): array
     {
         $destino  = $this->ubicacionesHelpdesk();
         $elegidas = json_decode((string) Configuracion::get(self::CLAVE_UBICACIONES), true) ?: [];
@@ -207,9 +208,10 @@ class CargaHelpdesk
         $porHoja  = $destino->keys()->groupBy(fn($id) => $hoja($destino[$id]));
 
         $out = [];
-        foreach ($this->candidatos()->pluck('ubicacion')->filter()->unique()->sort() as $u) {
+        foreach (($nombres ?? $this->candidatos()->pluck('ubicacion'))->filter()->unique()->sort() as $u) {
             $iguales = $porHoja->get($hoja($u));
-            $id = array_key_exists($u, $elegidas)
+            // Un «sin ubicación» guardado no cuenta: después pudo crearse la que faltaba.
+            $id = !empty($elegidas[$u])
                 ? (int) $elegidas[$u]
                 : ($iguales && $iguales->count() === 1 ? (int) $iguales[0] : 0);
             $out[$u] = $id && isset($destino[$id]) ? $id : null;
@@ -218,9 +220,20 @@ class CargaHelpdesk
         return $out;
     }
 
-    /** @param array<string,int> $elegidas ubicación vieja => id en Helpdesk (0 = sin ubicación) */
-    public function guardarUbicaciones(array $elegidas): void
+    /**
+     * Guarda lo elegido en pantalla.
+     *
+     * @param array<string,int> $porHash md5(ubicación vieja) => id en Helpdesk (0 = sin ubicación)
+     * @param string[]          $nombres las ubicaciones viejas que se mostraban
+     */
+    public function guardarElegidas(array $porHash, array $nombres): void
     {
+        $elegidas = [];
+        foreach ($nombres as $u) {
+            if (isset($porHash[md5($u)])) $elegidas[$u] = (int) $porHash[md5($u)];
+        }
+        if (!$elegidas) return;
+
         $antes = json_decode((string) Configuracion::get(self::CLAVE_UBICACIONES), true) ?: [];
         Configuracion::set(self::CLAVE_UBICACIONES, json_encode($elegidas + $antes, JSON_UNESCAPED_UNICODE));
     }

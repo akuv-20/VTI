@@ -26,6 +26,8 @@ use App\Http\Controllers\RoamingController;
 use App\Http\Controllers\EquipoController;
 use App\Http\Controllers\CreacionRapidaController;
 use App\Http\Controllers\Inventario\SelectorController as InvSelectorController;
+use App\Http\Controllers\Inventario\CompletitudController as InvCompletitudController;
+use App\Http\Controllers\Inventario\UbicacionesHelpdeskController as InvUbicacionesHelpdeskController;
 use App\Http\Controllers\Inventario\EquipoController as InvEquipoController;
 use App\Http\Controllers\Inventario\DashboardController as InvDashboardController;
 use App\Http\Controllers\Inventario\CruceController as InvCruceController;
@@ -263,6 +265,7 @@ Route::middleware(['auth', 'can:acceso_enlaces'])->prefix('enlaces')->name('enla
 Route::middleware(['auth', 'can:acceso_inventario'])->name('inventario.todos.')->group(function () {
     Route::get('inventario/dashboard',                    [InvDashboardController::class, 'index'])->name('dashboard');
     Route::get('inventario/equipos',                      [InvEquipoController::class, 'index'])->name('equipos');
+    Route::get('inventario/completitud',                  [InvCompletitudController::class, 'index'])->name('completitud');
     Route::post('inventario/equipos/actualizar',          [InvEquipoController::class, 'refrescar'])->name('refrescar');
     Route::get('inventario/equipos/{fuente}/{id}',        [InvEquipoController::class, 'show'])->whereNumber('id')->name('equipos.show');
     Route::post('inventario/equipos/{fuente}/{id}/acta',  [InvActaController::class, 'store'])->whereNumber('id')->name('actas.store');
@@ -319,6 +322,8 @@ Route::middleware(['auth', 'can:acceso_inventario_migracion'])->prefix('inventar
     Route::post('token',              [InvMigracionController::class, 'guardarToken'])->name('token');
     Route::get('cargar',              [InvCargaHelpdeskController::class, 'index'])->name('cargar');
     Route::post('cargar',             [InvCargaHelpdeskController::class, 'cargar'])->name('cargar.enviar');
+    Route::get('ubicaciones',         [InvUbicacionesHelpdeskController::class, 'index'])->name('ubicaciones');
+    Route::post('ubicaciones',        [InvUbicacionesHelpdeskController::class, 'copiar'])->name('ubicaciones.copiar');
 });
 
 // Asignación rápida de usuarios de Entra ID a los equipos de Helpdesk.

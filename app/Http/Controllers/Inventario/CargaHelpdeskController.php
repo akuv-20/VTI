@@ -15,6 +15,8 @@ use Illuminate\Support\Facades\Cache;
  */
 class CargaHelpdeskController extends Controller
 {
+    use RespondeTandas;
+
     private const GRUPOS = [
         'todos'       => 'Todos',
         'pendiente'   => 'Todavía reportan',
@@ -85,25 +87,19 @@ class CargaHelpdeskController extends Controller
             'equipos.required' => 'Marca al menos un equipo.',
         ]);
 
-        $detener = fn(string $motivo, array $r = []) => response()->json($r + ['ok' => [], 'errores' => (object) [], 'sinCatalogo' => []] + ['detener' => $motivo]);
-
         $token = $request->user()->glpi_api_token;
         if (!$token || !GlpiApi::configurada()) {
-            return $detener('Falta tu token de Helpdesk (o el App-Token en Admin → Configuración).');
+            return $this->detener('Falta tu token de Helpdesk (o el App-Token en Admin → Configuración).');
         }
 
         // Dos envíos a la vez cargarían lo mismo dos veces.
         $candado = Cache::lock('carga_helpdesk_lock', 180);
-        if (!$candado->get()) return $detener('Ya hay una carga en curso: espera a que termine.');
+        if (!$candado->get()) return $this->detener('Ya hay una carga en curso: espera a que termine.');
 
         @set_time_limit(180);
         try {
             if ($request->boolean('inicio')) {
-                $elegidas = [];
-                foreach (array_keys($svc->ubicaciones()) as $u) {
-                    if (isset($datos['ubicacion'][md5($u)])) $elegidas[$u] = (int) $datos['ubicacion'][md5($u)];
-                }
-                if ($elegidas) $svc->guardarUbicaciones($elegidas);
+                $svc->guardarElegidas($datos['ubicacion'] ?? [], array_keys($svc->ubicaciones()));
 
                 // Con lo que hay ahora en los dos GLPI, no con lo de hace cinco minutos.
                 $mig->sincronizar(forzar: true);
@@ -116,7 +112,7 @@ class CargaHelpdeskController extends Controller
                 : $svc->cargar(new GlpiApi($token), $equipos, $request->user()->name);
         } catch (\Throwable $e) {
             report($e);
-            return $detener('No se pudieron leer los dos GLPI. ' . class_basename($e));
+            return $this->detener('No se pudieron leer los dos GLPI. ' . class_basename($e));
         } finally {
             $candado->release();
         }
@@ -124,21 +120,7 @@ class CargaHelpdeskController extends Controller
         foreach ($pedidos->diff($equipos->pluck('id')) as $id) {
             $r['errores'][$id] = 'Ya está en Helpdesk o ya no está en el GLPI viejo.';
         }
-        $corte = $r['corte'];
-        unset($r['corte']);
-        $r['errores'] = (object) $r['errores'];
 
-        if (!$corte) return response()->json($r + ['detener' => null]);
-
-        if ($corte instanceof GlpiApiException && $corte->esTokenInvalido()) {
-            $request->user()->forceFill(['glpi_api_token' => null])->save();
-        }
-
-        return $detener(match (true) {
-            !$corte instanceof GlpiApiException => GlpiApi::motivoConexion($corte),
-            $corte->esTokenInvalido()           => 'Helpdesk ya no reconoce tu token: ingresa uno nuevo en Asignación rápida.',
-            $corte->esFaltaDePermiso()          => 'Tu perfil de Helpdesk no puede crear equipos.',
-            default                              => $corte->getMessage(),
-        }, $r);
+        return $this->responderTanda($request, $r, 'Tu perfil de Helpdesk no puede crear equipos.');
     }
 }

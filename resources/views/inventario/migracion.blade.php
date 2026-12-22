@@ -64,6 +64,7 @@
         </span>
         @if($origen)
             <a href="{{ route('inventario.migracion.cargar') }}" class="btn btn-primary btn-sm"><i class="bi bi-cloud-upload me-1"></i>Cargar a Helpdesk</a>
+            <a href="{{ route('inventario.migracion.ubicaciones') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-geo-alt me-1"></i>Copiar ubicaciones</a>
         @endif
         <form method="POST" action="{{ route('inventario.migracion.sincronizar') }}" class="d-inline">
             @csrf

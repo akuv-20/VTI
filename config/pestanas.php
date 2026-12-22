@@ -120,9 +120,10 @@ return [
     // «Asignación» y «Migración» tienen permiso propio (módulos aparte).
     'inventario_equipos' => [
         'nombre' => 'Inventario TI · Equipos',
-        'menu' => ['inventario.todos.equipos*', 'inventario.asignacion.*', 'inventario.migracion.*'],
+        'menu' => ['inventario.todos.equipos*', 'inventario.todos.completitud', 'inventario.asignacion.*', 'inventario.migracion.*'],
         'tabs' => [
             ['ruta' => 'inventario.todos.equipos',   'texto' => 'Equipos',           'icono' => 'bi-display-fill',     'activo' => ['inventario.todos.equipos'],  'gate' => 'acceso_inventario'],
+            ['ruta' => 'inventario.todos.completitud', 'texto' => 'Completitud',      'icono' => 'bi-clipboard2-check', 'activo' => ['inventario.todos.completitud'], 'gate' => 'acceso_inventario'],
             ['ruta' => 'inventario.asignacion.index', 'texto' => 'Asignación rápida', 'icono' => 'bi-person-plus-fill', 'activo' => ['inventario.asignacion.*'],  'gate' => 'acceso_inventario_asignacion'],
             ['ruta' => 'inventario.migracion.index', 'texto' => 'Migración GLPI',    'icono' => 'bi-box-arrow-right',  'activo' => ['inventario.migracion.*'],   'gate' => 'acceso_inventario_migracion'],
         ],

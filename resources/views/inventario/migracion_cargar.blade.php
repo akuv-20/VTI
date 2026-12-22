@@ -145,6 +145,7 @@
 @endsection
 
 @push('scripts')
+@include('inventario._tandas')
 <script>
 (function () {
     const form = document.getElementById('mc-form');
@@ -183,25 +184,10 @@
     });
     buscar.addEventListener('keydown', ev => { if (ev.key === 'Enter') ev.preventDefault(); });
 
-    // Se manda en tandas: un solo envío con todos pasaba del minuto y nginx lo cortaba (504).
     const avance = document.getElementById('mc-avance');
     const barra  = avance.querySelector('.progress-bar');
     const boton  = enviar.innerHTML;
     const equipos = n => n + (n === 1 ? ' equipo' : ' equipos');
-
-    async function mandar(tanda, inicio) {
-        const datos = new FormData();
-        datos.append('_token', form.querySelector('[name=_token]').value);
-        tanda.forEach(c => datos.append('equipos[]', c.value));
-        if (inicio) {
-            datos.append('inicio', '1');
-            form.querySelectorAll('select[name^="ubicacion"]').forEach(s => datos.append(s.name, s.value));
-        }
-        const resp = await fetch(form.action, { method: 'POST', body: datos, headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
-        if (resp.status === 401 || resp.status === 419) throw new Error('Tu sesión de VTI venció: recarga la página.');
-        if (!resp.ok) throw new Error('El servidor respondió HTTP ' + resp.status + '.');
-        return resp.json();
-    }
 
     // El resultado de cada equipo queda en su fila.
     function anotar(c, clase, texto) {
@@ -213,12 +199,10 @@
         celda.prepend(s);
     }
 
-    const avisarSalida = ev => { ev.preventDefault(); ev.returnValue = ''; };
-
     form.addEventListener('submit', async function (ev) {
         ev.preventDefault();
         if (cargando) return;
-        let cola = todos.filter(c => c.checked && !c.disabled);
+        const cola = todos.filter(c => c.checked && !c.disabled);
         const total = cola.length;
         if (!total || total > maximo) return;
         if (!confirm('¿Crear ' + equipos(total) + ' en Helpdesk? Quedan a tu nombre en el historial.')) return;
@@ -228,39 +212,23 @@
         libres.forEach(c => c.disabled = true);
         enviar.disabled = true;
         enviar.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Cargando…';
-        barra.style.width = '0';
         avance.hidden = false;
-        window.addEventListener('beforeunload', avisarSalida);
 
-        let listos = 0, malos = 0, motivo = null, inicio = true;
-        const sinCatalogo = new Set();
-        while (cola.length && !motivo) {
-            cuenta.textContent = 'Cargando ' + (total - cola.length) + ' de ' + total + '… no cierres esta página';
-            try {
-                const r = await mandar(cola.slice(0, Number(form.dataset.tanda)), inicio);
-                inicio = false;
-                const antes = cola.length;
-                cola = cola.filter(c => {
-                    if (r.ok.includes(Number(c.value))) {
-                        listos++;
-                        c.checked = false;
-                        c.dataset.hecho = '1';
-                        c.closest('tr').classList.add('mc-hecho');
-                        anotar(c, 'mc-ya', 'Cargado en Helpdesk');
-                        return false;
-                    }
-                    if (r.errores[c.value]) { malos++; anotar(c, 'mc-mal', 'No se cargó: ' + r.errores[c.value]); return false; }
-                    return true;
-                });
-                r.sinCatalogo.forEach(x => sinCatalogo.add(x));
-                motivo = r.detener || (cola.length === antes ? 'GLPI no alcanzó a responder.' : null);
-            } catch (err) {
-                motivo = err instanceof TypeError ? 'Se perdió la conexión con VTI.' : err.message;
-            }
-            barra.style.width = Math.round((total - cola.length) * 100 / total) + '%';
-        }
+        const { listos, malos, faltaron, motivo, sinCatalogo } = await vtiTandas({
+            form, cola, tanda: Number(form.dataset.tanda),
+            avance: (n, t) => {
+                barra.style.width = Math.round(n * 100 / t) + '%';
+                cuenta.textContent = 'Cargando ' + n + ' de ' + t + '… no cierres esta página';
+            },
+            bien: c => {
+                c.checked = false;
+                c.dataset.hecho = '1';
+                c.closest('tr').classList.add('mc-hecho');
+                anotar(c, 'mc-ya', 'Cargado en Helpdesk');
+            },
+            mal: (c, m) => anotar(c, 'mc-mal', 'No se cargó: ' + m),
+        });
 
-        window.removeEventListener('beforeunload', avisarSalida);
         cargando = false;
         libres.forEach(c => c.disabled = c.dataset.hecho === '1');
         enviar.innerHTML = boton;
@@ -270,9 +238,9 @@
 
         let texto = (listos ? equipos(listos) : 'Ningún equipo') + (listos <= 1 ? ' quedó cargado' : ' quedaron cargados') + ' en Helpdesk.';
         if (malos) texto += ' ' + malos + (malos === 1 ? ' no se pudo' : ' no se pudieron') + ' cargar: el motivo está en su fila.';
-        if (sinCatalogo.size) texto += ' Sin estos datos, que tu perfil no pudo crear: ' + Array.from(sinCatalogo).join(', ') + '.';
-        if (motivo) texto += ' La carga se detuvo y faltaron ' + cola.length + ': ' + motivo + ' Actualiza la lista antes de seguir; lo ya cargado no se repite.';
-        window.vtiAviso(texto, motivo ? 'error' : (malos || sinCatalogo.size ? 'aviso' : 'exito'));
+        if (sinCatalogo.length) texto += ' Sin estos datos, que tu perfil no pudo crear: ' + sinCatalogo.join(', ') + '.';
+        if (motivo) texto += ' La carga se detuvo y faltaron ' + faltaron + ': ' + motivo + ' Actualiza la lista antes de seguir; lo ya cargado no se repite.';
+        window.vtiAviso(texto, motivo ? 'error' : (malos || sinCatalogo.length ? 'aviso' : 'exito'));
     });
     pintar();
 })();

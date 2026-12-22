@@ -99,13 +99,18 @@ provisorio. **Cargar a Helpdesk** (`inventario.migracion.cargar`,
 `CargaHelpdesk`) crea allá, por la API, la ficha de lo que no llegará pronto o
 nunca tendrá agente, en tandas de 5 por `fetch` (todo junto pasaba el minuto de
 nginx: 504); queda «Cargado, falta agente» (`is_dynamic = 0`) hasta que
-el agente la adopte. Los seriales y UUID de relleno van vacíos: las reglas de
+el agente la adopte. **Copiar
+ubicaciones** (`UbicacionesHelpdesk`) pone en Helpdesk la que el equipo tenía
+allá, solo a los que no tienen; ambas comparten la tabla de equivalencias y el
+envío por tandas (`inventario/_tandas`, trait `RespondeTandas`). Los seriales y UUID de relleno van vacíos: las reglas de
 importación de GLPI cruzan por ellos. Al terminar la migración se quita
 `en_retiro`/el GLPI viejo de la configuración y se borran módulo, tabla y
 código. **Asignación rápida** (`inventario.asignacion.*`,
 `AsignacionEquipos`) asigna personas de Entra ID a equipos de Helpdesk con
 sugerencias por el `contact` del equipo; si la persona no tiene usuario en
-GLPI, lo crea por la API (nombre = UPN).
+GLPI, lo crea por la API (nombre = UPN). **Completitud** (`inventario.todos.completitud`)
+cuenta lo que le falta a cada equipo (usuario, ubicación, usuario alternativo,
+agente hace 60 días) y mira solo Helpdesk, sin los de etiquetado.
 
 ### Permisos
 
