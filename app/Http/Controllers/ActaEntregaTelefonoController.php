@@ -20,6 +20,7 @@ class ActaEntregaTelefonoController extends Controller
     {
         $actas = ActaEntregaTelefono::with('lineaTelefonica')
             ->latest()
+            ->latest('id') // las de un lote comparten la hora
             ->paginate(25);
 
         return view('actas_entrega_telefono.index', compact('actas'));
@@ -106,7 +107,7 @@ class ActaEntregaTelefonoController extends Controller
         $validated = $this->validarGeneracion($request);
 
         $receptor = $linea->usuario->nombre ?? null;
-        if ($bloqueo = $this->bloqueoPorReceptorHoy($receptor)) {
+        if ($bloqueo = $this->bloqueoPorEntregaRepetidaHoy($receptor, $linea, $linea->equipo)) {
             return $bloqueo;
         }
 
@@ -127,7 +128,7 @@ class ActaEntregaTelefonoController extends Controller
         $validated = $this->validarGeneracion($request);
 
         $receptor = $linea?->usuario?->nombre ?? $equipo->usuario?->nombre;
-        if ($bloqueo = $this->bloqueoPorReceptorHoy($receptor)) {
+        if ($bloqueo = $this->bloqueoPorEntregaRepetidaHoy($receptor, $linea, $equipo)) {
             return $bloqueo;
         }
 
@@ -154,19 +155,27 @@ class ActaEntregaTelefonoController extends Controller
         ]);
     }
 
-    /** Bloquea un segundo acta para el mismo receptor el mismo día. */
-    private function bloqueoPorReceptorHoy(?string $receptor)
+    /**
+     * Bloquea repetir el mismo día el acta de la misma persona por el mismo
+     * teléfono (línea o equipo). Una persona sí puede recibir varios teléfonos
+     * distintos en un día.
+     */
+    private function bloqueoPorEntregaRepetidaHoy(?string $receptor, ?LineaTelefonica $linea, ?Equipo $equipo)
     {
         if (!$receptor) return null;
 
-        $existe = ActaEntregaTelefono::where('nombre_receptor', $receptor)
+        $existente = ActaEntregaTelefono::where('nombre_receptor', $receptor)
             ->whereDate('fecha_emision', now()->toDateString())
-            ->exists();
+            ->where(function ($q) use ($linea, $equipo) {
+                if ($linea)  $q->orWhere('id_linea_telefonica', $linea->id);
+                if ($equipo) $q->orWhere('id_equipo', $equipo->id);
+            })
+            ->first();
 
-        if ($existe) {
+        if ($existente) {
             return back()->withErrors([
-                'acta' => "Ya existe un acta de entrega generada hoy para {$receptor}. " .
-                          "Edita la existente o genérala el día siguiente.",
+                'acta' => "Ya existe un acta de entrega generada hoy para {$receptor} por este mismo teléfono " .
+                          "(N° {$existente->id}). Edita la existente o genérala el día siguiente.",
             ]);
         }
         return null;
@@ -216,12 +225,27 @@ class ActaEntregaTelefonoController extends Controller
 
     public function imprimir(ActaEntregaTelefono $acta)
     {
-        $acta->load('lineaTelefonica', 'equipo');
+        return $this->vistaImpresion(collect([$acta]));
+    }
 
+    /** Imprime varias actas juntas, una por hoja: ?ids=34,35,36 */
+    public function imprimirVarias(Request $request)
+    {
+        $ids = collect(explode(',', (string) $request->query('ids')))
+            ->map(fn($id) => (int) $id)->filter()->unique()->take(100);
+
+        $actas = ActaEntregaTelefono::whereIn('id', $ids)->orderBy('id')->get();
+        abort_if($actas->isEmpty(), 404);
+
+        return $this->vistaImpresion($actas);
+    }
+
+    private function vistaImpresion($actas)
+    {
         $logoPath = Configuracion::get('app_logo');
         $appLogo  = $logoPath ? Storage::url($logoPath) : null;
 
-        return view('actas_entrega_telefono.imprimir', compact('acta', 'appLogo'));
+        return view('actas_entrega_telefono.imprimir', compact('actas', 'appLogo'));
     }
 
     public function edit(ActaEntregaTelefono $acta)

@@ -7,9 +7,17 @@
         <h4>
             <i class="bi bi-file-earmark-text-fill me-2"></i>Actas de Entrega — Teléfonos
         </h4>
-        <button type="button" class="btn btn-success btn-sm" id="btnGenerarActa">
-            <i class="bi bi-plus-circle-fill me-1"></i>Generar Acta de Entrega
-        </button>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-outline-primary btn-sm" id="btnImprimirActas" disabled>
+                <i class="bi bi-printer-fill me-1"></i>Imprimir marcadas<span></span>
+            </button>
+            <a href="{{ route('actas_entrega_telefono.lote') }}" class="btn btn-outline-success btn-sm">
+                <i class="bi bi-files me-1"></i>Varias para una persona
+            </a>
+            <button type="button" class="btn btn-success btn-sm" id="btnGenerarActa">
+                <i class="bi bi-plus-circle-fill me-1"></i>Generar Acta de Entrega
+            </button>
+        </div>
     </div>
 
     <div class="card border-0 shadow-sm rounded-3">
@@ -24,6 +32,7 @@
                     <table class="vti-table">
                         <thead>
                             <tr>
+                                <th style="width:32px"><input type="checkbox" class="form-check-input" id="marcarActas" aria-label="Marcar todas"></th>
                                 <th>#</th>
                                 <th>Fecha Emisión</th>
                                 <th>N° Teléfono</th>
@@ -38,6 +47,7 @@
                         <tbody>
                             @foreach($actas as $acta)
                             <tr>
+                                <td><input type="checkbox" class="form-check-input marca-acta" value="{{ $acta->id }}" aria-label="Marcar acta {{ $acta->id }}"></td>
                                 <td class="text-muted" style="font-size:.78rem">{{ $acta->id }}</td>
                                 <td>{{ $acta->fecha_emision->format('d/m/Y') }}</td>
                                 <td class="fw-semibold font-monospace">{{ $acta->numero_telefono }}</td>
@@ -49,6 +59,9 @@
                                         {{ $acta->marca }} {{ $acta->modelo }}
                                     @else
                                         —
+                                    @endif
+                                    @if($acta->imei_equipo)
+                                        <div class="text-muted font-monospace" style="font-size:.74rem">{{ $acta->imei_equipo }}</div>
                                     @endif
                                 </td>
                                 <td style="font-size:.82rem">{{ $acta->impreso_por ?? '—' }}</td>
@@ -106,3 +119,27 @@
     'accLabel'    => 'Accesorios',
 ])
 @endsection
+
+@push('scripts')
+<script>
+// Imprimir varias actas ya generadas, una por hoja.
+(function () {
+    const url    = @json(route('actas_entrega_telefono.imprimir_varias'));
+    const boton  = document.getElementById('btnImprimirActas');
+    const todas  = document.getElementById('marcarActas');
+    const marcas = [...document.querySelectorAll('.marca-acta')];
+    const ids    = () => marcas.filter(m => m.checked).map(m => m.value);
+
+    function actualizar() {
+        const n = ids().length;
+        boton.disabled = !n;
+        boton.querySelector('span').textContent = n ? ` (${n})` : '';
+        if (todas) { todas.checked = n > 0 && n === marcas.length; todas.indeterminate = n > 0 && n < marcas.length; }
+    }
+    todas?.addEventListener('change', () => { marcas.forEach(m => m.checked = todas.checked); actualizar(); });
+    marcas.forEach(m => m.addEventListener('change', actualizar));
+    boton.addEventListener('click', () => window.open(url + '?ids=' + ids().join(','), '_blank'));
+    actualizar();
+})();
+</script>
+@endpush

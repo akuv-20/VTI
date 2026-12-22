@@ -40,7 +40,7 @@
                     <div class="col-md-3">
                         <label class="form-label fw-semibold">N° teléfono</label>
                         <input type="text" name="numero_telefono" class="form-control form-control-sm font-monospace"
-                               value="{{ old('numero_telefono', $acta->numero_telefono) }}" required>
+                               value="{{ old('numero_telefono', $acta->numero_telefono) }}" @required($acta->tipo_acta !== 'solo_equipo')>
                     </div>
                     <div class="col-md-6">
                         <label class="form-label fw-semibold">Zona</label>
@@ -68,9 +68,19 @@
                                value="{{ old('imei_equipo', $acta->imei_equipo) }}">
                     </div>
                     <div class="col-md-6">
+                        <label class="form-label fw-semibold">MAC WiFi</label>
+                        <input type="text" name="mac_wifi" class="form-control form-control-sm font-monospace"
+                               value="{{ old('mac_wifi', $acta->mac_wifi) }}">
+                    </div>
+                    <div class="col-md-6">
                         <label class="form-label fw-semibold">IMEI SIM</label>
                         <input type="text" name="imei_sim" class="form-control form-control-sm font-monospace"
                                value="{{ old('imei_sim', $acta->imei_sim) }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Propiedad</label>
+                        <input type="text" name="propiedad" class="form-control form-control-sm"
+                               value="{{ old('propiedad', $acta->propiedad) }}">
                     </div>
                 </div>
             </div>

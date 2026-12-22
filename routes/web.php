@@ -20,6 +20,7 @@ use App\Http\Controllers\ImportacionMovistarController;
 use App\Http\Controllers\ImportacionWomController;
 use App\Http\Controllers\EntregaFacturaController;
 use App\Http\Controllers\ActaEntregaTelefonoController;
+use App\Http\Controllers\ActaEntregaTelefonoLoteController;
 use App\Http\Controllers\ActaDevolucionTelefonoController;
 use App\Http\Controllers\RoamingController;
 use App\Http\Controllers\EquipoController;
@@ -154,6 +155,12 @@ Route::delete('roamings/{roaming}',         [RoamingController::class, 'destroy'
 
 // ── Actas de Entrega Teléfono ────────────────────────────────────────────────
 Route::get('actas_entrega_telefono/buscar-lineas', [ActaEntregaTelefonoController::class, 'buscarLineas'])->name('actas_entrega_telefono.buscar_lineas');
+// Varias actas para una misma persona, una por teléfono, e impresión conjunta.
+Route::get('actas_entrega_telefono/lote', [ActaEntregaTelefonoLoteController::class, 'create'])->name('actas_entrega_telefono.lote');
+Route::get('actas_entrega_telefono/lote/equipos', [ActaEntregaTelefonoLoteController::class, 'equipos'])->name('actas_entrega_telefono.lote.equipos');
+Route::post('actas_entrega_telefono/lote/revisar', [ActaEntregaTelefonoLoteController::class, 'revisar'])->name('actas_entrega_telefono.lote.revisar');
+Route::post('actas_entrega_telefono/lote', [ActaEntregaTelefonoLoteController::class, 'store'])->name('actas_entrega_telefono.lote.store');
+Route::get('actas_entrega_telefono/imprimir-varias', [ActaEntregaTelefonoController::class, 'imprimirVarias'])->name('actas_entrega_telefono.imprimir_varias');
 Route::get('actas_entrega_telefono/{acta}/imprimir', [ActaEntregaTelefonoController::class, 'imprimir'])->name('actas_entrega_telefono.imprimir');
 Route::get('actas_entrega_telefono/{acta}/editar', [ActaEntregaTelefonoController::class, 'edit'])->name('actas_entrega_telefono.edit');
 Route::put('actas_entrega_telefono/{acta}', [ActaEntregaTelefonoController::class, 'update'])->name('actas_entrega_telefono.update');
