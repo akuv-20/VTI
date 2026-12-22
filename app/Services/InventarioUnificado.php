@@ -40,6 +40,13 @@ class InventarioUnificado
     private const SERIALES_BASURA = [
         '', '0', 'NONE', 'N/A', 'NA', 'DEFAULT STRING', 'TO BE FILLED BY O.E.M.',
         'SYSTEM SERIAL NUMBER', '123456789', '0123456789', 'CHASSIS SERIAL NUMBER',
+        'GENERIC', '00000000', 'AGREGADO MANUAL', 'VOSTRO', 'INTEL NUC',
+    ];
+
+    /** UUID de relleno que comparten muchas placas madre. */
+    private const UUID_BASURA = [
+        '', '00000000-0000-0000-0000-000000000000', 'FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFF',
+        '03000200-0400-0500-0006-000700080009',
     ];
 
     /** Filtro de dominio para los equipos sin un dominio configurado. */
@@ -119,7 +126,7 @@ class InventarioUnificado
             ->where('c.is_template', 0)
             ->select([
                 'c.id', 'c.name', 'c.serial', 'c.uuid', 'c.contact', 'c.users_id', 'c.locations_id',
-                'c.date_creation', 'c.date_mod',
+                'c.date_creation', 'c.date_mod', 'c.is_dynamic',
                 'u.name as u_login',
                 DB::raw("TRIM(CONCAT(IFNULL(u.firstname,''), ' ', IFNULL(u.realname,''))) as usuario"),
                 'man.name as marca', 'cm.name as modelo', 'ct.name as tipo', 'loc.completename as ubicacion',
@@ -196,6 +203,8 @@ class InventarioUnificado
                 'so'            => $c->so,
                 'date_creation' => $c->date_creation,
                 'date_mod'      => $c->date_mod,
+                // Lo mantiene un agente; falso si la ficha se creó a mano o la cargó VTI.
+                'dinamico'      => (bool) $c->is_dynamic,
                 'agente'        => $agentes[$c->id] ?? null,
                 'dominios'      => $dominios[$c->id] ?? [],
                 'antivirus'     => $antivirus[$c->id] ?? [],
@@ -260,12 +269,23 @@ class InventarioUnificado
         return in_array($s, self::SERIALES_BASURA, true) ? '' : $s;
     }
 
+    /** Clave para cruzar un UUID entre GLPI, o '' si no sirve. */
+    public static function claveUuid(?string $uuid): string
+    {
+        $u = strtoupper(trim((string) $uuid));
+
+        return in_array($u, self::UUID_BASURA, true) ? '' : $u;
+    }
+
     private function armar(): void
     {
         $principal = FuenteGlpi::principal();
         $enRetiro  = FuenteGlpi::enRetiro();
         $reglas    = InventarioExcepcion::activas()->get();
         $migradosBase = $this->serialesMigrados();
+        $cargados     = $this->cargados();
+        $cargadoDe    = $cargados->pluck('cargado_id', 'origen_id');
+        $idsPrincipal = [];
 
         $todas  = collect();
         $porSerial = [];
@@ -280,17 +300,19 @@ class InventarioUnificado
 
             foreach ($crudo['filas'] as $r) {
                 $ks = self::claveSerial($r['serial']);
-                $ku = strtoupper(trim($r['uuid']));
+                $ku = self::claveUuid($r['uuid']);
 
                 if ($fuente->clave !== $principal->clave) {
                     // Ya está en el principal: es un equipo migrado.
                     $enPrincipal = ($ks !== '' ? ($porSerial[$ks] ?? null) : null)
-                                ?? ($ku !== '' ? ($porUuid[$ku] ?? null) : null);
+                                ?? ($ku !== '' ? ($porUuid[$ku] ?? null) : null)
+                                ?? ($enRetiro?->clave === $fuente->clave ? ($idsPrincipal[$cargadoDe[$r['id']] ?? 0] ?? null) : null);
                     if ($enPrincipal !== null) {
                         $this->migrados[$fuente->clave][$r['id']] = $enPrincipal;
                         continue;
                     }
                 } else {
+                    $idsPrincipal[$r['id']] = $r['id'];
                     if ($ks !== '') $porSerial[$ks] = $r['id'];
                     if ($ku !== '') $porUuid[$ku]   = $r['id'];
                 }
@@ -300,6 +322,14 @@ class InventarioUnificado
                 $origen = $fuente->clave;
                 if ($fuente->esPrincipal() && $enRetiro && $ks !== '' && isset($migradosBase[$ks])) {
                     $origen = $enRetiro->clave;
+                }
+
+                // Cargado por VTI y sin agente todavía: su dominio y si es de
+                // etiquetado se saben por el registro viejo.
+                if ($fuente->esPrincipal() && $enRetiro && ($carga = $cargados->get($r['id'])) && !($r['dinamico'] ?? true)) {
+                    $origen = $enRetiro->clave;
+                    if (!$r['dominios'] && $carga->dominio_nombre) $r['dominios'] = [$carga->dominio_nombre];
+                    $r['excluido'] = $r['excluido'] || $carga->excluido_auto;
                 }
 
                 $todas->push($this->fila($fuente, $r, $origen, $reglas));
@@ -325,6 +355,17 @@ class InventarioUnificado
         }
     }
 
+    /** Lo que VTI cargó a Helpdesk desde el GLPI viejo, por su id en Helpdesk (ver CargaHelpdesk). */
+    private function cargados(): Collection
+    {
+        try {
+            return MigracionGlpiEquipo::whereNotNull('cargado_id')
+                ->get(['origen_id', 'cargado_id', 'dominio_nombre', 'excluido_auto'])->keyBy('cargado_id');
+        } catch (\Throwable) {
+            return collect();   // sin la tabla o la columna: la migración terminó o falta migrar
+        }
+    }
+
     /** Una fila del inventario, con nombres compatibles con las vistas de siempre. */
     private function fila(FuenteGlpi $fuente, array $r, string $origen, Collection $reglas): object
     {
@@ -341,7 +382,8 @@ class InventarioUnificado
         $avActivo = $avs->contains(fn($a) => $a['activo']);
         $avSw     = collect($r['sw_av'])->first(fn($n) => self::coincideAv($n, $lista));
         $protegido = $avActivo || $avSw;
-        $sinAv     = $lista && !$protegido;
+        // De una ficha sin agente no se sabe si tiene antivirus: no se da por desprotegida.
+        $sinAv     = $lista && !$protegido && ($r['dinamico'] ?? true);
 
         $exceptuado = $sinAv && InventarioExcepcion::algunaCoincide(
             $reglas->filter(fn($x) => $x->dominio === null || $x->dominio === $permiso),

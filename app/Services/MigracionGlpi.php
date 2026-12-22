@@ -22,6 +22,10 @@ use Illuminate\Support\Facades\DB;
  *    a medida que se migra y se borran los registros viejos.
  *  - «Migrado» = su serial (o UUID; el nombre solo si no tiene ninguno de los
  *    dos) existe en Helpdesk. Es el mismo criterio de InventarioUnificado.
+ *  - «Cargado» = está en Helpdesk pero su ficha no la mantiene un agente: la
+ *    creó VTI (CargaHelpdesk) o alguien a mano. Pasa a «Migrado» solo, cuando
+ *    el agente la adopta. Marcado «no se migra» es que nunca llevará agente:
+ *    sale del total y su registro viejo ya se puede botar.
  *  - Si el registro viejo deja de estar vivo sin haber llegado a Helpdesk, se
  *    da de baja (fuera del total). Si ya llegó, se avisa que el registro viejo
  *    sigue vivo, y desde aquí se puede mandar a la papelera del GLPI viejo
@@ -83,13 +87,24 @@ class MigracionGlpi
         });
     }
 
+    /** Lo leído ya no vale (se escribió en GLPI): la próxima pantalla vuelve a comparar. */
+    public function caducar(): void
+    {
+        InventarioUnificado::olvidar();
+        Cache::forget(self::CACHE_SYNC);
+    }
+
     private function aplicar(FuenteGlpi $origen, array $viejos, array $helpdesk): void
     {
         // Índices de Helpdesk para encontrar cada equipo.
-        $porSerial = $porUuid = $porNombre = [];
+        // Los que mantiene un agente primero: si hay también una ficha manual del
+        // mismo equipo, manda la del agente.
+        $porSerial = $porUuid = $porNombre = $porId = [];
+        usort($helpdesk, fn($a, $b) => ($b['dinamico'] ?? true) <=> ($a['dinamico'] ?? true));
         foreach ($helpdesk as $h) {
+            $porId[$h['id']] = $h;
             if (($k = InventarioUnificado::claveSerial($h['serial'])) !== '') $porSerial[$k] ??= $h;
-            if (($k = strtoupper(trim($h['uuid']))) !== '')                   $porUuid[$k]   ??= $h;
+            if (($k = InventarioUnificado::claveUuid($h['uuid'])) !== '')     $porUuid[$k]   ??= $h;
             if (($k = strtoupper(trim($h['nombre']))) !== '')                 $porNombre[$k] ??= $h;
         }
 
@@ -133,16 +148,18 @@ class MigracionGlpi
 
         // ¿Llegó a Helpdesk? Se revisa siempre, también para los ya migrados:
         // si en Helpdesk lo borran, vuelve a pendiente.
-        DB::transaction(function () use ($existentes, $porSerial, $porUuid, $porNombre) {
+        DB::transaction(function () use ($existentes, $porSerial, $porUuid, $porNombre, $porId) {
             foreach ($existentes as $f) {
                 $h = ($f->serial_clave !== '' ? ($porSerial[$f->serial_clave] ?? null) : null)
-                  ?? (($u = strtoupper(trim((string) $f->uuid))) !== '' ? ($porUuid[$u] ?? null) : null)
+                  ?? (($u = InventarioUnificado::claveUuid($f->uuid)) !== '' ? ($porUuid[$u] ?? null) : null)
+                  ?? ($f->cargado_id ? ($porId[$f->cargado_id] ?? null) : null)
                   ?? (($f->serial_clave === '' && !$f->uuid) ? ($porNombre[strtoupper(trim($f->nombre))] ?? null) : null);
 
                 $f->fill([
                     'helpdesk_id'       => $h['id'] ?? null,
                     'helpdesk_users_id' => $h ? $h['users_id'] : null,
                     'migrado_at'        => $h['date_creation'] ?? null,
+                    'helpdesk_sin_agente' => $h ? !($h['dinamico'] ?? true) : false,
                 ]);
                 if ($f->isDirty()) $f->save();
             }
@@ -169,11 +186,13 @@ class MigracionGlpi
         $por = $equipos->countBy('estado');
         $migrados   = $por['migrado'] ?? 0;
         $pendientes = ($por['pendiente'] ?? 0) + ($por['sin_reporte'] ?? 0);
-        $total      = $migrados + $pendientes;
+        $cargados   = $equipos->filter(fn($e) => $e->estado === 'cargado' && !$e->noSeMigra())->count();
+        $total      = $migrados + $cargados + $pendientes;
 
         return [
             'total'          => $total,
             'migrados'       => $migrados,
+            'cargados'       => $cargados,
             'pendientes'     => $pendientes,
             'pct'            => $total ? round($migrados * 100 / $total, 1) : 0,
             'por_estado'     => $por->all(),
@@ -185,21 +204,31 @@ class MigracionGlpi
 
     /* ── Papelera del GLPI viejo ──────────────────────────────────────────── */
 
-    /** Ya están en Helpdesk pero su registro viejo sigue vivo. */
+    /**
+     * Ya están en Helpdesk pero su registro viejo sigue vivo. Los cargados que
+     * todavía esperan agente no: el viejo puede seguir recibiendo reportes.
+     */
     public function vivosEnViejo(Collection $equipos): Collection
     {
-        return $equipos->filter(fn($e) => $e->estado === 'migrado' && !$e->origen_eliminado_at);
+        return $equipos->filter(fn($e) => self::listoEnHelpdesk($e) && !$e->origen_eliminado_at);
+    }
+
+    private static function listoEnHelpdesk(MigracionGlpiEquipo $e): bool
+    {
+        return $e->estado === 'migrado' || ($e->estado === 'cargado' && $e->noSeMigra());
     }
 
     /**
      * Los que se pueden mandar a la papelera desde VTI: de los vivos en el
-     * viejo, los que se encontraron en Helpdesk por serial o UUID. Si solo
+     * viejo, los que se encontraron en Helpdesk por serial o UUID, o cuya ficha
+     * de allá la creó VTI. Si solo
      * coincide el nombre (no tienen ninguno de los dos), se revisan a mano.
      */
     public static function sePuedeBotar(MigracionGlpiEquipo $e): bool
     {
-        return $e->estado === 'migrado' && !$e->origen_eliminado_at
-            && ($e->serial_clave !== '' || trim((string) $e->uuid) !== '');
+        return self::listoEnHelpdesk($e) && !$e->origen_eliminado_at
+            && ($e->serial_clave !== '' || InventarioUnificado::claveUuid($e->uuid) !== ''
+                || ($e->cargado_id && $e->cargado_id === $e->helpdesk_id));
     }
 
     /**

@@ -95,7 +95,12 @@ retiro y mide cuántos llegaron a Helpdesk. Los registros viejos de lo ya
 migrado (por serial o UUID) se mandan a la papelera de glpi.verfrut.cl por su
 API: `GlpiApi` acepta el destino `verfrut`, con App-Token en Configuración
 (`glpiver_api_*`) y token personal en `users.glpi_viejo_api_token`, todo
-provisorio. Al terminar la migración se quita
+provisorio. **Cargar a Helpdesk** (`inventario.migracion.cargar`,
+`CargaHelpdesk`) crea allá, por la API, la ficha de lo que no llegará pronto o
+nunca tendrá agente, en tandas de 5 por `fetch` (todo junto pasaba el minuto de
+nginx: 504); queda «Cargado, falta agente» (`is_dynamic = 0`) hasta que
+el agente la adopte. Los seriales y UUID de relleno van vacíos: las reglas de
+importación de GLPI cruzan por ellos. Al terminar la migración se quita
 `en_retiro`/el GLPI viejo de la configuración y se borran módulo, tabla y
 código. **Asignación rápida** (`inventario.asignacion.*`,
 `AsignacionEquipos`) asigna personas de Entra ID a equipos de Helpdesk con

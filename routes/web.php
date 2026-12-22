@@ -30,6 +30,7 @@ use App\Http\Controllers\Inventario\DashboardController as InvDashboardControlle
 use App\Http\Controllers\Inventario\CruceController as InvCruceController;
 use App\Http\Controllers\Inventario\ActaController as InvActaController;
 use App\Http\Controllers\Inventario\ExcepcionController as InvExcepcionController;
+use App\Http\Controllers\Inventario\CargaHelpdeskController as InvCargaHelpdeskController;
 use App\Http\Controllers\Inventario\MigracionController as InvMigracionController;
 use App\Http\Controllers\Inventario\AsignacionController as InvAsignacionController;
 use App\Http\Controllers\Admin\UsuarioController as AdminUsuarioController;
@@ -309,6 +310,8 @@ Route::middleware(['auth', 'can:acceso_inventario_migracion'])->prefix('inventar
     Route::post('{equipo}/decision',  [InvMigracionController::class, 'decision'])->whereNumber('equipo')->name('decision');
     Route::post('papelera',           [InvMigracionController::class, 'papelera'])->name('papelera');
     Route::post('token',              [InvMigracionController::class, 'guardarToken'])->name('token');
+    Route::get('cargar',              [InvCargaHelpdeskController::class, 'index'])->name('cargar');
+    Route::post('cargar',             [InvCargaHelpdeskController::class, 'cargar'])->name('cargar.enviar');
 });
 
 // Asignación rápida de usuarios de Entra ID a los equipos de Helpdesk.

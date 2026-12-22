@@ -21,10 +21,13 @@ class MigracionGlpiEquipo extends Model
         'ultimo_reporte_origen' => 'datetime',
         'migrado_at'            => 'datetime',
         'origen_eliminado_at'   => 'datetime',
+        'helpdesk_sin_agente'   => 'boolean',
+        'cargado_at'            => 'datetime',
     ];
 
     public const ESTADOS = [
         'migrado'     => ['Migrado',              'bi-check-circle-fill',     '#16a34a'],
+        'cargado'     => ['Cargado, falta agente', 'bi-cloud-check',          '#0284c7'],
         'pendiente'   => ['Pendiente',            'bi-hourglass-split',       '#d97706'],
         'sin_reporte' => ['Pendiente sin reportar','bi-wifi-off',             '#dc2626'],
         'baja'        => ['Dado de baja',         'bi-trash3',                '#64748b'],
@@ -39,7 +42,7 @@ class MigracionGlpiEquipo extends Model
 
     public function estado(int $diasSinReporte): string
     {
-        if ($this->helpdesk_id)          return 'migrado';
+        if ($this->helpdesk_id)          return $this->helpdesk_sin_agente ? 'cargado' : 'migrado';
         if ($this->noSeMigra())          return 'no_migrar';
         if ($this->origen_eliminado_at)  return 'baja';
 

@@ -10,6 +10,7 @@
         'pendientes'    => ['Pendientes',              $resumen['pendientes'],         'bi-hourglass-split'],
         'sin_reporte'   => ['Sin reportar',            $pe['sin_reporte'] ?? 0,        'bi-wifi-off'],
         'migrado'       => ['Migrados',                $resumen['migrados'],           'bi-check-circle'],
+        'cargado'       => ['Cargados, falta agente',  $pe['cargado'] ?? 0,            'bi-cloud-check'],
         'sin_usuario'   => ['Migrados sin usuario',    $resumen['sin_usuario'],        'bi-person-dash'],
         'vivo_en_viejo' => ['Registro viejo vivo',     $resumen['vivo_en_viejo'],      'bi-recycle'],
         'baja'          => ['Dados de baja',           $pe['baja'] ?? 0,               'bi-trash3'],
@@ -61,6 +62,9 @@
             {{ $origen?->host() ?? '—' }} <i class="bi bi-arrow-right"></i> {{ $destino->host() }}
             @if($sincronizado) · revisado {{ $sincronizado->diffForHumans() }} @endif
         </span>
+        @if($origen)
+            <a href="{{ route('inventario.migracion.cargar') }}" class="btn btn-primary btn-sm"><i class="bi bi-cloud-upload me-1"></i>Cargar a Helpdesk</a>
+        @endif
         <form method="POST" action="{{ route('inventario.migracion.sincronizar') }}" class="d-inline">
             @csrf
             <button class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-clockwise me-1"></i>Revisar ahora</button>
@@ -89,16 +93,17 @@
                         @php $t = max(1, $resumen['total']); @endphp
                         <div class="bar" role="progressbar" aria-valuenow="{{ $resumen['pct'] }}" aria-valuemin="0" aria-valuemax="100">
                             <span style="width:{{ $resumen['migrados'] * 100 / $t }}%;background:#16a34a" title="Migrados"></span>
+                            <span style="width:{{ $resumen['cargados'] * 100 / $t }}%;background:#0284c7" title="Cargados, falta el agente"></span>
                             <span style="width:{{ ($pe['pendiente'] ?? 0) * 100 / $t }}%;background:#f59e0b" title="Pendientes que reportan"></span>
                             <span style="width:{{ ($pe['sin_reporte'] ?? 0) * 100 / $t }}%;background:#ef4444" title="Pendientes sin reportar"></span>
                         </div>
                         <div class="d-flex justify-content-between mt-2">
                             <small><b class="text-body">{{ number_format($resumen['migrados']) }}</b> de {{ number_format($resumen['total']) }} equipos en {{ $destino->label() }}</small>
-                            <small>faltan <b class="text-body">{{ number_format($resumen['pendientes']) }}</b></small>
+                            <small>@if($resumen['cargados'])cargados sin agente <b class="text-body">{{ number_format($resumen['cargados']) }}</b> · @endif faltan <b class="text-body">{{ number_format($resumen['pendientes']) }}</b></small>
                         </div>
                         <small class="d-block mt-1">
-                            No cuentan {{ $pe['baja'] ?? 0 }} dados de baja ni {{ $pe['no_migrar'] ?? 0 }} que no se migran
-                            (etiquetado y los marcados a mano).
+                            No cuentan {{ $pe['baja'] ?? 0 }} dados de baja ni {{ $resumen['base'] - $resumen['total'] - ($pe['baja'] ?? 0) }} que no se migran
+                            o no llevarán agente (etiquetado y los marcados a mano).
                         </small>
                     </div>
                 </div>
@@ -185,6 +190,11 @@
                     @endif
                 </div>
                 @endif
+            @elseif($estado === 'cargado')
+                <div class="small text-muted mt-2">
+                    Su ficha está en {{ $destino->label() }}, pero todavía no la mantiene un agente: pasan solos a «Migrados» cuando reporte.
+                    A los que nunca lo tendrán márcalos «Sin agente»: salen del total y su registro viejo se puede mandar a la papelera.
+                </div>
             @elseif($estado === 'sin_usuario')
                 <div class="small text-muted mt-2">
                     Migrados que llegaron sin usuario asignado: se pueden asignar en
@@ -237,6 +247,10 @@
                             <span class="mg-chip" style="--mg-c:{{ $color }}"><i class="bi {{ $ico }}"></i>{{ $etq }}</span>
                             @if($e->estado === 'no_migrar')
                                 <span class="sub">{{ $e->decision === 'no_migrar' ? ($e->decision_motivo ?: 'marcado a mano') . ' · ' . $e->decision_por : 'equipo de etiquetado' }}</span>
+                            @elseif($e->estado === 'cargado' && $e->noSeMigra())
+                                <span class="sub">no llevará agente: {{ $e->decision === 'no_migrar' ? ($e->decision_motivo ?: 'marcado a mano') : 'equipo de etiquetado' }}</span>
+                            @elseif($e->estado === 'cargado' && $e->cargado_por)
+                                <span class="sub">cargado por {{ $e->cargado_por }}</span>
                             @elseif($e->estado === 'baja')
                                 <span class="sub">fuera del viejo desde {{ $e->origen_eliminado_at->format('d/m/Y') }}</span>
                             @endif
@@ -248,6 +262,9 @@
                                 </a>
                                 @if((int) $e->helpdesk_users_id === 0)
                                     <span class="sub text-warning-emphasis"><i class="bi bi-person-dash"></i> sin usuario</span>
+                                @endif
+                                @if($e->cargado_id && $e->cargado_id !== $e->helpdesk_id)
+                                    <span class="sub"><i class="bi bi-files"></i> el agente creó otra ficha: revisa la <a href="{{ $destino->urlEquipo($e->cargado_id) }}" target="_blank" rel="noopener">cargada</a></span>
                                 @endif
                                 @if(!$e->origen_eliminado_at)
                                     <span class="sub"><i class="bi bi-recycle"></i> viejo aún vivo</span>
@@ -269,7 +286,7 @@
                             @elseif($papelera === 'lista' && $e->estado === 'migrado' && !$e->origen_eliminado_at)
                                 <span class="sub" title="Sin serial ni UUID: coincide con Helpdesk solo por el nombre">revisar en GLPI</span>
                             @endif
-                            @if(!$e->helpdesk_id)
+                            @if(!$e->helpdesk_id || $e->estado === 'cargado')
                                 @if($e->noSeMigra())
                                     <form method="POST" action="{{ route('inventario.migracion.decision', $e) }}" class="d-inline">
                                         @csrf
@@ -279,12 +296,12 @@
                                         </button>
                                     </form>
                                 @elseif($e->estado !== 'baja')
-                                    <form method="POST" action="{{ route('inventario.migracion.decision', $e) }}" class="d-inline mg-no-migrar" data-equipo="{{ $e->nombre }}">
+                                    <form method="POST" action="{{ route('inventario.migracion.decision', $e) }}" class="d-inline mg-no-migrar" data-pregunta="{{ $e->estado === 'cargado' ? "¿Por qué {$e->nombre} no llevará agente?" : "¿Por qué no se migra {$e->nombre}?" }}">
                                         @csrf
                                         <input type="hidden" name="accion" value="no_migrar">
                                         <input type="hidden" name="motivo" value="">
-                                        <button class="btn btn-outline-secondary btn-sm" title="Sacarlo del total: no se va a migrar">
-                                            <i class="bi bi-slash-circle"></i> No se migra
+                                        <button class="btn btn-outline-secondary btn-sm" title="{{ $e->estado === 'cargado' ? 'Sacarlo del total: nunca llevará agente' : 'Sacarlo del total: no se va a migrar' }}">
+                                            <i class="bi bi-slash-circle"></i> {{ $e->estado === 'cargado' ? 'Sin agente' : 'No se migra' }}
                                         </button>
                                     </form>
                                 @endif
@@ -328,7 +345,7 @@
     document.addEventListener('submit', function (ev) {
         const f = ev.target.closest('.mg-no-migrar');
         if (!f) return;
-        const motivo = prompt('¿Por qué no se migra ' + f.dataset.equipo + '?\n(ej.: se da de baja, equipo de bodega, servidor que se apaga)');
+        const motivo = prompt(f.dataset.pregunta + '\n(ej.: sin conexión a la red, se da de baja, equipo de bodega, servidor que se apaga)');
         if (!motivo || !motivo.trim()) { ev.preventDefault(); return; }
         f.querySelector('[name=motivo]').value = motivo.trim().slice(0, 300);
     });
