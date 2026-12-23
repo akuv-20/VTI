@@ -1213,7 +1213,7 @@
             @endif
 
             {{-- ── Red y monitoreo ── (antes también «Redes / DHCP» e «Informes») --}}
-            @if($u->can('acceso_monitoreo') || $u->can('acceso_sitios') || $u->can('acceso_informes') || $sec('dhcp') || $sec('enlaces'))
+            @if($u->can('acceso_monitoreo') || $u->can('acceso_sitios') || $u->can('acceso_informes') || $u->can('acceso_pantallas') || $sec('dhcp') || $sec('enlaces'))
             <div class="vti-nav-group" data-group="monitoreo">
                 <button type="button" class="vti-nav-group-toggle">
                     <i class="bi bi-broadcast-pin"></i><span class="sb-text">Red y monitoreo</span>
@@ -1228,6 +1228,11 @@
                     @can('acceso_monitoreo')
                     <a href="{{ route('admin.monitoreo.muro') }}" class="vti-nav-link {{ request()->routeIs('admin.monitoreo.muro*') ? 'active' : '' }}">
                         <i class="bi bi-tv"></i>Muro de monitoreo
+                    </a>
+                    @endcan
+                    @can('acceso_pantallas')
+                    <a href="{{ route('pantallas.index') }}" class="vti-nav-link {{ request()->routeIs('pantallas.*') ? 'active' : '' }}">
+                        <i class="bi bi-cast"></i>Pantallas
                     </a>
                     @endcan
                     @if($sec('sitios'))
@@ -1401,6 +1406,7 @@
             'dhcp'                        => ['Red y monitoreo', 'DHCP'],
             'enlaces.servicios'           => ['Red y monitoreo', 'Incidencias Entel · Servicios'],
             'enlaces'                     => ['Red y monitoreo', 'Incidencias Entel'],
+            'pantallas'                   => ['Red y monitoreo', 'Pantallas'],
             'asistencia.ranking'          => ['Asistencia GLPI', 'Ranking técnicos'],
             'asistencia.asignacion'       => ['Asistencia GLPI', 'Asignación'],
             'admin.kpi.disponibilidad.servicios'   => ['KPIs', 'Servicios críticos'],

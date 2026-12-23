@@ -173,6 +173,18 @@ Entel» (teléfono, RUT, pasos) abre `enlaces/_info`, que se incluye fuera de la
 `.vti-page`; se guarda como JSON en `configuraciones` (`App\Support\InformacionEntel`)
 y solo lo editan los admin.
 
+### Pantallas (equipos con Ubuntu que muestran una web)
+
+`pantallas.*` (gate `acceso_pantallas`): qué web muestra cada equipo y si se ve.
+VTI **nunca entra al equipo** (sin SSH, por decisión): el agente
+`resources/pantallas/agente.sh` consulta cada 30 s `pantallas.agente.estado`,
+informa cómo está y recibe la URL, nada más. Esas rutas van fuera del grupo
+`web` y responden texto `clave=valor`. El alta es con un código de un uso que
+el instalador (`instalar.sh`) cambia por la clave del equipo; de ambos se guarda
+solo el hash. Los muros de VTI se guardan por nombre (`Pantalla::DESTINOS`), no
+por URL, para que sigan al token de TV si se regenera. Al cambiar el agente,
+subir `Pantalla::VERSION_AGENTE`: los equipos no se actualizan solos.
+
 ### Módulos funcionales
 
 Agrupados como en el menú lateral: Facturación y Telefonía (el núcleo original,

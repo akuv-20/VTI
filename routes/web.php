@@ -252,6 +252,28 @@ Route::middleware(['auth', 'can:acceso_enlaces'])->prefix('enlaces')->name('enla
         ->middleware('can:admin')->name('informacion.guardar');
 });
 
+// ── Pantallas (Red y monitoreo) ──────────────────────────────────────────────
+// Equipos con Ubuntu que muestran una web a pantalla completa. Lo de cada equipo
+// va fuera del grupo web: se identifica con su propia clave, sin sesión ni CSRF.
+Route::controller(\App\Http\Controllers\Pantallas\AgenteController::class)
+    ->withoutMiddleware('web')->prefix('pantallas')->name('pantallas.agente.')->group(function () {
+        Route::get('instalar/{codigo}', 'instalar')->middleware('throttle:20,1,pantallas-alta')->name('instalar');
+        Route::post('registrar',        'registrar')->middleware('throttle:20,1,pantallas-alta')->name('registrar');
+        Route::post('estado',           'estado')->middleware('throttle:300,1,pantallas-estado')->name('estado');
+    });
+Route::middleware(['auth', 'can:acceso_pantallas'])->controller(\App\Http\Controllers\Pantallas\PantallaController::class)
+    ->prefix('pantallas')->name('pantallas.')->group(function () {
+        Route::get('/',                       'index')->name('index');
+        Route::get('lista',                   'lista')->name('lista');
+        Route::get('nueva',                   'create')->name('create');
+        Route::post('/',                      'store')->name('store');
+        Route::get('{pantalla}/editar',       'edit')->whereNumber('pantalla')->name('edit');
+        Route::put('{pantalla}',              'update')->whereNumber('pantalla')->name('update');
+        Route::delete('{pantalla}',           'destroy')->whereNumber('pantalla')->name('destroy');
+        Route::get('{pantalla}/instalacion',  'instalacion')->whereNumber('pantalla')->name('instalacion');
+        Route::post('{pantalla}/codigo',      'codigo')->whereNumber('pantalla')->name('codigo');
+    });
+
 // ── Inventario ───────────────────────────────────────────────────────────────
 //
 // Un solo inventario para todos los GLPI y dominios (InventarioUnificado),

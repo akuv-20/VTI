@@ -316,6 +316,11 @@ class AppServiceProvider extends ServiceProvider
             return $user->tieneAcceso('enlaces.incidencias.index');
         });
 
+        Gate::define('acceso_pantallas', function ($user) {
+            if (!$user->activo) return false;
+            return $user->tieneAcceso('pantallas.index');
+        });
+
         Gate::define('acceso_informes', function ($user) {
             if (!$user->activo) return false;
             return $user->tieneAcceso('admin.informes.sitios');
