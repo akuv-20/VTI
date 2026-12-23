@@ -178,7 +178,8 @@ y solo lo editan los admin.
 `pantallas.*` (gate `acceso_pantallas`): qué web muestra cada equipo y si se ve.
 VTI **nunca entra al equipo** (sin SSH, por decisión): el agente
 `resources/pantallas/agente.sh` consulta cada 30 s `pantallas.agente.estado`,
-informa cómo está y recibe la URL, nada más. Esas rutas van fuera del grupo
+informa cómo está y recibe la URL, nada más (con los muros de VTI, también
+`volver=1` si quedó en otra página o pestaña, p. ej. por F1). Esas rutas van fuera del grupo
 `web` y responden texto `clave=valor`. El alta es con un código de un uso que
 el instalador (`instalar.sh`) cambia por la clave del equipo; de ambos se guarda
 solo el hash. Los muros de VTI se guardan por nombre (`Pantalla::DESTINOS`), no

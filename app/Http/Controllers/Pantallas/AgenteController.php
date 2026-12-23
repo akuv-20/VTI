@@ -59,7 +59,8 @@ class AgenteController extends Controller
         if (!$pantalla) return $this->texto("error=Clave no reconocida\n", 401);
 
         $destino  = $pantalla->urlDestino();
-        $pagina   = $this->paginaVisible((string) $request->input('paginas'));
+        $paginas  = $this->paginas((string) $request->input('paginas'));
+        $pagina   = collect($paginas)->first(fn ($p) => preg_match('~^https?://~i', $p['url']));
         $corto    = fn (string $campo, int $max) => mb_substr(mb_scrub(trim((string) $request->input($campo))), 0, $max) ?: null;
         $numero   = fn (string $campo) => is_numeric($request->input($campo)) ? max(0, min(65535, (int) $request->input($campo))) : null;
         $encendido = $request->input('encendido');
@@ -79,30 +80,39 @@ class AgenteController extends Controller
             'web_error'      => $numero('web_error'),
             'url_mostrada'   => $pagina ? mb_substr(Pantalla::sinSecretos($pagina['url']), 0, 500) : null,
             'titulo'         => $pagina['titulo'] ?? null,
+            'reaperturas'       => $numero('reaperturas'),
+            'reapertura_motivo' => $corto('motivo', 120),
+            'reabierto_at'      => $numero('reaperturas') && ctype_digit((string) $request->input('reabierto'))
+                ? now()->subSeconds(min((int) $request->input('reabierto'), 315360000)) : null,
+            'video'          => in_array($request->input('video'), ['encendido', 'apagado', 'desconectado'], true) ? $request->input('video') : null,
         ]);
 
-        return $this->texto('intervalo=' . Pantalla::INTERVALO . "\nurl={$destino}\n");
+        // Los muros de VTI no tienen por qué estar en otra parte ni con más pestañas
+        // (F1 abre la ayuda de Google encima). En otras webs no se toca: podría ser
+        // alguien iniciando sesión.
+        $volver = $pantalla->destino !== 'url' && $pantalla->aplicada && ($pantalla->desviada || count($paginas) > 1);
+
+        return $this->texto('intervalo=' . Pantalla::INTERVALO . "\nurl={$destino}\n" . ($volver ? "volver=1\n" : ''));
     }
 
     /**
-     * La pestaña a la vista, según la lista que entrega el propio Chrome.
+     * Las pestañas abiertas, según el propio Chrome; primero la que está a la vista.
      *
-     * @return array{url:string,titulo:string}|null
+     * @return list<array{url:string,titulo:string}>
      */
-    private function paginaVisible(string $json): ?array
+    private function paginas(string $json): array
     {
-        $lista = json_decode($json, true);
-        if (!is_array($lista)) return null;
+        // Un carácter dañado en un título no debe botar la lista entera.
+        $lista = json_decode($json, true, 32, JSON_INVALID_UTF8_SUBSTITUTE);
+        if (!is_array($lista)) return [];
 
         // Chrome entrega los textos escapados para HTML (&quot;, &amp;).
         $limpio = fn ($v) => html_entity_decode(mb_scrub(is_string($v) ? $v : ''), ENT_QUOTES | ENT_HTML5);
-        foreach ($lista as $p) {
-            if (is_array($p) && ($p['type'] ?? '') === 'page' && preg_match('~^https?://~i', $limpio($p['url'] ?? ''))) {
-                return ['url' => $limpio($p['url']), 'titulo' => $limpio($p['title'] ?? '')];
-            }
-        }
 
-        return null;
+        return collect($lista)
+            ->filter(fn ($p) => is_array($p) && ($p['type'] ?? '') === 'page')
+            ->map(fn ($p) => ['url' => $limpio($p['url'] ?? ''), 'titulo' => $limpio($p['title'] ?? '')])
+            ->values()->all();
     }
 
     /** ¿La web mandó a otra parte? Otro servidor, o una página de inicio de sesión. */

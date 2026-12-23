@@ -24,6 +24,7 @@ class Pantalla extends Model
         'instalada_at'    => 'datetime',
         'visto_at'        => 'datetime',
         'encendido_at'    => 'datetime',
+        'reabierto_at'    => 'datetime',
         'navegador'       => 'boolean',
         'aplicada'        => 'boolean',
         'desviada'        => 'boolean',
@@ -36,7 +37,7 @@ class Pantalla extends Model
     public const SIN_SENAL = 130;
 
     /** Versión del agente que entrega VTI: subirla al cambiar agente.sh. */
-    public const VERSION_AGENTE = '1';
+    public const VERSION_AGENTE = '2';
 
     /**
      * Pantallas de VTI que se abren sin usuario. Se guarda cuál es, no su URL:
@@ -141,7 +142,17 @@ class Pantalla extends Model
             return $e('problema', 'peligro', 'bi-exclamation-triangle-fill', 'La web no abre', $falla);
         }
         if ($this->desviada) {
-            return $e('problema', 'aviso', 'bi-box-arrow-in-right', 'Muestra otra página', 'Puede estar pidiendo iniciar sesión');
+            return $e('problema', 'aviso', 'bi-box-arrow-in-right', 'Muestra otra página', match (true) {
+                $this->destino === 'url' => 'Puede estar pidiendo iniciar sesión',
+                $this->agenteAntiguo()   => 'Reinstala el agente para que vuelva sola',
+                default                  => 'Vuelve sola en unos minutos',
+            });
+        }
+        if ($this->video === 'desconectado') {
+            return $e('problema', 'aviso', 'bi-plug', 'Sin TV conectada', 'La TV está apagada, sin cable o en otra entrada');
+        }
+        if ($this->video === 'apagado') {
+            return $e('problema', 'aviso', 'bi-display', 'Imagen apagada', 'El equipo dejó de mandar imagen a la TV');
         }
 
         return $e('ok', 'exito', 'bi-check-circle-fill', 'Mostrando', $this->titulo);

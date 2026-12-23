@@ -19,6 +19,8 @@ NAVEGADOR="${NAVEGADOR:-google-chrome-stable}"
 PUERTO="${PUERTO:-9222}"            # solo escucha en el propio equipo
 PASO="${PASO:-5}"                   # cada cuántos segundos mira si el navegador sigue abierto
 DATOS="${DATOS:-$HOME/.vti-pantalla}"
+DRM="${DRM:-/sys/class/drm}"
+ESPERA_VOLVER="${ESPERA_VOLVER:-300}"
 mkdir -p "$DATOS"
 
 pid=''
@@ -27,6 +29,11 @@ web_codigo=''
 web_error=''
 intervalo=30
 aviso=''
+reaperturas=0
+motivo=''
+reabierto=0
+volver=''
+vuelto=''
 
 anotar() { echo "$*"; }
 # Para lo que se repite en cada vuelta: solo se anota cuando cambia.
@@ -58,6 +65,31 @@ abrir() {
     pid=$!
 }
 
+# Reabrir por algo que no pidió nadie: se cuenta, para verlo en VTI.
+reabrir() {
+    reaperturas=$((reaperturas + 1))
+    motivo="$1"
+    reabierto=$SECONDS
+    anotar "$1: se reabre"
+    abrir
+}
+
+# ¿Ubuntu le está mandando imagen a la TV? Vacío si no se puede saber.
+estado_video() {
+    local s r=''
+    for s in "$DRM"/card*-*/status; do
+        [ -r "$s" ] || continue
+        r="${r:-desconectado}"
+        [ "$(cat "$s")" = connected ] || continue
+        case "$(cat "${s%status}dpms" 2>/dev/null)" in
+            On)  echo encendido; return ;;
+            Off) r=apagado ;;
+            *)   return ;;
+        esac
+    done
+    echo "$r"
+}
+
 # ¿Se puede llegar a la web desde este equipo? Si vuelve tras una caída, se
 # reabre: Chrome se queda pegado en la página de error.
 revisar_web() {
@@ -66,8 +98,7 @@ revisar_web() {
     web_error=$?
     web_codigo=$((10#${web_codigo:-0}))
     if [ -n "$antes" ] && con_falla "$antes" && ! con_falla "$web_codigo"; then
-        anotar "La web volvió a responder: se reabre"
-        abrir
+        reabrir 'La web volvió a responder'
     fi
 }
 con_falla() { [ "$1" -eq 0 ] || [ "$1" -ge 500 ]; }
@@ -76,6 +107,7 @@ con_falla() { [ "$1" -eq 0 ] || [ "$1" -ge 500 ]; }
 consultar() {
     local navegador=0 paginas='' respuesta codigo
     nueva=''
+    volver=''
     if vivo; then
         navegador=1
         paginas=$(curl -s -m 3 "http://127.0.0.1:$PUERTO/json/list" 2>/dev/null)
@@ -92,6 +124,10 @@ consultar() {
         --data-urlencode "abierta=$abierta" \
         --data-urlencode "web_codigo=$web_codigo" \
         --data-urlencode "web_error=$web_error" \
+        --data-urlencode "video=$(estado_video)" \
+        --data-urlencode "reaperturas=$reaperturas" \
+        --data-urlencode "motivo=$motivo" \
+        --data-urlencode "reabierto=$((SECONDS - reabierto))" \
         --data-urlencode "paginas=$paginas" \
         -w '\n%{http_code}' "$VTI_URL/pantallas/estado" 2>&1)
     codigo="${respuesta##*$'\n'}"
@@ -104,6 +140,7 @@ consultar() {
     anotar_cambio ''
 
     nueva=$(sed -n 's/^url=//p' <<<"$respuesta" | head -n 1)
+    volver=$(sed -n 's/^volver=//p' <<<"$respuesta" | head -n 1)
     local i; i=$(sed -n 's/^intervalo=//p' <<<"$respuesta" | head -n 1)
     [[ "$i" =~ ^[0-9]+$ ]] && [ "$i" -ge 10 ] && [ "$i" -le 600 ] && intervalo=$i
     return 0
@@ -138,6 +175,11 @@ while :; do
             abierta="$nueva"; web_codigo=''; vuelta=0; pausa=$PASO
             (umask 077; echo "$abierta" > "$DATOS/url")
             abrir
+        elif [ "$volver" = 1 ] && [ -n "$abierta" ] && { [ -z "$vuelto" ] || [ $((SECONDS - vuelto)) -ge "$ESPERA_VOLVER" ]; }; then
+            # Alguien apretó F1 o abrió otra pestaña. Con pausa entre una vez y otra:
+            # si algo la desvía siempre, que no quede pestañeando.
+            vuelto=$SECONDS
+            reabrir 'Estaba en otra página'
         fi
     elif [ -z "$abierta" ] && es_web "$ultima"; then
         abierta="$ultima"
@@ -155,8 +197,8 @@ while :; do
     for ((s = 0; s < pausa; s += PASO)); do
         sleep "$PASO"
         if [ -n "$abierta" ] && ! vivo; then
-            anotar 'El navegador se cerró: se reabre'
-            abrir
+            wait "$pid" 2>/dev/null
+            reabrir "Chrome se cerró solo (código $?)"
         fi
     done
 done

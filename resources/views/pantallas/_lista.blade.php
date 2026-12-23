@@ -39,6 +39,10 @@
                 <td>
                     <span class="vx-chip vx-chip-{{ $e['tono'] }}"><i class="bi {{ $e['icono'] }}"></i>{{ $e['texto'] }}</span>
                     @if($e['detalle'])<span class="pn-sub">{{ $e['detalle'] }}</span>@endif
+                    @if($p->reaperturas && $p->conSenal())
+                        <span class="pn-sub" title="Desde que encendió el equipo"><i class="bi bi-arrow-clockwise"></i>
+                            Se reabrió {{ $p->reaperturas }} {{ $p->reaperturas === 1 ? 'vez' : 'veces' }}@if($p->reabierto_at), la última {{ $p->reabierto_at->locale('es')->diffForHumans() }}@endif: {{ $p->reapertura_motivo }}</span>
+                    @endif
                 </td>
                 <td class="pn-web">
                     {{ $p->destino_texto }}
