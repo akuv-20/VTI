@@ -23,6 +23,7 @@
             --panel:   #1c2228;
             --panel-2: #232b33;
             --line:    #303946;
+            --pista:   #2b343d;   /* fondo de barras y anillos */
             --txt:     #ffffff;
             --muted:   #8a96a1;
 
@@ -47,7 +48,6 @@
             /* Capa HUD: un solo color de acento, el verde de CheckMK, para que nunca compita con el rojo de las caídas. */
             --hud:       #13d389;
             --hud-rgb:   19,211,137;
-            --hud-suave: rgba(19,211,137,.22);
         }
 
         * { margin:0; padding:0; box-sizing:border-box; }
@@ -370,9 +370,10 @@
         /* ── Aviso grande de caída ────────────────────────────────────────── */
         .aviso { position:fixed; left:50%; top:.8rem; z-index:100; transform:translate(-50%, -150%);
                  transition:transform .5s cubic-bezier(.2,.9,.2,1.15); background:var(--alarm); color:#fff; border-radius:.6rem;
-                 padding:.8rem 2rem; box-shadow:0 1rem 3rem -.6rem rgba(255,50,50,.6); display:flex; align-items:center; gap:1.2rem; max-width:90vw; }
-        .aviso.ver { transform:translate(-50%, 0); }
-        .aviso .ico { font-size:2.4rem; line-height:1; animation:latido-ico 1.15s ease-in-out infinite; }
+                 padding:.8rem 2rem; display:flex; align-items:center; gap:1.2rem; max-width:90vw; }
+        .aviso.ver { transform:translate(-50%, 0); box-shadow:0 1rem 3rem -.6rem rgba(255,50,50,.6); }
+        .aviso .ico { font-size:2.4rem; line-height:1; }
+        .aviso.ver .ico { animation:latido-ico 1.15s ease-in-out infinite; }
         @keyframes latido-ico { 12% { transform:scale(1.25); } 36% { transform:scale(1.15); } }
         .aviso b { display:block; font-size:2rem; line-height:1.05; }
         .aviso span { font-size:1rem; opacity:.92; }
@@ -387,72 +388,39 @@
                    font-size:.8rem; color:var(--hud); letter-spacing:.08em; }
         .btn-hud.off { border-color:var(--line); color:var(--muted); }
 
-        #lluvia { position:fixed; inset:0; z-index:0; pointer-events:none; opacity:0; transition:opacity 1.2s; }
-        body.hud #lluvia { opacity:.14; }
         .cab, .muro { position:relative; z-index:1; }
 
-        body.hud { background:radial-gradient(ellipse at 50% -10%, #0d2a20 0%, var(--bg) 62%) fixed; }
-        /* Grilla holográfica de fondo */
-        body.hud .muro::before { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
-            background-image:linear-gradient(rgba(var(--hud-rgb),.04) 1px, transparent 1px), linear-gradient(90deg, rgba(var(--hud-rgb),.04) 1px, transparent 1px);
-            background-size:2.4rem 2.4rem; }
-        /* Líneas de barrido, como un monitor de tubo: por encima de los paneles, por debajo de las caídas */
-        body.hud::after { content:""; position:fixed; inset:0; z-index:45; pointer-events:none;
-            background:repeating-linear-gradient(0deg, rgba(0,0,0,.10) 0 1px, transparent 1px 3px); }
+        /* Mismos efectos que el muro de asistencia (Helpdesk): fondo y paneles
+           sólidos, nada encima de los datos. La lluvia, la grilla y las líneas
+           de tubo que había se veían en la TV como un velo. */
 
-        /* Cabecera */
-        body.hud .cab { border-bottom-color:rgba(var(--hud-rgb),.35); background:linear-gradient(180deg, rgba(var(--hud-rgb),.07), transparent);
-                        box-shadow:0 1px 1.2rem rgba(var(--hud-rgb),.15); }
-        body.hud .cab h1 { letter-spacing:.06em; text-shadow:0 0 .8rem rgba(var(--hud-rgb),.7); }
-        body.hud .cab .ruta { color:#7fdcb4; letter-spacing:.12em; text-transform:uppercase; }
-        body.hud .reloj { color:#e0fff2; text-shadow:0 0 .8rem rgba(var(--hud-rgb),.85); }
+        /* Barra de próxima lectura, en el borde de la cabecera. */
+        .refresco { display:none; position:absolute; left:0; right:0; bottom:-1px; height:2px; overflow:hidden; }
+        body.hud .refresco { display:block; }
+        .refresco i { display:block; height:100%; transform-origin:left; transform:scaleX(0);
+            background:linear-gradient(90deg, rgba(var(--hud-rgb),.2), var(--ok)); }
+        .refresco i.corre { animation:refresco var(--dur, 15s) linear forwards; }
+        @keyframes refresco { from { transform:scaleX(0); } to { transform:scaleX(1); } }
 
-        /* Paneles: vidrio oscuro con esquinas de mira */
-        body.hud .panel:not(.vacio) { background:rgba(16,27,35,.86); border-color:var(--hud-suave);
-            box-shadow:inset 0 0 1.8rem rgba(var(--hud-rgb),.05), 0 0 .8rem rgba(0,0,0,.45); }
-        body.hud .panel:not(.vacio)::before { content:""; position:absolute; inset:-1px; pointer-events:none; z-index:3;
-            --l:.9rem; --g:2px;
-            background:
-                linear-gradient(var(--hud), var(--hud)) top left     / var(--l) var(--g),
-                linear-gradient(var(--hud), var(--hud)) top left     / var(--g) var(--l),
-                linear-gradient(var(--hud), var(--hud)) top right    / var(--l) var(--g),
-                linear-gradient(var(--hud), var(--hud)) top right    / var(--g) var(--l),
-                linear-gradient(var(--hud), var(--hud)) bottom left  / var(--l) var(--g),
-                linear-gradient(var(--hud), var(--hud)) bottom left  / var(--g) var(--l),
-                linear-gradient(var(--hud), var(--hud)) bottom right / var(--l) var(--g),
-                linear-gradient(var(--hud), var(--hud)) bottom right / var(--g) var(--l);
-            background-repeat:no-repeat; opacity:.8; }
-        body.hud .panel > h2 { background:linear-gradient(90deg, transparent, rgba(var(--hud-rgb),.15), transparent); color:#dcffef;
-            letter-spacing:.09em; text-transform:uppercase; font-size:.72rem; text-shadow:0 0 .5rem rgba(var(--hud-rgb),.6);
-            border-bottom:1px solid rgba(var(--hud-rgb),.16); }
-        body.hud .panel > h2::before, body.hud .panel > h2::after { content:"◢"; color:var(--hud); opacity:.7; margin:0 .55rem; font-size:.55rem; vertical-align:middle; }
-        body.hud .panel > h2::after { content:"◣"; }
+        /* Esquinas. */
+        body.hud .panel:not(.vacio)::before, body.hud .panel:not(.vacio)::after { content:""; position:absolute; width:.9rem; height:.9rem; pointer-events:none; z-index:2;
+            border:2px solid rgba(var(--hud-rgb),.55); opacity:.75; }
+        body.hud .panel:not(.vacio)::before { top:-1px; left:-1px; border-right:none; border-bottom:none; }
+        body.hud .panel:not(.vacio)::after { bottom:-1px; right:-1px; border-left:none; border-top:none; }
 
-        /* Encendido: los paneles aparecen uno tras otro, como un sistema que arranca */
-        body.hud.encendiendo .panel:not(.vacio) { animation:encender .75s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--i, 0) * 45ms); }
-        @keyframes encender {
-            0%   { opacity:0; clip-path:inset(0 0 100% 0); filter:brightness(2.6); }
-            55%  { opacity:1; filter:brightness(1.7); }
-            100% { clip-path:inset(0 0 0 0); filter:none; }
-        }
+        /* Barras: un reflejo que pasa cada tanto. */
+        .srv-dkf .bb { position:relative; }
+        body.hud .perf.cpu::after, body.hud .perf.ram::after, body.hud .perf.ram_gib::after, body.hud .perf.disco:not(.multi)::after, body.hud .srv-dkf .bb::after {
+            content:""; position:absolute; inset:0; width:30%; pointer-events:none; transform:translateX(-100%);
+            background:linear-gradient(90deg, transparent, rgba(255,255,255,.13), transparent); animation:reflejo 5s ease-in-out infinite; }
+        body.hud .perf.ram::after, body.hud .perf.ram_gib::after { animation-delay:.25s; } body.hud .perf.disco::after { animation-delay:.5s; }
+        body.hud .perf.vacia::after { content:none; }
+        @keyframes reflejo { 0%,55% { transform:translateX(-100%); } 100% { transform:translateX(400%); } }
 
-        /* Una luz que cruza cada panel, título y barras incluidos. Es una sola
-           por panel (la agrega crear()): antes cada barra tenía la suya y eran
-           casi 200 repintándose a la vez. */
-        .luz { display:none; }
-        body.hud .luz { display:block; position:absolute; inset:0; z-index:1; overflow:hidden; pointer-events:none; }
-        body.hud .luz b { position:absolute; top:0; bottom:0; left:0; width:16%; transform:translateX(-100%);
-            background:linear-gradient(90deg, transparent, rgba(var(--hud-rgb),.16), transparent);
-            animation:luz 8s linear infinite; animation-delay:calc(var(--i, 0) * -.7s); }
-        @keyframes luz { to { transform:translateX(630%); } }
-
-        /* Gráficos: ondas en la base */
-        body.hud .graf::after { content:""; position:absolute; left:0; right:0; bottom:0; height:42%; z-index:1; pointer-events:none;
-            background:
-                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 22 Q25 8 50 22 T100 22 T150 22 T200 22 V40 H0Z' fill='%2313d389' fill-opacity='.5'/%3E%3C/svg%3E") repeat-x,
-                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 26 Q25 14 50 26 T100 26 T150 26 T200 26' fill='none' stroke='%2313d389' stroke-width='1.2'/%3E%3C/svg%3E") repeat-x;
-            background-size:18rem 100%, 12rem 85%; background-position:0 100%, 0 100%;
-            opacity:.12; }
+        /* Entrada escalonada al cargar. Solo opacidad: moverlos haría que
+           encajar() midiera mal y achicara la letra. */
+        body.hud.encendiendo .panel:not(.vacio) { animation:aparece .8s cubic-bezier(.2,.8,.2,1) backwards; animation-delay:calc(var(--i, 0) * 70ms); }
+        @keyframes aparece { from { opacity:0; } }
 
         /* Último valor de cada gráfico: un punto que late */
         .pulso { position:absolute; width:.5rem; height:.5rem; margin:-.25rem 0 0 -.25rem; border-radius:50%; z-index:2; pointer-events:none;
@@ -465,8 +433,6 @@
         /* Medidores y hexágonos: anillos, estilo reactor. Quietos: girar algo dentro de un SVG lo repinta entero */
         .m-anillo, .hex-anillo { display:none; }
         body.hud .m-anillo, body.hud .hex-anillo { display:inline; }
-        body.hud .numero b { color:#eafff5; text-shadow:0 0 .9rem rgba(var(--hud-rgb),.55); }
-        body.hud .numero span { color:#8fe2bd; }
 
         /* ══ Piel 2.0 ═══════════════════════════════════════════════════════
            Un solo lenguaje para todo el muro: tarjetas con el título a la
@@ -475,11 +441,10 @@
            mandar sobre la réplica de CheckMK y sobre la capa HUD. */
         /* Sin overflow:hidden: encajar() mide lo que desborda para elegir el
            tamaño de letra; si se recorta, cree que todo cabe y agranda de más. */
-        .muro .panel:not(.vacio) { border-radius:.35rem; background:linear-gradient(180deg, #0f1c20, #0b1417 3.2rem); border-color:#16282d; }
+        .muro .panel:not(.vacio) { background:var(--panel); border-color:var(--line); }
         .muro .panel:not(.vacio):not(.crece) { flex-shrink:0; }
-        body.hud .muro .panel:not(.vacio) { background:linear-gradient(180deg, rgba(15,28,32,.94), rgba(11,20,23,.94) 3.2rem); border-color:rgba(var(--hud-rgb),.16); }
         body .muro .panel > h2 { text-align:left; font-family:var(--f-display); font-weight:700; font-size:.76rem; letter-spacing:.1em; text-transform:uppercase;
-                                 padding:.38rem .7rem; background:linear-gradient(90deg, rgba(var(--hud-rgb),.10), transparent 70%); border-bottom:1px solid rgba(255,255,255,.06);
+                                 padding:.38rem .7rem; background:linear-gradient(90deg, rgba(var(--hud-rgb),.10), var(--panel-2) 40%); border-bottom:1px solid rgba(255,255,255,.06);
                                  color:#e8f1f2; text-shadow:none; }
         body .muro .panel > h2::before, body .muro .panel > h2::after { content:none; }
         body .muro .panel.abre > h2::after { content:"⤢"; float:right; margin:0; opacity:1; font-size:.8rem; color:var(--muted); font-family:var(--f-body); }
@@ -502,7 +467,7 @@
         .srv > h2 .os, .md-cab .os { width:.85em; height:.85em; vertical-align:-.08em; }
         .muro .c-n { height:1.1rem; border-radius:2px; font-family:var(--f-mono); font-size:.7rem; color:#4f6168; }
         .muro .c-n.hay { color:#000; }
-        .muro .perf { height:1.05rem; background:#13252a; color:#fff; border-radius:2px; font-family:var(--f-mono); font-size:.7rem; }
+        .muro .perf { height:1.05rem; background:var(--pista); color:#fff; border-radius:2px; font-family:var(--f-mono); font-size:.7rem; }
         /* Texto legible en la TV: negrita y un contorno oscuro nítido (sombras
            de 1px en cuatro direcciones) que lo separa de cualquier color de barra. */
         .muro .perf > span { font-weight:700; letter-spacing:.01em;
@@ -538,7 +503,7 @@
         /* ── Mesa de ayuda (GLPI): cifras, últimos tickets y eventos ──────── */
         .mesa-c { flex:1; min-height:0; display:flex; flex-direction:column; }
         .mesa-k { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:1px; background:rgba(255,255,255,.05); border-bottom:1px solid rgba(255,255,255,.06); }
-        .mk { --c:var(--muted); position:relative; background:#0b1417; padding:.45rem .65rem .4rem; overflow:hidden; }
+        .mk { --c:var(--muted); position:relative; background:var(--panel); padding:.45rem .65rem .4rem; overflow:hidden; }
         .mk::before { content:""; position:absolute; left:0; top:0; bottom:0; width:.18rem; background:var(--c); opacity:.8; }
         .mk small { display:block; font-family:var(--f-display); font-weight:700; font-size:.58rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
         .mk b { display:block; font-family:var(--f-mono); font-weight:600; font-size:1.55rem; line-height:1.1; font-variant-numeric:tabular-nums; color:#e8f1f2; }
@@ -546,8 +511,8 @@
         .mk.alerta b { color:var(--c); }
         .mk.mas  { animation:mk-mas 2.2s ease-out; }
         .mk.menos { animation:mk-menos 2.2s ease-out; }
-        @keyframes mk-mas   { 0%, 20% { background:color-mix(in srgb, var(--fx, var(--warn)) 34%, #0b1417); box-shadow:inset 0 0 0 1px var(--fx, var(--warn)); } 100% { background:#0b1417; box-shadow:none; } }
-        @keyframes mk-menos { 0%, 20% { background:color-mix(in srgb, var(--fx, var(--ok)) 30%, #0b1417); box-shadow:inset 0 0 0 1px var(--fx, var(--ok)); } 100% { background:#0b1417; box-shadow:none; } }
+        @keyframes mk-mas   { 0%, 20% { background:color-mix(in srgb, var(--fx, var(--warn)) 34%, var(--panel)); box-shadow:inset 0 0 0 1px var(--fx, var(--warn)); } 100% { background:var(--panel); box-shadow:none; } }
+        @keyframes mk-menos { 0%, 20% { background:color-mix(in srgb, var(--fx, var(--ok)) 30%, var(--panel)); box-shadow:inset 0 0 0 1px var(--fx, var(--ok)); } 100% { background:var(--panel); box-shadow:none; } }
         .mk .delta { position:absolute; right:.5rem; top:.35rem; font-family:var(--f-mono); font-weight:700; font-size:.85rem; color:var(--fx); animation:mk-delta 2.4s ease-out forwards; pointer-events:none; }
         @keyframes mk-delta { 0% { opacity:0; transform:translateY(.6rem) scale(.8); } 15% { opacity:1; transform:none; } 70% { opacity:1; } 100% { opacity:0; transform:translateY(-.8rem); } }
         .mesa-t { display:flex; justify-content:space-between; align-items:center; padding:.3rem .65rem .15rem; font-family:var(--f-display); font-weight:700; font-size:.6rem; letter-spacing:.12em; color:var(--muted); text-transform:uppercase; }
@@ -627,7 +592,7 @@
         .anl-g { position:relative; width:4.3rem; height:4.3rem; margin:.1rem 0 -.35rem; }
         .anl-g svg { width:100%; height:100%; transform:rotate(135deg); overflow:visible; }
         .anl-g circle { fill:none; stroke-width:5.5; stroke-linecap:round; }
-        .anl-g .pista { stroke:#16282d; }
+        .anl-g .pista { stroke:var(--pista); }
         .anl-g .cpu, .anl-g .ram { transition:stroke-dasharray .8s, stroke .4s; filter:drop-shadow(0 0 .2rem currentColor); }
         .anl-gv { position:absolute; inset:0; display:grid; place-content:center; text-align:center; line-height:1.05; font-variant-numeric:tabular-nums; }
         .anl-gv b { font-size:.8rem; color:#c4ef8f; }
@@ -664,7 +629,7 @@
         .srv-g { position:relative; width:4.6rem; height:4.6rem; }
         .srv-g svg { width:100%; height:100%; transform:rotate(135deg); overflow:visible; }
         .srv-g circle { fill:none; stroke-width:6; stroke-linecap:round; }
-        .srv-g .pista { stroke:#16282d; }
+        .srv-g .pista { stroke:var(--pista); }
         .srv-g .valor { transition:stroke-dasharray .8s, stroke .4s; filter:drop-shadow(0 0 .25rem currentColor); }
         .srv-gv { position:absolute; inset:0; display:grid; place-content:center; text-align:center; font-family:var(--f-mono); line-height:1.05; }
         .srv-gv b { font-size:1.05rem; }
@@ -687,7 +652,7 @@
         .srv-dk:empty { display:none; }
         .srv-dkf { display:grid; grid-template-columns:2.2rem minmax(0, 1fr) 2.6rem 5.4rem; gap:.5rem; align-items:center; height:1.05rem; font-family:var(--f-mono); font-size:.68rem; }
         .srv-dkf .n { color:#e8f1f2; }
-        .srv-dkf .bb { height:.45rem; background:#16282d; border-radius:1rem; overflow:hidden; }
+        .srv-dkf .bb { height:.45rem; background:var(--pista); border-radius:1rem; overflow:hidden; }
         .srv-dkf .bb > i { display:block; height:100%; border-radius:1rem; background:var(--perf-disco); transition:width .8s ease; }
         .srv-dkf[data-e="warn"] .bb > i { background:var(--warn); } .srv-dkf[data-e="crit"] .bb > i { background:var(--crit); }
         .srv-dkf[data-e="unknown"] .bb > i { background:var(--pending); }
@@ -737,8 +702,7 @@
            sondeo que llega; si se corta la conexión queda plano y en rojo. */
         .estado-api .ecg { width:5.2rem; height:1.6rem; overflow:visible; }
         .estado-api:not(.error) span { color:#9fe8c6; }
-        .estado-api .ecg path { fill:none; stroke:var(--ok); stroke-width:1.6; stroke-linejoin:round; stroke-linecap:round;
-                                }
+        .estado-api .ecg path { fill:none; stroke:var(--ok); stroke-width:1.6; stroke-linejoin:round; stroke-linecap:round; }
         .estado-api .ecg { animation:ecg-late 1.6s ease-in-out infinite; }
         .estado-api.error .ecg { animation:none; }
         .estado-api .ecg .base { opacity:.18; }
@@ -749,7 +713,10 @@
         .estado-api.error .ecg .base { opacity:1; }
 
         body.hud .muro .panel > h2 { position:relative; overflow:hidden; }
-        body.hud .muro .panel:not(.vacio) > h2 { background-image:linear-gradient(90deg, rgba(var(--hud-rgb),.10), transparent 70%); }
+        /* Título de panel con una línea de luz que lo recorre. */
+        body.hud .muro .panel:not(.vacio) > h2::before { content:""; position:absolute; left:0; bottom:0; height:2px; width:30%;
+            background:linear-gradient(90deg, transparent, rgba(var(--hud-rgb),.9), transparent); animation:barrido 6s ease-in-out infinite; }
+        @keyframes barrido { 0% { transform:translateX(-100%); } 60%, 100% { transform:translateX(430%); } }
         /* Enlaces: el bloque más reciente de cada franja parpadea (es "ahora"). */
         body.hud .enl-franja i:last-child { animation:bloque-ahora 1.2s ease-in-out infinite; }
         @keyframes bloque-ahora { 50% { opacity:.35; } }
@@ -799,16 +766,14 @@
         @keyframes vuelve { 0% { opacity:0; transform:translate(-50%, -1rem); } 10%, 80% { opacity:1; transform:translate(-50%, 0); } 100% { opacity:0; } }
 
         @media (prefers-reduced-motion: reduce) {
-            body.hud .luz, .estado-api .ecg, .sin-red .caja, .sin-red svg, body.hud .enl-franja i { animation:none !important; }
-            body.hud .luz { display:none; }
+            body.hud .refresco i, .estado-api .ecg, .sin-red .caja, .sin-red svg, body.hud .enl-franja i { animation:none !important; }
+            body.hud .muro .panel > h2::before, body.hud .perf::after, body.hud .srv-dkf .bb::after { animation:none !important; }
             .t-fila.alarma, .l-fila.alarma, .anl.alarma, .panel.alarma-hex .hex, .aviso .ico, .alarma::after { animation:none; }
-            #lluvia { display:none; }
             .pulso::after, body.hud.encendiendo .panel { animation:none; }
         }
     </style>
 </head>
 <body class="{{ $modoTv ? 'tv' : '' }} hud encendiendo">
-<canvas id="lluvia" aria-hidden="true"></canvas>
 
 <header class="cab">
     <div>
@@ -831,6 +796,7 @@
         @endif
         <div class="reloj" id="reloj">--:--</div>
     </div>
+    <div class="refresco" aria-hidden="true"><i id="refresco"></i></div>
 </header>
 
 {{-- Sin conexión: tapa todo el muro mientras no lleguen datos. --}}
@@ -957,7 +923,6 @@
                           mesa: crearMesa, anillos: crearAnillos, linea: crearLinea }[p.tipo];
         if (!fabrica) return panel;
         const actualizar = fabrica(panel, p);
-        panel.appendChild(el('i', 'luz', '<b></b>'));
         if (actualizar) paneles.push({ p, actualizar, panel });
         if (['grafico', 'servicios', 'enlaces'].includes(p.tipo)) panel.classList.add('crece');
         // 'crece' en cualquier panel: toma el alto libre, pero nunca menos que su contenido.
@@ -1331,7 +1296,7 @@
     function hexSvg() {
         return `<svg class="an-svg" viewBox="0 0 100 100">
             <circle class="hex-anillo" cx="50" cy="50" r="48" fill="none" stroke="var(--hud)" stroke-width=".8" stroke-dasharray="3 6" opacity=".6"/>
-            <circle cx="50" cy="50" r="${R_AN}" fill="none" stroke="#16282d" stroke-width="10"/>
+            <circle cx="50" cy="50" r="${R_AN}" fill="none" stroke="var(--pista)" stroke-width="10"/>
             <g class="segs" transform="rotate(-90 50 50)"></g>
             <text class="an-n" x="50" y="53" text-anchor="middle" font-size="20" font-weight="600">—</text>
             <text class="an-t" x="50" y="68" text-anchor="middle" font-size="7.5" fill="#8a96a1" style="fill:#8a96a1; letter-spacing:.1em">TOTAL</text></svg>`;
@@ -2750,7 +2715,15 @@
     setInterval(() => { if (!document.hidden && huellaMuro() !== huella) encajar(); }, 30000);
     let filasAntes = -1;
 
+    // Barra fina de la cabecera: se llena hasta la próxima lectura.
+    function correrRefresco() {
+        const b = $('refresco');
+        b.style.setProperty('--dur', `${INTERVALO}ms`);
+        b.classList.remove('corre'); void b.offsetWidth; b.classList.add('corre');
+    }
+
     async function sondear() {
+        correrRefresco();
         // Tope de 15 s: un fetch colgado (red caída a medias) no debe dejar el muro esperando para siempre.
         const corte = new AbortController();
         const tCorte = setTimeout(() => corte.abort(), 15000);
@@ -2866,33 +2839,6 @@
         aplicarHud();
     });
     aplicarHud();
-
-    /* Lluvia de caracteres de fondo, muy tenue (la opacidad la da el CSS).
-       Se dibuja a 7 cuadros por segundo y se detiene sin HUD o con la
-       pestaña oculta: en una TV encendida todo el día, eso importa. */
-    (function lluvia() {
-        const cv = $('lluvia'), ctx = cv.getContext('2d');
-        const glifos = 'アカサタナハマヤラワ0123456789ABCDEF<>/\\|=+-*:';
-        let tam = 16, gotas = [];
-        function medir() {
-            cv.width = innerWidth; cv.height = innerHeight;
-            tam = Math.max(12, Math.round(parseFloat(getComputedStyle(raiz).fontSize) * 1.25));
-            gotas = Array.from({ length: Math.ceil(cv.width / tam) }, () => ({ y: Math.random() * -60, v: .35 + Math.random() * .65 }));
-        }
-        medir();
-        window.addEventListener('resize', medir);
-        setInterval(() => {
-            if (!conHud() || document.hidden) return;
-            ctx.fillStyle = 'rgba(17,24,29,.2)';
-            ctx.fillRect(0, 0, cv.width, cv.height);
-            ctx.font = `${tam}px monospace`;
-            gotas.forEach((g, i) => {
-                ctx.fillStyle = Math.random() < .05 ? '#d6ffe9' : '#13d389';
-                ctx.fillText(glifos[Math.floor(Math.random() * glifos.length)], i * tam, g.y * tam);
-                g.y = g.y * tam > cv.height && Math.random() > .97 ? 0 : g.y + g.v;
-            });
-        }, 140);
-    })();
 
     const reloj = () => { $('reloj').textContent = new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' }); };
     reloj(); setInterval(reloj, 10000);
