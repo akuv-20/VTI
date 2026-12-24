@@ -9,6 +9,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 /**
  * El inventario de equipos, uno solo, armado desde todos los GLPI.
@@ -479,19 +480,28 @@ class InventarioUnificado
         };
     }
 
+    /**
+     * Búsqueda libre, sin distinguir mayúsculas ni tildes. Primero la frase
+     * completa en algún campo («juan perez»); si nadie la tiene, cada palabra
+     * por separado en cualquiera de ellos («dell rapel»).
+     */
     public static function buscar(Collection $equipos, string $q): Collection
     {
+        $limpio = fn($v) => mb_strtolower(Str::ascii(trim((string) $v)));
+        $q = $limpio($q);
         if ($q === '') return $equipos;
 
-        $q = mb_strtolower($q);
+        $textos = $equipos->map(fn($e) => $limpio(implode("\n", [
+            $e->nombre_equipo, $e->numero_serie, $e->usuario_alternativo, $e->sistema_operativo, $e->usuario_login,
+            $e->nombre_usuario, $e->dominio_nombre, $e->marca . ' ' . $e->modelo, $e->ubicacion,
+        ])));
 
-        return $equipos->filter(function ($e) use ($q) {
-            foreach ([$e->nombre_equipo, $e->numero_serie, $e->usuario_alternativo, $e->sistema_operativo,
-                      $e->usuario_login, $e->nombre_usuario, $e->dominio_nombre] as $campo) {
-                if ($campo !== null && str_contains(mb_strtolower((string) $campo), $q)) return true;
-            }
-            return false;
-        })->values();
+        $frase = $equipos->filter(fn($e, $i) => str_contains($textos[$i], $q));
+        if ($frase->isNotEmpty() || !str_contains($q, ' ')) return $frase->values();
+
+        $palabras = preg_split('/\s+/', $q);
+
+        return $equipos->filter(fn($e, $i) => collect($palabras)->every(fn($p) => str_contains($textos[$i], $p)))->values();
     }
 
     public static function indicador(Collection $equipos, string $filtro): Collection
@@ -504,33 +514,6 @@ class InventarioUnificado
             'por_migrar'    => $equipos->filter(fn($e) => $e->por_migrar),
             default         => $equipos,
         };
-    }
-
-    /** Filtros que llegan desde el panel (versión de agente, SO, FortiClient…). */
-    public static function drills(Collection $equipos, array $d, int $diasAgente): Collection
-    {
-        if (!empty($d['version_agente'])) $equipos = $equipos->filter(fn($e) => $e->agente_version === $d['version_agente']);
-        if (!empty($d['so']))             $equipos = $equipos->filter(fn($e) => $e->sistema_operativo === $d['so']);
-        if (!empty($d['ubicacion']))      $equipos = $equipos->filter(fn($e) => $e->ubicacion === $d['ubicacion']);
-
-        if (!empty($d['forticlient'])) {
-            $equipos = $d['forticlient'] === 'sin'
-                ? $equipos->filter(fn($e) => !$e->forti_lista)
-                : $equipos->filter(fn($e) => in_array($d['forticlient'], $e->forti_lista, true));
-        }
-        if (!empty($d['sin_agente'])) {
-            $equipos = $equipos->filter(fn($e) => !$e->tiene_agente);
-        }
-        if (!empty($d['agente_inactivo'])) {
-            $limite = now()->subDays($diasAgente)->toDateTimeString();
-            $equipos = $equipos->filter(fn($e) => $e->last_contact && $e->last_contact < $limite);
-        }
-        if (!empty($d['duplicados'])) {
-            $dup = self::serialesDuplicados($equipos);
-            $equipos = $equipos->filter(fn($e) => isset($dup[strtoupper(trim($e->numero_serie))]));
-        }
-
-        return $equipos->values();
     }
 
     /** Seriales (no vacíos) que se repiten: serial en mayúsculas => cantidad. */

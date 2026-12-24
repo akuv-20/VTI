@@ -7,9 +7,11 @@ use App\Models\Configuracion;
 use App\Models\InventarioExcepcion;
 use App\Services\CruceAdGlpi;
 use App\Services\DominioInventario;
+use App\Services\ExcelEquipos;
 use App\Services\FuenteGlpi;
 use App\Services\InventarioGlpi;
 use App\Services\InventarioUnificado;
+use App\Services\ListadoEquipos;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -21,75 +23,63 @@ class EquipoController extends BaseController
 {
     public function index(Request $request, InventarioUnificado $inv)
     {
+        $l = $this->listado($request, $inv);
+        /** @var ListadoEquipos $lista */
+        $lista = $l['lista'];
+        $filas = $lista->filas();
+
+        // Una página que ya no existe (se filtró estando en la 20) muestra la última.
+        $pagina = min(LengthAwarePaginator::resolveCurrentPage(), max(1, (int) ceil($filas->count() / $lista->por)));
+
+        return view('inventario.equipos', $l + [
+            'computadores' => new LengthAwarePaginator(
+                $filas->forPage($pagina, $lista->por)->values(), $filas->count(), $lista->por, $pagina,
+                ['path' => $request->url(), 'query' => $lista->parametros()]
+            ),
+            'conteos'      => $lista->conteos(array_keys($l['filtros'])),
+            'erroresGlpi'  => $inv->errores(),
+        ]);
+    }
+
+    /** El listado con sus filtros y su orden, completo y en Excel. */
+    public function exportar(Request $request, InventarioUnificado $inv)
+    {
+        $l     = $this->listado($request, $inv);
+        $lista = $l['lista'];
+
+        $dominio = $l['dom']?->label() ?? ($l['dominioSel'] === InventarioUnificado::SIN_DOMINIO ? 'Sin dominio' : 'Todos');
+        $archivo = ExcelEquipos::archivo($lista->filas(), $lista, $dominio, $l['filtros'][$lista->filtro][0]);
+
+        return response()
+            ->download($archivo, 'equipos_' . now('America/Santiago')->format('Y-m-d_Hi') . '.xlsx')
+            ->deleteFileAfterSend(true);
+    }
+
+    /** Lo que comparten la tabla y el Excel. */
+    private function listado(Request $request, InventarioUnificado $inv): array
+    {
         $dominioSel = $this->filtroDominio($request);
         $dom        = DominioInventario::de($dominioSel);   // null con «Todos» o «Sin dominio»
-
-        $search        = trim((string) $request->input('q', ''));
-        $filtro        = (string) $request->input('filtro', 'todos');
-        $versionAgente = trim((string) $request->input('version_agente', '')) ?: null;
-        $so            = trim((string) $request->input('so', '')) ?: null;
-        $ubicacion     = trim((string) $request->input('ubicacion', '')) ?: null;
-        // Desde el panel de FortiClient del dashboard: «Producto|versión» o «sin».
-        $forticlient   = trim((string) $request->input('forticlient', '')) ?: null;
-
-        // Drill-downs booleanos que llegan de los KPI del dashboard.
-        $boolDrills = [];
-        foreach (['sin_agente', 'agente_inactivo', 'duplicados'] as $d) {
-            if ($request->boolean($d)) $boolDrills[$d] = 1;
-        }
-
         $diasAgente = (int) (Configuracion::get('cruce_dias_agente', 90) ?: 90);
 
-        $visibles    = $inv->visibles();
-        $delDominio  = InventarioUnificado::delDominio($visibles, $dominioSel);
-        $excepciones = InventarioExcepcion::activas()
-            ->when($dom, fn($q) => $q->delDominio($dom->clave))
-            ->orderBy('campo')->orderBy('valor')->get();
-        $filtros     = $inv->indicadores($dom, $excepciones->isNotEmpty());
+        $visibles   = $inv->visibles();
+        $delDominio = InventarioUnificado::delDominio($visibles, $dominioSel);
+        $filtros    = $inv->indicadores($dom, InventarioExcepcion::activas()
+            ->when($dom, fn($q) => $q->delDominio($dom->clave))->exists());
 
-        if (!array_key_exists($filtro, $filtros)) $filtro = 'todos';
+        [$logonAd, $erroresAd] = $this->logonAd($delDominio);
+        $fortiMaximas = InventarioGlpi::versionesFortiMaximas(InventarioGlpi::porVersionForti($visibles));
 
-        // Los indicadores cuentan sobre el dominio y la búsqueda, no sobre la página.
-        $buscados = InventarioUnificado::buscar($delDominio, $search);
-        $conteos  = collect(array_keys($filtros))
-            ->mapWithKeys(fn($k) => [$k => InventarioUnificado::indicador($buscados, $k)->count()])
-            ->all();
-
-        $drills = array_filter([
-            'version_agente' => $versionAgente, 'so' => $so, 'ubicacion' => $ubicacion, 'forticlient' => $forticlient,
-        ]) + $boolDrills;
-
-        $lista = InventarioUnificado::drills(InventarioUnificado::indicador($buscados, $filtro), $drills, $diasAgente);
-
-        $pagina = LengthAwarePaginator::resolveCurrentPage();
-        $computadores = new LengthAwarePaginator(
-            $lista->forPage($pagina, 25)->values(), $lista->count(), 25, $pagina,
-            ['path' => $request->url(), 'query' => $request->query()]
-        );
-
-        [$logonAd, $erroresAd] = $this->logonAd($computadores->getCollection());
-
-        return view('inventario.equipos', [
+        return [
+            'lista'          => new ListadoEquipos($request, $delDominio, $logonAd, array_keys($erroresAd), $fortiMaximas,
+                                                   array_keys($filtros), $dominioSel, $diasAgente),
             'dom'            => $dom,
             'dominioSel'     => $dominioSel,
             'conteosDominio' => $this->conteosDominio($visibles),
-            'computadores'   => $computadores,
-            'logonAd'        => $logonAd,
-            'erroresAd'      => $erroresAd,
-            'erroresGlpi'    => $inv->errores(),
-            'fortiMaximas'   => InventarioGlpi::versionesFortiMaximas(InventarioGlpi::porVersionForti($visibles)),
             'filtros'        => $filtros,
-            'conteos'        => $conteos,
-            'search'         => $search,
-            'filtro'         => $filtro,
-            'versionAgente'  => $versionAgente,
-            'so'             => $so,
-            'ubicacion'      => $ubicacion,
-            'forticlient'    => $forticlient,
-            'boolDrills'     => $boolDrills,
-            'diasAgente'     => $diasAgente,
-            'enRetiro'       => FuenteGlpi::enRetiro(),
-        ]);
+            'fortiMaximas'   => $fortiMaximas,
+            'erroresAd'      => $erroresAd,
+        ];
     }
 
     /** Fuerza la relectura de todos los GLPI. */
@@ -115,11 +105,12 @@ class EquipoController extends BaseController
     }
 
     /**
-     * Último logon en el AD de los equipos de la página: cada uno en el AD de
-     * su dominio. Si un AD no responde, la columna queda vacía para esos
+     * Último logon en el AD de los equipos: cada uno en el AD de su
+     * dominio. Se piden todos, no los de la página, porque también se filtra y
+     * se ordena por él (el AD ya viene entero y cacheado). Si un AD no responde, la columna queda vacía para esos
      * equipos y se avisa: un AD caído no debe tumbar el inventario.
      *
-     * @return array{0: array<string,?array>, 1: array<string,string>} [fuente-id => logon], [dominio => error]
+     * @return array{0: array<string,?array>, 1: array<string,string>} [fuente-id => logon], [clave de dominio => error]
      */
     private function logonAd($equipos): array
     {
@@ -138,7 +129,7 @@ class EquipoController extends BaseController
                 }
             } catch (\Throwable $e) {
                 report($e);
-                $errores[$dom->label()] = $e->getMessage();
+                $errores[$dom->clave] = $e->getMessage();
             }
         }
 

@@ -288,6 +288,7 @@ Route::middleware(['auth', 'can:acceso_inventario'])->name('inventario.todos.')-
     Route::get('inventario/dashboard',                    [InvDashboardController::class, 'index'])->name('dashboard');
     Route::get('inventario/equipos',                      [InvEquipoController::class, 'index'])->name('equipos');
     Route::get('inventario/completitud',                  [InvCompletitudController::class, 'index'])->name('completitud');
+    Route::get('inventario/equipos/exportar',             [InvEquipoController::class, 'exportar'])->name('equipos.exportar');
     Route::post('inventario/equipos/actualizar',          [InvEquipoController::class, 'refrescar'])->name('refrescar');
     Route::get('inventario/equipos/{fuente}/{id}',        [InvEquipoController::class, 'show'])->whereNumber('id')->name('equipos.show');
     Route::post('inventario/equipos/{fuente}/{id}/acta',  [InvActaController::class, 'store'])->whereNumber('id')->name('actas.store');

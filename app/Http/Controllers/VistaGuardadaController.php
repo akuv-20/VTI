@@ -23,7 +23,10 @@ class VistaGuardadaController extends Controller
             'consulta' => ['nullable', 'string', 'max:1000'],
         ]);
         $user = $request->user();
-        abort_unless(Route::has($datos['ruta']) && $user->tieneAcceso($datos['ruta']), 403);
+        // Las del inventario único no son de un módulo: su permiso es el gate.
+        $puede = $user->tieneAcceso($datos['ruta'])
+            || (str_starts_with($datos['ruta'], 'inventario.todos.') && $user->can('acceso_inventario'));
+        abort_unless(Route::has($datos['ruta']) && $puede, 403);
 
         // Sin la página: la vista guarda filtros, no en qué página se estaba.
         parse_str(ltrim((string) ($datos['consulta'] ?? ''), '?'), $q);

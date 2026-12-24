@@ -85,6 +85,11 @@ panel, cruce con el AD, excepciones y portada leen todos de ahí; las rutas
 únicas llevan el prefijo `inventario.todos.` (en el BYPASS de `CheckModulo`).
 El filtro de dominio se recuerda en `users.preferencias['inventario_dominio']`.
 
+El listado de equipos lo arma `ListadoEquipos` (filtros por columna con varios
+valores, orden y conteos): lo usan la tabla y el Excel (`ExcelEquipos`), así que
+se exporta lo que se ve. Un filtro nuevo es una entrada en `FACETAS` y su valor en
+`completar()`.
+
 El cruce AD ↔ GLPI sigue siendo uno por AD, pero compara contra los equipos
 de ese dominio estén en el GLPI que estén. Con un GLPI caído el cruce falla
 a propósito (si no, sus equipos saldrían como «falta en GLPI»).
