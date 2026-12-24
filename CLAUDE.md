@@ -190,6 +190,9 @@ el instalador (`instalar.sh`) cambia por la clave del equipo; de ambos se guarda
 solo el hash. Los muros de VTI se guardan por nombre (`Pantalla::DESTINOS`), no
 por URL, para que sigan al token de TV si se regenera. Al cambiar el agente,
 subir `Pantalla::VERSION_AGENTE`: los equipos no se actualizan solos.
+El fondo de escritorio (`FondoPantallas`) es un archivo en
+`storage/app/private/pantallas` llamado por su SHA-256, sin nada en la base: el
+agente recibe ese nombre (`fondo=`) y lo baja si no lo tiene.
 
 ### Módulos funcionales
 

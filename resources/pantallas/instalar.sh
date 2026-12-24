@@ -9,6 +9,7 @@
 #   3. Hace que Ubuntu inicie sesión solo con ese usuario.
 #   4. Desactiva la suspensión.
 #   5. Instala el agente que consulta a VTI qué web mostrar.
+#   6. Pone el fondo de escritorio elegido en VTI, si hay uno.
 #
 # Se puede volver a ejecutar para actualizar el agente.
 
@@ -16,6 +17,7 @@ set -euo pipefail
 
 VTI_URL='__VTI_URL__'
 CODIGO='__CODIGO__'
+FONDO='__FONDO__'
 USUARIO='pantalla'
 
 paso()  { printf '\n==> %s\n' "$*"; }
@@ -115,6 +117,17 @@ registrar() {
     chmod 640 /etc/vti-pantalla.conf
 }
 
+# Lo pone el mismo agente, con el usuario de la pantalla, para que ya esté en el
+# primer arranque. Si algo falla no importa: lo vuelve a intentar al encender.
+poner_fondo() {
+    [ -n "$FONDO" ] || return 0
+    paso 'Poniendo el fondo de escritorio'
+    local casa; casa=$(getent passwd "$USUARIO" | cut -d: -f6)
+    (cd / && runuser -u "$USUARIO" -- env -i HOME="$casa" USER="$USUARIO" PATH=/usr/local/bin:/usr/bin:/bin \
+        dbus-run-session -- /usr/local/bin/vti-pantalla fondo "$FONDO" 2>/dev/null) \
+        || printf 'No se pudo ahora: el agente lo pondrá al encender.\n'
+}
+
 # Todo en una función: con «wget | bash», nada corre hasta tener el script completo.
 principal() {
     revisar
@@ -124,6 +137,7 @@ principal() {
     sin_suspension
     instalar_agente
     registrar
+    poner_fondo
     printf '\nListo. Reinicia el equipo:  sudo reboot\n'
     printf 'Al encender mostrará la web elegida en VTI.\n'
 }

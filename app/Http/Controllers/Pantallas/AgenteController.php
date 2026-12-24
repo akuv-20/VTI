@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Pantallas;
 
 use App\Http\Controllers\Controller;
 use App\Models\Pantalla;
+use App\Support\FondoPantallas;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
  * Lo que habla cada equipo con VTI. Es máquina a máquina: sin sesión, sin CSRF
@@ -29,6 +31,7 @@ class AgenteController extends Controller
         return $this->texto(strtr($leer('instalar.sh'), [
             '__VTI_URL__' => rtrim(url('/'), '/'),
             '__CODIGO__'  => strtoupper(trim($codigo)),
+            '__FONDO__'   => FondoPantallas::actual()['archivo'] ?? '',
             '__AGENTE__'  => str_replace('__VERSION__', Pantalla::VERSION_AGENTE, rtrim($leer('agente.sh'))),
         ]));
     }
@@ -54,8 +57,7 @@ class AgenteController extends Controller
     /** El equipo cuenta cómo está y recibe qué mostrar. */
     public function estado(Request $request): Response
     {
-        $token = (string) $request->header('X-Pantalla-Token');
-        $pantalla = $token !== '' ? Pantalla::where('token_hash', Pantalla::hash($token))->first() : null;
+        $pantalla = $this->pantalla($request);
         if (!$pantalla) return $this->texto("error=Clave no reconocida\n", 401);
 
         $destino  = $pantalla->urlDestino();
@@ -92,7 +94,25 @@ class AgenteController extends Controller
         // alguien iniciando sesión.
         $volver = $pantalla->destino !== 'url' && $pantalla->aplicada && ($pantalla->desviada || count($paginas) > 1);
 
-        return $this->texto('intervalo=' . Pantalla::INTERVALO . "\nurl={$destino}\n" . ($volver ? "volver=1\n" : ''));
+        return $this->texto('intervalo=' . Pantalla::INTERVALO . "\nurl={$destino}\nfondo="
+            . (FondoPantallas::actual()['archivo'] ?? '') . "\n" . ($volver ? "volver=1\n" : ''));
+    }
+
+    /** La imagen del fondo de escritorio, para un equipo ya registrado. */
+    public function fondo(Request $request): Response|BinaryFileResponse
+    {
+        if (!$this->pantalla($request)) return $this->texto("error=Clave no reconocida\n", 401);
+
+        $fondo = FondoPantallas::actual();
+
+        return $fondo ? response()->file($fondo['ruta']) : $this->texto("error=No hay fondo\n", 404);
+    }
+
+    private function pantalla(Request $request): ?Pantalla
+    {
+        $token = (string) $request->header('X-Pantalla-Token');
+
+        return $token !== '' ? Pantalla::where('token_hash', Pantalla::hash($token))->first() : null;
     }
 
     /**

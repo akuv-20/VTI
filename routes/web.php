@@ -260,6 +260,7 @@ Route::controller(\App\Http\Controllers\Pantallas\AgenteController::class)
         Route::get('instalar/{codigo}', 'instalar')->middleware('throttle:20,1,pantallas-alta')->name('instalar');
         Route::post('registrar',        'registrar')->middleware('throttle:20,1,pantallas-alta')->name('registrar');
         Route::post('estado',           'estado')->middleware('throttle:300,1,pantallas-estado')->name('estado');
+        Route::get('fondo',             'fondo')->middleware('throttle:60,1,pantallas-fondo')->name('fondo');
     });
 Route::middleware(['auth', 'can:acceso_pantallas'])->controller(\App\Http\Controllers\Pantallas\PantallaController::class)
     ->prefix('pantallas')->name('pantallas.')->group(function () {
@@ -267,6 +268,9 @@ Route::middleware(['auth', 'can:acceso_pantallas'])->controller(\App\Http\Contro
         Route::get('lista',                   'lista')->name('lista');
         Route::get('nueva',                   'create')->name('create');
         Route::post('/',                      'store')->name('store');
+        Route::get('fondo/ver',               'verFondo')->name('fondo.ver');
+        Route::post('fondo',                  'subirFondo')->name('fondo.subir');
+        Route::delete('fondo',                'quitarFondo')->name('fondo.quitar');
         Route::get('{pantalla}/editar',       'edit')->whereNumber('pantalla')->name('edit');
         Route::put('{pantalla}',              'update')->whereNumber('pantalla')->name('update');
         Route::delete('{pantalla}',           'destroy')->whereNumber('pantalla')->name('destroy');

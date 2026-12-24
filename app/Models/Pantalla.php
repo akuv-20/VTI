@@ -37,7 +37,7 @@ class Pantalla extends Model
     public const SIN_SENAL = 130;
 
     /** Versión del agente que entrega VTI: subirla al cambiar agente.sh. */
-    public const VERSION_AGENTE = '2';
+    public const VERSION_AGENTE = '3';
 
     /**
      * Pantallas de VTI que se abren sin usuario. Se guarda cuál es, no su URL:
@@ -143,9 +143,9 @@ class Pantalla extends Model
         }
         if ($this->desviada) {
             return $e('problema', 'aviso', 'bi-box-arrow-in-right', 'Muestra otra página', match (true) {
-                $this->destino === 'url' => 'Puede estar pidiendo iniciar sesión',
-                $this->agenteAntiguo()   => 'Reinstala el agente para que vuelva sola',
-                default                  => 'Vuelve sola en unos minutos',
+                $this->destino === 'url'        => 'Puede estar pidiendo iniciar sesión',
+                (int) $this->version_agente < 2 => 'Reinstala el agente para que vuelva sola',
+                default                         => 'Vuelve sola en unos minutos',
             });
         }
         if ($this->video === 'desconectado') {

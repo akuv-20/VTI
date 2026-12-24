@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Configuracion;
 use App\Models\Pantalla;
 use App\Services\SitiosCheckMk;
+use App\Support\FondoPantallas;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -16,7 +17,47 @@ class PantallaController extends Controller
 {
     public function index()
     {
-        return view('pantallas.index', ['hay' => Pantalla::exists()]);
+        return view('pantallas.index', [
+            'hay'   => Pantalla::exists(),
+            'fondo' => FondoPantallas::actual(),
+            // El fondo lo entiende el agente desde la versión 3.
+            'sinFondo' => Pantalla::whereNotNull('version_agente')->orderBy('nombre')->get()
+                ->filter(fn (Pantalla $p) => (int) $p->version_agente < 3)->pluck('nombre'),
+        ]);
+    }
+
+    public function verFondo()
+    {
+        $fondo = FondoPantallas::actual() ?? abort(404);
+
+        return response()->file($fondo['ruta']);
+    }
+
+    public function subirFondo(Request $request)
+    {
+        $request->validate([
+            // Solo JPG y PNG: Ubuntu 22.04 no muestra WebP como fondo.
+            'fondo' => ['required', 'image', 'mimes:jpg,jpeg,png', 'max:10240',
+                'dimensions:min_width=1024,min_height=576,max_width=7680,max_height=4320'],
+        ], [
+            'fondo.required'   => 'Elige la imagen del fondo.',
+            'fondo.uploaded'   => 'La imagen no se pudo subir: puede ser muy pesada para el servidor.',
+            'fondo.image'      => 'El fondo debe ser una imagen JPG o PNG.',
+            'fondo.mimes'      => 'El fondo debe ser una imagen JPG o PNG.',
+            'fondo.max'        => 'La imagen no puede pesar más de 10 MB.',
+            'fondo.dimensions' => 'La imagen debe medir entre 1024×576 y 7680×4320. Lo ideal es 1920×1080.',
+        ]);
+
+        return FondoPantallas::guardar($request->file('fondo'))
+            ? back()->with('success', 'Fondo guardado. Las pantallas encendidas lo toman en menos de un minuto.')
+            : back()->with('error', 'No se pudo guardar el fondo en el servidor.');
+    }
+
+    public function quitarFondo()
+    {
+        FondoPantallas::quitar();
+
+        return back()->with('success', 'Fondo quitado. Las pantallas vuelven al de Ubuntu.');
     }
 
     /** La tabla, aparte: la página la pide al abrir y la refresca sola. */
