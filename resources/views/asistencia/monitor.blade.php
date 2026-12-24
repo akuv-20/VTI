@@ -255,19 +255,18 @@
         .aviso p b { color:var(--txt); }
 
         /* ══ Capa de efectos ══════════════════════════════════════════════════
-           Solo transform, opacity y fondos: la TV los anima con la GPU sin
-           castigar el procesador. Se apagan si el sistema pide menos movimiento. */
+           Lo que se mueve siempre anima solo transform u opacity: la TV lo hace
+           con la GPU, sin volver a pintar. Nada de sombras, fondos ni filtros. Se apagan si el sistema pide menos movimiento. */
 
         /* Sin fondo animado ni paneles translúcidos: la grilla y las auroras que
            había se veían en la TV como un velo encima de todo. Fondo y paneles
            sólidos, como el muro de monitoreo. */
 
-        /* Esquinas HUD que se encienden. */
+        /* Esquinas HUD. */
         .panel::before, .panel::after { content:''; position:absolute; width:1.1rem; height:1.1rem; pointer-events:none; z-index:2;
-            border:2px solid rgba(var(--hud-rgb),.55); animation:esquina 4s ease-in-out infinite; }
+            border:2px solid rgba(var(--hud-rgb),.55); opacity:.75; }
         .panel::before { top:-1px; left:-1px; border-right:none; border-bottom:none; }
-        .panel::after { bottom:-1px; right:-1px; border-left:none; border-top:none; animation-delay:2s; }
-        @keyframes esquina { 0%,100% { opacity:.35; } 50% { opacity:1; } }
+        .panel::after { bottom:-1px; right:-1px; border-left:none; border-top:none; }
 
         /* Título de panel con una línea de luz que lo recorre. */
         .panel > h2 { position:relative; overflow:hidden; background:linear-gradient(90deg, rgba(var(--hud-rgb),.10), var(--panel-2) 40%); }
@@ -283,9 +282,7 @@
         .vivo i { position:relative; }
         .vivo i::after { content:''; position:absolute; inset:0; border-radius:50%; border:2px solid var(--alarm); animation:radar 1.8s ease-out infinite; }
         @keyframes radar { from { transform:scale(1); opacity:.9; } to { transform:scale(3.2); opacity:0; } }
-        .cab .marca { animation:marca 3s ease-in-out infinite; }
-        @keyframes marca { 0%,100% { box-shadow:0 0 0 0 rgba(var(--hud-rgb),.0); } 50% { box-shadow:0 0 1.2rem .1rem rgba(var(--hud-rgb),.45); } }
-        .reloj .sep { animation:latido 1s steps(1) infinite; }
+        .cab .marca { box-shadow:0 0 .8rem rgba(var(--hud-rgb),.3); }
 
         /* Barra de próxima actualización, bajo la cabecera. */
         .refresco { height:2px; flex:none; background:rgba(255,255,255,.04); overflow:hidden; }
@@ -302,9 +299,9 @@
         .kpi.destello .v { animation:salto .7s cubic-bezier(.3,1.6,.5,1); }
         @keyframes salto { 30% { transform:scale(1.12); } }
         .kpi.destello { animation:destello 1.6s ease-out; }
-        .kpi.alerta { animation:alerta-kpi 1.8s ease-in-out infinite; }
-        @keyframes alerta-kpi { 0%,100% { box-shadow:inset 0 0 0 1px rgba(255,50,50,.25), 0 0 0 0 rgba(255,50,50,0); }
-                                50% { box-shadow:inset 0 0 0 1px rgba(255,50,50,.7), 0 0 1.6rem .1rem rgba(255,50,50,.35); } }
+        .kpi.alerta::after { content:''; position:absolute; inset:0; pointer-events:none;
+            box-shadow:inset 0 0 0 1px rgba(255,50,50,.7), inset 0 0 1.2rem rgba(255,50,50,.3); animation:alerta-kpi 1.8s ease-in-out infinite; }
+        @keyframes alerta-kpi { 0%,100% { opacity:.25; } 50% { opacity:1; } }
         .kpi .flecha { display:inline-block; animation:flota 1.6s ease-in-out infinite; }
         @keyframes flota { 50% { transform:translateY(-.2rem); } }
 
@@ -341,7 +338,7 @@
         @keyframes crece-y { from { transform:scaleY(0); } }
         .antig .col:last-child u { box-shadow:0 0 1.4rem rgba(224,65,63,.55); animation:brillo-rojo 2.4s ease-in-out infinite; }
         .inicio .antig .col:last-child u { animation:crece-y 1.2s cubic-bezier(.2,.8,.2,1) .32s backwards, brillo-rojo 2.4s ease-in-out 1.6s infinite; }
-        @keyframes brillo-rojo { 50% { box-shadow:0 0 2.4rem rgba(224,65,63,.9); filter:brightness(1.2); } }
+        @keyframes brillo-rojo { 50% { opacity:.65; } }
 
         /* Análisis: las tarjetas y las columnas entran en cascada; las barras crecen. */
         .inicio .cm, .inicio .tm { animation:aparece .7s cubic-bezier(.2,.8,.2,1) backwards; animation-delay:calc(var(--i, 0) * 70ms); }
@@ -516,7 +513,9 @@
         const f = d.toLocaleDateString('es-CL', { weekday:'long', day:'numeric', month:'long' });
         $('fecha').textContent = f.charAt(0).toUpperCase() + f.slice(1);
     }
-    reloj(); setInterval(reloj, 1000);
+    // Cada vuelta apunta al cambio de segundo. Con setInterval el atraso se
+    // acumula y, al pasar el borde, el reloj se salta un segundo.
+    (function tic() { reloj(); setTimeout(tic, 1005 - Date.now() % 1000); })();
 
     /* ── Tiempos ──────────────────────────────────────────────────────────── */
     function duracion(seg) {

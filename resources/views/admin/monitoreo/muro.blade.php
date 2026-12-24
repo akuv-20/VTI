@@ -72,7 +72,7 @@
         .btn-sonido { border:1px solid var(--warn); background:transparent; border-radius:3px; padding:.3rem .7rem; font-size:.85rem; color:var(--warn);
                       animation:atencion 1.6s ease-in-out infinite; }
         .btn-sonido.on { border-color:var(--line); color:var(--muted); animation:none; }
-        @keyframes atencion { 50% { background:rgba(255,215,3,.15); } }
+        @keyframes atencion { 50% { opacity:.55; } }
 
         /* ── Grilla: misma distribución que el dashboard de CheckMK ───────── */
         .muro { height:calc(100% - 3.4rem); padding:.35rem; display:grid; gap:.35rem;
@@ -286,18 +286,17 @@
         .enl-f:hover { background:rgba(255,255,255,.03); }
         .enl-f[data-e="intermitente"] { --c:var(--warn); background:linear-gradient(90deg, rgba(255,215,3,.10), transparent 55%); }
         .enl-f[data-e="perdida"] { --c:var(--unknown); }
-        .enl-f[data-e="caido"] { --c:var(--crit); background:linear-gradient(90deg, rgba(200,50,50,.28), transparent 60%); animation:enl-latir 1.1s ease-in-out infinite; }
+        .enl-f[data-e="caido"] { --c:var(--crit); background:linear-gradient(90deg, rgba(200,50,50,.28), transparent 60%); }
         .enl-f[data-e="sin_datos"] { --c:var(--pending); }
         .enl-f[data-e="intermitente"]::before, .enl-f[data-e="caido"]::before { content:""; position:absolute; left:0; top:0; bottom:0; width:.2rem; background:var(--c); }
         .enl-f[data-e="intermitente"]::after { content:""; position:absolute; top:0; bottom:0; width:25%; left:-30%; pointer-events:none;
                                                background:linear-gradient(90deg, transparent, rgba(255,215,3,.12), transparent); animation:enl-barrer 3.4s linear infinite; }
         .enl-f.recupera { animation:enl-recupera 1.8s ease-out; }
-        @keyframes enl-latir { 50% { background-color:rgba(200,50,50,.16); } }
-        @keyframes enl-barrer { to { left:110%; } }
+        @keyframes enl-barrer { to { transform:translateX(560%); } }
         @keyframes enl-recupera { from { background:rgba(19,211,137,.3); } }
         .enl-orbe { width:.65rem; height:.65rem; border-radius:50%; background:var(--c); box-shadow:0 0 0 .18rem color-mix(in srgb, var(--c) 25%, transparent), 0 0 .7rem var(--c); }
         .enl-f[data-e="caido"] .enl-orbe { animation:enl-orbe 1.1s ease-in-out infinite; }
-        @keyframes enl-orbe { 50% { box-shadow:0 0 0 .45rem transparent, 0 0 1.1rem var(--c); } }
+        @keyframes enl-orbe { 50% { opacity:.35; transform:scale(1.3); } }
         .enl-nom { font-weight:700; font-size:.92rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
         .enl-etq { justify-self:start; font-weight:700; font-size:.62rem; letter-spacing:.12em; color:var(--c); border:1px solid color-mix(in srgb, var(--c) 50%, transparent);
                    padding:.05rem .4rem; border-radius:2px; white-space:nowrap; }
@@ -336,7 +335,7 @@
            y un recuadro en amarillo salía volando del panel. */
         .svc-t.svc-ok { --c:var(--ok); } .svc-t.svc-aviso { --c:var(--warn); } .svc-t.svc-critico { --c:var(--crit); } .svc-t.svc-mant { --c:#64b5f6; }
         .svc-t.svc-critico { animation:latido-svc 1.2s ease-in-out infinite; }
-        @keyframes latido-svc { 50% { background:color-mix(in srgb, var(--crit) 38%, transparent); } }
+        @keyframes latido-svc { 50% { opacity:.6; } }
         .svc-t b { font-size:min(.88rem, 34cqh); line-height:1.15; display:flex; align-items:center; gap:.35em; min-width:0; }
         .svc-t b i { width:.55em; height:.55em; border-radius:50%; background:var(--c); flex-shrink:0; box-shadow:0 0 .4em var(--c); }
         .svc-t b em { font-style:normal; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -379,9 +378,11 @@
         .aviso span { font-size:1rem; opacity:.92; }
 
         /* ══ Capa HUD ═══════════════════════════════════════════════════════
-           Todo vive bajo body.hud y se apaga con el botón «HUD». Lo que se
-           anima es opacidad, transform o la posición de un fondo: barato
-           para una TV encendida todo el día. */
+           Todo vive bajo body.hud y se apaga con el botón «HUD».
+           Lo que se mueve SIEMPRE anima solo opacity o transform en elementos
+           HTML: eso lo mueve la tarjeta gráfica sin volver a pintar. Animar
+           sin parar un fondo, una sombra, un filtro o el trazo de un SVG
+           repinta 60 veces por segundo, y los equipos de las TV no dan abasto. */
         .btn-hud { border:1px solid rgba(var(--hud-rgb),.55); background:transparent; border-radius:3px; padding:.3rem .7rem;
                    font-size:.8rem; color:var(--hud); letter-spacing:.08em; }
         .btn-hud.off { border-color:var(--line); color:var(--muted); }
@@ -406,7 +407,7 @@
         body.hud .cab .ruta { color:#7fdcb4; letter-spacing:.12em; text-transform:uppercase; }
         body.hud .reloj { color:#e0fff2; text-shadow:0 0 .8rem rgba(var(--hud-rgb),.85); }
 
-        /* Paneles: vidrio oscuro con esquinas de mira que respiran */
+        /* Paneles: vidrio oscuro con esquinas de mira */
         body.hud .panel:not(.vacio) { background:rgba(16,27,35,.86); border-color:var(--hud-suave);
             box-shadow:inset 0 0 1.8rem rgba(var(--hud-rgb),.05), 0 0 .8rem rgba(0,0,0,.45); }
         body.hud .panel:not(.vacio)::before { content:""; position:absolute; inset:-1px; pointer-events:none; z-index:3;
@@ -420,9 +421,7 @@
                 linear-gradient(var(--hud), var(--hud)) bottom left  / var(--g) var(--l),
                 linear-gradient(var(--hud), var(--hud)) bottom right / var(--l) var(--g),
                 linear-gradient(var(--hud), var(--hud)) bottom right / var(--g) var(--l);
-            background-repeat:no-repeat; filter:drop-shadow(0 0 3px var(--hud));
-            animation:respirar 4.5s ease-in-out infinite; animation-delay:calc(var(--i, 0) * -.35s); }
-        @keyframes respirar { 50% { opacity:.4; } }
+            background-repeat:no-repeat; opacity:.8; }
         body.hud .panel > h2 { background:linear-gradient(90deg, transparent, rgba(var(--hud-rgb),.15), transparent); color:#dcffef;
             letter-spacing:.09em; text-transform:uppercase; font-size:.72rem; text-shadow:0 0 .5rem rgba(var(--hud-rgb),.6);
             border-bottom:1px solid rgba(var(--hud-rgb),.16); }
@@ -437,18 +436,23 @@
             100% { clip-path:inset(0 0 0 0); filter:none; }
         }
 
-        /* Gráficos: escáner que barre y ondas que corren por la base */
-        body.hud .graf::before { content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
-            background:linear-gradient(90deg, transparent 0 47%, rgba(var(--hud-rgb),.3) 50%, transparent 53%);
-            background-size:300% 100%; animation:escaneo 9s linear infinite; animation-delay:calc(var(--i, 0) * -.7s); }
-        @keyframes escaneo { from { background-position:100% 0; } to { background-position:0% 0; } }
+        /* Una luz que cruza cada panel, título y barras incluidos. Es una sola
+           por panel (la agrega crear()): antes cada barra tenía la suya y eran
+           casi 200 repintándose a la vez. */
+        .luz { display:none; }
+        body.hud .luz { display:block; position:absolute; inset:0; z-index:1; overflow:hidden; pointer-events:none; }
+        body.hud .luz b { position:absolute; top:0; bottom:0; left:0; width:16%; transform:translateX(-100%);
+            background:linear-gradient(90deg, transparent, rgba(var(--hud-rgb),.16), transparent);
+            animation:luz 8s linear infinite; animation-delay:calc(var(--i, 0) * -.7s); }
+        @keyframes luz { to { transform:translateX(630%); } }
+
+        /* Gráficos: ondas en la base */
         body.hud .graf::after { content:""; position:absolute; left:0; right:0; bottom:0; height:42%; z-index:1; pointer-events:none;
             background:
                 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 22 Q25 8 50 22 T100 22 T150 22 T200 22 V40 H0Z' fill='%2313d389' fill-opacity='.5'/%3E%3C/svg%3E") repeat-x,
                 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 26 Q25 14 50 26 T100 26 T150 26 T200 26' fill='none' stroke='%2313d389' stroke-width='1.2'/%3E%3C/svg%3E") repeat-x;
             background-size:18rem 100%, 12rem 85%; background-position:0 100%, 0 100%;
-            opacity:.12; animation:olas 16s linear infinite; }
-        @keyframes olas { to { background-position:18rem 100%, -12rem 100%; } }
+            opacity:.12; }
 
         /* Último valor de cada gráfico: un punto que late */
         .pulso { position:absolute; width:.5rem; height:.5rem; margin:-.25rem 0 0 -.25rem; border-radius:50%; z-index:2; pointer-events:none;
@@ -458,15 +462,9 @@
         .pulso::after { content:""; position:absolute; inset:-.35rem; border-radius:50%; border:1px solid currentColor; animation:pulso-punto 1.8s ease-out infinite; }
         @keyframes pulso-punto { from { transform:scale(.4); opacity:1; } to { transform:scale(2.3); opacity:0; } }
 
-        /* Medidores y hexágonos: anillos que giran, estilo reactor */
+        /* Medidores y hexágonos: anillos, estilo reactor. Quietos: girar algo dentro de un SVG lo repinta entero */
         .m-anillo, .hex-anillo { display:none; }
-        body.hud .m-anillo, body.hud .hex-anillo { display:inline; transform-box:fill-box; transform-origin:center; animation:girar 20s linear infinite; }
-        body.hud .m-anillo.inv { animation-duration:28s; animation-direction:reverse; }
-        body.hud .hex-anillo { animation-duration:24s; }
-        @keyframes girar { to { transform:rotate(360deg); } }
-        body.hud .medidor svg { filter:drop-shadow(0 0 .35rem rgba(var(--hud-rgb),.35)); }
-        body.hud .hex-in { transform-box:fill-box; transform-origin:center; animation:latido-suave 3.2s ease-in-out infinite; }
-        @keyframes latido-suave { 50% { transform:scale(.84); opacity:.8; } }
+        body.hud .m-anillo, body.hud .hex-anillo { display:inline; }
         body.hud .numero b { color:#eafff5; text-shadow:0 0 .9rem rgba(var(--hud-rgb),.55); }
         body.hud .numero span { color:#8fe2bd; }
 
@@ -644,8 +642,6 @@
         .anl-ley { display:flex; justify-content:center; gap:1rem; padding:.05rem .4rem .3rem; font-family:var(--f-mono); font-size:.58rem; color:var(--muted); }
         .anl-ley span { display:inline-flex; align-items:center; gap:.3rem; }
         .anl-ley i { width:.7rem; height:.22rem; border-radius:1rem; background:var(--c); }
-        body.hud .anl .cpu, body.hud .anl .ram { animation:srv-respira 2.6s ease-in-out infinite; }
-        body.hud .anl .ram { animation-delay:-1.3s; }
 
         /* Conteo de estados a la derecha del título. */
         .h2-res { float:right; display:flex; gap:.45rem; font-family:var(--f-mono); font-weight:400; letter-spacing:0; font-size:.66rem; color:var(--muted); margin-left:.5rem; }
@@ -737,62 +733,41 @@
 
         /* ══ Señales de vida: que se note que el muro está vivo y no pegado ══ */
 
-        /* Latido: un electrocardiograma que corre siempre y "late" con cada
+        /* Latido: un electrocardiograma que late siempre y se ensancha con cada
            sondeo que llega; si se corta la conexión queda plano y en rojo. */
         .estado-api .ecg { width:5.2rem; height:1.6rem; overflow:visible; }
         .estado-api:not(.error) span { color:#9fe8c6; }
         .estado-api .ecg path { fill:none; stroke:var(--ok); stroke-width:1.6; stroke-linejoin:round; stroke-linecap:round;
-                                stroke-dasharray:22 78; animation:ecg-corre 1.6s linear infinite; filter:drop-shadow(0 0 2px var(--ok)); }
-        .estado-api .ecg .base { stroke-dasharray:none; animation:none; opacity:.18; filter:none; }
-        @keyframes ecg-corre { from { stroke-dashoffset:100; } to { stroke-dashoffset:0; } }
-        .estado-api.late .ecg path:not(.base) { stroke-width:2.6; filter:drop-shadow(0 0 5px var(--ok)); }
-        .estado-api.error .ecg path { stroke:var(--alarm); animation:none; stroke-dasharray:none; filter:none; }
+                                }
+        .estado-api .ecg { animation:ecg-late 1.6s ease-in-out infinite; }
+        .estado-api.error .ecg { animation:none; }
+        .estado-api .ecg .base { opacity:.18; }
+        @keyframes ecg-late { 50% { opacity:.35; } }
+        .estado-api.late .ecg path:not(.base) { stroke-width:2.6; }
+        .estado-api.error .ecg path { stroke:var(--alarm); }
         .estado-api.error .ecg .pico { display:none; }
         .estado-api.error .ecg .base { opacity:1; }
 
-        /* Barras: un brillo que las recorre, desfasado por fila y columna. */
-        body.hud .muro .perf > b { background-image:linear-gradient(105deg, transparent 38%, rgba(255,255,255,.75) 50%, transparent 62%);
-                                    background-size:260% 100%; background-repeat:no-repeat; animation:barra-brillo 2.6s linear infinite; }
-
-        /* Títulos: un destello que cruza la barra del título. */
         body.hud .muro .panel > h2 { position:relative; overflow:hidden; }
-        body.hud .muro .panel:not(.vacio) > h2 { background-image:linear-gradient(100deg, transparent 40%, rgba(var(--hud-rgb),.35) 50%, transparent 60%), linear-gradient(90deg, rgba(var(--hud-rgb),.10), transparent 70%);
-            background-size:300% 100%, 100% 100%; background-repeat:no-repeat; animation:titulo-destello 5s linear infinite; animation-delay:calc(var(--i, 0) * -.6s); }
-        @keyframes titulo-destello { from { background-position:150% 0, 0 0; } to { background-position:-50% 0, 0 0; } }
+        body.hud .muro .panel:not(.vacio) > h2 { background-image:linear-gradient(90deg, rgba(var(--hud-rgb),.10), transparent 70%); }
         /* Enlaces: el bloque más reciente de cada franja parpadea (es "ahora"). */
         body.hud .enl-franja i:last-child { animation:bloque-ahora 1.2s ease-in-out infinite; }
-        @keyframes bloque-ahora { 50% { opacity:.35; box-shadow:0 0 .4rem var(--b, var(--ok)); } }
-        body.hud .muro .t-fila:nth-child(3n) .perf > b   { animation-delay:-1.1s; }
-        body.hud .muro .t-fila:nth-child(3n+1) .perf > b { animation-delay:-2.3s; }
-        body.hud .muro .perf.ram > b, body.hud .muro .perf.ram_gib > b { animation-duration:3.9s; }
-        body.hud .muro .perf.disco > b { animation-duration:4.6s; }
-        @keyframes barra-brillo { from { background-position:210% 0; } to { background-position:-110% 0; } }
-        /* Red: franjas que fluyen, más rápido cuanto más tráfico (--vel lo pone el script). */
+        @keyframes bloque-ahora { 50% { opacity:.35; } }
+        /* Red: franjas para distinguir su barra de las demás. */
         body.hud .muro .perf.interfaz > b { background-image:repeating-linear-gradient(-45deg, rgba(255,255,255,.26) 0 .22rem, transparent .22rem .44rem);
-                                             background-size:.62rem .62rem; background-repeat:repeat; animation:flujo var(--vel, 2.5s) linear infinite; }
-        body.hud .muro .perf.interfaz > b.out { animation-direction:reverse; }
-        @keyframes flujo { from { background-position:0 0; } to { background-position:.62rem 0; } }
-        body.hud .muro .perf.disco.multi > i > u { background-image:linear-gradient(0deg, transparent 35%, rgba(255,255,255,.35) 50%, transparent 65%);
-                                                    background-size:100% 260%; background-repeat:no-repeat; animation:disco-brillo 4s linear infinite; }
-        @keyframes disco-brillo { from { background-position:0 210%; } to { background-position:0 -110%; } }
+                                             background-size:.62rem .62rem; background-repeat:repeat; }
         /* Valor que cambia: el número destella un instante. */
         .muro .perf.cambia > span { animation:valor-cambia 1.3s ease-out; }
         @keyframes valor-cambia { 0%, 25% { color:#fff; text-shadow:0 0 .5rem #fff, 0 0 1rem var(--hud); transform:scale(1.14); } 100% { transform:none; } }
         .muro .perf > span { transition:none; }
 
-        /* Tarjetas de servidor: escáner continuo, el gráfico se redibuja de
-           izquierda a derecha con cada dato nuevo, un anillo late en el último
-           punto y los medidores de CPU y RAM respiran. */
+        /* Tarjetas de servidor: el gráfico se redibuja de izquierda a derecha
+           con cada dato nuevo y un anillo late en el último punto. */
         .srv-cv { position:relative; }
-        body.hud .srv-cv::after { content:""; position:absolute; inset:0; pointer-events:none;
-            background:linear-gradient(90deg, transparent 0 45%, rgba(var(--hud-rgb),.5) 50%, transparent 55%); background-size:300% 100%; animation:escaneo 5s linear infinite; }
-        body.hud .srv-red .srv-cv::after { animation-duration:5.5s; animation-delay:-2s; }
         body.hud .srv-cv.nuevo canvas { animation:srv-revela 1.2s cubic-bezier(.2,.8,.2,1); }
         @keyframes srv-revela { from { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0 0 0 0); } }
         body.hud .srv-cv.punto::before { content:""; position:absolute; left:var(--px); top:var(--py); width:.55rem; height:.55rem; margin:-.275rem 0 0 -.275rem;
             border-radius:50%; border:1px solid var(--pc); pointer-events:none; animation:pulso-punto 1.8s ease-out infinite; }
-        body.hud .srv-g .valor { animation:srv-respira 2.6s ease-in-out infinite; }
-        @keyframes srv-respira { 50% { filter:drop-shadow(0 0 .4rem currentColor); } }
 
         /* Gráficos: un barrido brillante cuando llegan datos nuevos. */
         .graf.nuevo::before { animation:graf-nuevo 1.4s ease-out !important; background:linear-gradient(90deg, transparent 0 45%, rgba(var(--hud-rgb),.55) 50%, transparent 55%) !important;
@@ -824,12 +799,11 @@
         @keyframes vuelve { 0% { opacity:0; transform:translate(-50%, -1rem); } 10%, 80% { opacity:1; transform:translate(-50%, 0); } 100% { opacity:0; } }
 
         @media (prefers-reduced-motion: reduce) {
-            body.hud .muro .perf > b, body.hud .muro .perf.disco.multi > i > u, .estado-api .ecg path, .sin-red .caja, .sin-red svg,
-            body.hud .muro .panel > h2, body.hud .enl-franja i, body.hud .srv-cv::after, body.hud .srv-g .valor { animation:none !important; }
-            .t-fila.alarma, .l-fila.alarma, .anl.alarma, body.hud .anl circle, .panel.alarma-hex .hex, .aviso .ico, .alarma::after { animation:none; }
+            body.hud .luz, .estado-api .ecg, .sin-red .caja, .sin-red svg, body.hud .enl-franja i { animation:none !important; }
+            body.hud .luz { display:none; }
+            .t-fila.alarma, .l-fila.alarma, .anl.alarma, .panel.alarma-hex .hex, .aviso .ico, .alarma::after { animation:none; }
             #lluvia { display:none; }
-            body.hud .graf::before, body.hud .graf::after, .pulso::after, body.hud .m-anillo, body.hud .hex-anillo,
-            body.hud .hex-in, body.hud .panel::before, body.hud.encendiendo .panel { animation:none; }
+            .pulso::after, body.hud.encendiendo .panel { animation:none; }
         }
     </style>
 </head>
@@ -983,6 +957,7 @@
                           mesa: crearMesa, anillos: crearAnillos, linea: crearLinea }[p.tipo];
         if (!fabrica) return panel;
         const actualizar = fabrica(panel, p);
+        panel.appendChild(el('i', 'luz', '<b></b>'));
         if (actualizar) paneles.push({ p, actualizar, panel });
         if (['grafico', 'servicios', 'enlaces'].includes(p.tipo)) panel.classList.add('crece');
         // 'crece' en cualquier panel: toma el alto libre, pero nunca menos que su contenido.
@@ -1264,10 +1239,7 @@
             const hay = m.in_bps != null || m.out_bps != null;
             celda.querySelector('.in').style.width  = `${log(m.in_bps || 0, vel) / 2}%`;
             celda.querySelector('.out').style.width = `${log(m.out_bps || 0, vel) / 2}%`;
-            // Las franjas fluyen más rápido cuanto más tráfico: ~3 s con kbit/s, ~0,4 s con cientos de Mbit/s.
-            celda.querySelector('.in').style.setProperty('--vel', velFlujo(m.in_bps));
-            celda.querySelector('.out').style.setProperty('--vel', velFlujo(m.out_bps));
-            // Sin destello: el tráfico cambia en cada sondeo y haría parpadear todo; lo vivo aquí es el flujo.
+            // Sin destello: el tráfico cambia en cada sondeo y haría parpadear todo.
             // Cada valor sobre su mitad de la barra: a la izquierda lo que entra
             // al host (bajada) y a la derecha lo que sale (subida), como en las
             // tarjetas de las BD. Un lado sin dato queda vacío.
@@ -1288,8 +1260,6 @@
     // Discos: el peor entre el estado que da CheckMK y el umbral de %.
     const RANGO_E = { '': 0, ok: 0, unknown: 1, warn: 2, crit: 3 };
     const peorEstado = (a, b) => (RANGO_E[a] ?? 0) >= (RANGO_E[b] ?? 0) ? a : b;
-
-    const velFlujo = bps => `${bps > 0 ? Math.max(.35, Math.min(5, 4.6 - Math.log10(bps) * .5)).toFixed(2) : 6}s`;
 
     /* Pone el texto y, si cambió respecto del sondeo anterior, lo hace
        destellar: así se ve que los números se mueven aunque cambien poco. */
@@ -2728,14 +2698,17 @@
     }
     function buscarFuente() {
         // El techo depende del ancho, para que las columnas no se queden angostas para el texto.
-        let min = 6, max = Math.max(8, window.innerWidth * 0.0078);
-        for (let i = 0; i < 12; i++) {
-            const medio = (min + max) / 2;
-            raiz.style.fontSize = `${medio}px`;
+        // Se busca en décimas de píxel, que es lo que se usa: cada prueba
+        // obliga al navegador a rearmar el muro entero, así que no sobra ninguna.
+        let min = 60, max = Math.floor(Math.max(8, window.innerWidth * 0.0078) * 10) + 1;
+        while (max - min > 1) {
+            const medio = (min + max) >> 1;
+            raiz.style.fontSize = `${medio / 10}px`;
             if (cabe()) min = medio; else max = medio;
         }
-        return Math.floor(min * 10) / 10;
+        return min / 10;
     }
+    let letra = 0;
     function encajar() {
         let fuente;
         // Enlaces: una columna (cada fila con todo el ancho, nombres completos)
@@ -2751,17 +2724,30 @@
         }
         raiz.style.fontSize = `${fuente}px`;
         fuenteGraficos();
+        // Estos lienzos se dibujan a la medida de su caja: con otra letra, se rehacen.
+        if (fuente !== letra) { letra = fuente; pintarPulsos(); pintarServidores(); }
+        huella = huellaMuro();
+    }
+    /* Lo que decide la letra: el tamaño de la pantalla, cuántas filas hay y
+       dónde termina cada bloque. Leerlo no cuesta nada; volver a encajar
+       congela la pantalla un segundo o más en los equipos de las TV, así que
+       la revisión periódica solo encaja si esto cambió. */
+    let huella = '';
+    function huellaMuro() {
+        const bloques = [...document.querySelectorAll('.area, .muro .panel')];
+        return [window.innerWidth, window.innerHeight, enl.datos.length, document.querySelectorAll('.t-fila, .l-fila').length,
+                ...bloques.map(b => { const r = b.getBoundingClientRect(); return `${Math.round(r.top)}-${Math.round(r.bottom)}`; })].join('|');
     }
     let tEncaje;
     window.addEventListener('resize', () => { clearTimeout(tEncaje); tEncaje = setTimeout(encajar, 150); });
     // Lo que llega después de la carga también cambia lo que cabe: las fuentes
     // web (medir antes con la de respaldo da otro tamaño) y los datos de
     // paneles que tardan (servidor en frío justo tras un despliegue). Por eso
-    // se vuelve a encajar al tener las fuentes, en los primeros segundos y
-    // cada 30 s; si nada cambió, la letra queda igual.
+    // se vuelve a encajar al tener las fuentes y en los primeros segundos, y
+    // cada 30 s se revisa si algo cambió de lugar.
     document.fonts?.ready.then(encajar);
     [3000, 10000, 25000].forEach(ms => setTimeout(encajar, ms));
-    setInterval(() => { if (!document.hidden) encajar(); }, 30000);
+    setInterval(() => { if (!document.hidden && huellaMuro() !== huella) encajar(); }, 30000);
     let filasAntes = -1;
 
     async function sondear() {
@@ -2832,7 +2818,7 @@
                 fallos = 0; motivo = null; detalle = ''; ultimoOk = Date.now();
                 ultimoDato = generado ? generado * 1000 : Date.now();
                 api.classList.remove('error');
-                api.querySelector('span').textContent = 'en vivo · ' + hora(ultimoDato);
+                api.querySelector('span').textContent = 'en vivo · datos de ' + hora(ultimoDato);
                 // Latido: el electrocardiograma se ensancha un instante con cada dato que llega.
                 api.classList.add('late'); setTimeout(() => api.classList.remove('late'), 350);
                 if (estabaCaido) {
@@ -2882,7 +2868,7 @@
     aplicarHud();
 
     /* Lluvia de caracteres de fondo, muy tenue (la opacidad la da el CSS).
-       Se dibuja a ~14 cuadros por segundo y se detiene sin HUD o con la
+       Se dibuja a 7 cuadros por segundo y se detiene sin HUD o con la
        pestaña oculta: en una TV encendida todo el día, eso importa. */
     (function lluvia() {
         const cv = $('lluvia'), ctx = cv.getContext('2d');
@@ -2905,7 +2891,7 @@
                 ctx.fillText(glifos[Math.floor(Math.random() * glifos.length)], i * tam, g.y * tam);
                 g.y = g.y * tam > cv.height && Math.random() > .97 ? 0 : g.y + g.v;
             });
-        }, 70);
+        }, 140);
     })();
 
     const reloj = () => { $('reloj').textContent = new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' }); };
